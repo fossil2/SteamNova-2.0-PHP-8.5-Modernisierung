@@ -76,11 +76,11 @@ function userStatus($data, $noobprotection = false)
         $Array[] = 'inactive';
     }
 
-    if ($noobprotection && $noobprotection['NoobPlayer']) {
+    if (is_array($noobprotection) && !empty($noobprotection['NoobPlayer'])) {
         $Array[] = 'noob';
     }
 
-    if ($noobprotection && $noobprotection['StrongPlayer']) {
+    if (is_array($noobprotection) && !empty($noobprotection['StrongPlayer'])) {
         $Array[] = 'strong';
     }
 
@@ -90,9 +90,12 @@ function userStatus($data, $noobprotection = false)
 function getLanguage($language = NULL, $userID = NULL)
 {
     if (is_null($language) && !is_null($userID)) {
-        $language   = Database::get()->selectSingle('SELECT lang FROM %%USERS%% WHERE id = :id;', array(
+        $user = Database::get()->selectSingle('SELECT lang FROM %%USERS%% WHERE id = :id;', array(
             ':id' => $userID
-        ))['lang'];
+        ));
+
+        // Bei fehlendem Spieler die Standardsprache von Language verwenden.
+        $language = $user['lang'] ?? null;
     }
 
     $LNG        = new Language($language);
@@ -105,20 +108,21 @@ function getPlanets($USER)
     if (isset($USER['PLANETS']))
         return $USER['PLANETS'];
 
-    $order = $USER['planet_sort_order'] == 1 ? "DESC" : "ASC";
+    $order = ($USER['planet_sort_order'] ?? 0) == 1 ? "DESC" : "ASC";
 
     $sql = "SELECT id, id_luna, name, galaxy, system, planet, planet_type, image, b_building, b_building_id, field_current, field_max, temp_max, temp_min, diameter
             FROM %%PLANETS%% WHERE id_owner = :userId AND destruyed = :destruyed ORDER BY ";
 
-    switch ($USER['planet_sort']) {
-        case 0:
-            $sql    .= 'id ' . $order;
-            break;
+    switch ($USER['planet_sort'] ?? 0) {
         case 1:
             $sql    .= 'galaxy ' . $order . ', system ' . $order . ', planet ' . $order . ', planet_type ' . $order;
             break;
         case 2:
             $sql    .= 'name ' . $order;
+            break;
+        case 0:
+        default:
+            $sql    .= 'id ' . $order;
             break;
     }
 
@@ -444,12 +448,12 @@ function DMExtra($Extra, $Time, $true, $false)
 
 function getRandomString()
 {
-    return md5(uniqid());
+    return bin2hex(random_bytes(16));
 }
 
 function isVacationMode($USER)
 {
-    return ($USER['urlaubs_modus'] == 1) ? true : false;
+    return ($USER['urlaubs_modus'] ?? 0) == 1;
 }
 
 function clearGIF()
