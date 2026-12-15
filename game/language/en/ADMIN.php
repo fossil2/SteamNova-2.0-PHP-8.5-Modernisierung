@@ -140,6 +140,7 @@ $LNG['alien_create_warning'] = 'Warning: no automatic event expiry, deletion, or
 $LNG['alien_create_invalid'] = 'Invalid input or security check failed.';
 $LNG['alien_create_success'] = 'Alien planet created: %s (planet ID %d, event ID %d).';
 $LNG['alien_create_error'] = 'Creation aborted. Check server log.';
+$LNG['mod_invalid_request'] = 'Invalid module ID or action.';
 
 
 
