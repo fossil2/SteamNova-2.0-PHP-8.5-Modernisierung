@@ -373,14 +373,22 @@ function floatToString($number, $Pro = 0, $output = false)
 
 function isModuleAvailable($ID)
 {
-	global $USER;
-	$modules	= explode(';', Config::get()->moduls);
+    // Ungültige Modul-IDs abfangen
+    if (!is_int($ID) && !(is_string($ID) && ctype_digit($ID))) {
+        return false;
+    }
 
-	if (!isset($modules[$ID])) {
-		$modules[$ID] = 1;
-	}
+    $ID = (int) $ID;
 
-	return $modules[$ID] == 1; // || (isset($USER['authlevel']) && $USER['authlevel'] > AUTH_USR);
+    // Modulbereich überprüfen
+    if ($ID < 0 || $ID >= MODULE_AMOUNT) {
+        return false;
+    }
+
+    $modules = explode(';', (string) Config::get()->moduls);
+
+    // Neue gültige Module standardmäßig aktivieren
+    return ($modules[$ID] ?? 1) == 1;
 }
 
 function ClearCache()

@@ -216,7 +216,8 @@ define('MODULE_QUEST'              , 54);
 define('MODULE_FORUM'              , 52);
 define('MODULE_SERVER_INFO'        , 53);
 define('MODULE_ALIEN_PLANET'       , 55);
-define('MODULE_AMOUNT'             , 56);
+define('MODULE_ANOMALIE'           , 56);
+define('MODULE_AMOUNT'             , 57);
 // FLEET STATE
 define('FLEET_OUTWARD'				, 0);
 define('FLEET_RETURN'				, 1);

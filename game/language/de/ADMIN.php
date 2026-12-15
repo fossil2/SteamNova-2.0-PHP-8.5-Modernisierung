@@ -134,7 +134,7 @@ $LNG['ad_infos_inactive'] = "Inaktiv";
 
 // Deutsch
 $LNG['modul_55'] = 'Alien-Invasion';
-
+$LNG['modul_56'] = 'Anomalie';
 //---------------	GENERAL	------------------------//
 $LNG['adm_login'] = 'Login';
 $LNG['adm_username'] = 'Username';

@@ -77,6 +77,7 @@ $LNG['cs_interplanetary_misil_start'] = "Interplanetary Missile (amount)";
 
 //En Alieninv
 $LNG['modul_55'] = 'Alien Invasion';
+$LNG['modul_56'] = 'Anomaly';
 $LNG['mu_alien_planets'] = 'Alien-Planeten';
 $LNG['alien_admin_title'] = 'Alien Planets';
 $LNG['alien_admin_intro'] = 'Alien invasion settings. This page only saves configuration.';
