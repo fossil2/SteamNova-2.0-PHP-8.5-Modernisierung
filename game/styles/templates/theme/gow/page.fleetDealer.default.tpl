@@ -295,7 +295,7 @@
 </form>
 
 
-{block name="script" append}
+
 
 <script src="scripts/game/fleettrader.js"></script>
 
@@ -308,6 +308,5 @@ $(function(){
 });
 </script>
 
-{/block}
 
 {/block}

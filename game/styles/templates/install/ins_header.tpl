@@ -35,7 +35,7 @@
 
 
 </head>
-<body style="background:#000;" id="step{if isset($smarty.get.step)}{$smarty.get.step|htmlspecialchars|default:'intro'}{/if}">
+<body style="background:#000;" id="step{if isset($smarty.get.step)}{$smarty.get.step|default:'intro'|escape:'html'}{/if}">
 <div id="tooltip" class="tip"></div>
 <table class="table table-dark w-50 mx-auto my-5" width="960">
 <tr>

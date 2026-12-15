@@ -10,6 +10,8 @@
         }
     ],
     "minimum-stability": "stable",
-    "require": {},
+    "require": {
+        "smarty/smarty": "^5.9"
+    },
     "require-dev": {}
 }

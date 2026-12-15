@@ -57,5 +57,5 @@ function openEdit(id, type) {
 </script>
 
 </head>
-<body id="{if isset($smarty.get.page)}{$smarty.get.page|htmlspecialchars|default:'overview'}{/if}" class="{$bodyclass}">
+<body id="{if isset($smarty.get.page)}{$smarty.get.page|default:'overview'|escape:'html'}{/if}" class="{$bodyclass}">
 	<div id="tooltip" class="tip"></div>

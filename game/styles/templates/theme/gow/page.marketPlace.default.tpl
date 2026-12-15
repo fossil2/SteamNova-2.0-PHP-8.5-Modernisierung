@@ -108,7 +108,7 @@
 		 trade-ally
 		  {/if}
 	{if $FlyingFleetRow.possible_to_buy != true} trade-disallowed {/if}'>
-		<td>{$smarty.foreach.FlyingFleets.iteration}</td>
+		<td>{$FlyingFleetRow@iteration}</td>
 		<td class="table_username">{$FlyingFleetRow.username}</td>
 		<td class="resource_metal">{$FlyingFleetRow.fleet_resource_metal|number}</td>
 		<td class="resource_crystal">{$FlyingFleetRow.fleet_resource_crystal|number}</td>
@@ -163,7 +163,7 @@
 	<tbody>
 		{foreach name=History item=row from=$resourceHistory}
 		<tr>
-			<td>{$smarty.foreach.History.iteration}</td>
+			<td>{$row@iteration}</td>
 			<td>{$row.time}</td>
 			<td>{$row.metal}</td>
 			<td>{$row.crystal}</td>
@@ -206,7 +206,7 @@
 		 trade-ally
 		  {/if}
 	{if $FlyingFleetRow.possible_to_buy != true} trade-disallowed {/if}'>
-		<td>{$smarty.foreach.FlyingFleets.iteration}</td>
+		<td><td>{$row@iteration}</td></td>
 		<td class="table_username">{$FlyingFleetRow.username}</td>
 		<td>{$FlyingFleetRow.fleet}</td>
 		<td data-time="{$FlyingFleetRow.end}">{pretty_fly_time({$FlyingFleetRow.end})}</td>
@@ -255,7 +255,7 @@
 	<tbody>
 		{foreach name=History item=row from=$fleetHistory}
 		<tr>
-			<td>{$smarty.foreach.History.iteration}</td>
+			<td>{$row@iteration}</td>
 			<td>{$row.time}</td>
 			<td>{$row.fleet_str}</td>
 			<td class="no-background no-border center">

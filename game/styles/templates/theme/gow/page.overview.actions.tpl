@@ -47,7 +47,6 @@
 		</form>
 	</div>
 </div>
-{block name="script" append}
     <script src="scripts/game/overview.actions.js?v={$REV}"></script>
 {/block}
-{/block}
+

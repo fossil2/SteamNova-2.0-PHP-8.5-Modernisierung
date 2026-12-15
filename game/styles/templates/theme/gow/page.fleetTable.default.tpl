@@ -24,7 +24,7 @@
 		</tr>
 		{foreach name=FlyingFleets item=FlyingFleetRow from=$FlyingFleetList}
 		<tr>
-		<td style="vertical-align:middle;">{$smarty.foreach.FlyingFleets.iteration}</td>
+		<td style="vertical-align:middle;">{$FlyingFleetRow@iteration}</td>
 		<td style="vertical-align:middle;">
 			<a data-bs-toggle="tooltip"
 			data-bs-placement="top"
@@ -73,7 +73,7 @@
 		{else}
 		<td style="vertical-align:middle;" {if $FlyingFleetRow.state != 0}style="color:lime"{/if}>{$FlyingFleetRow.endTime}</td>
 		{/if}
-		<td style="vertical-align:middle;" id="fleettime_{$smarty.foreach.FlyingFleets.iteration}" class="fleets" data-fleet-end-time="{$FlyingFleetRow.returntime}" data-fleet-time="{$FlyingFleetRow.resttime}">{pretty_fly_time({$FlyingFleetRow.resttime})}</td>
+		<td style="vertical-align:middle;" id="fleettime_{$FlyingFleetRow@iteration}" class="fleets" data-fleet-end-time="{$FlyingFleetRow.returntime}" data-fleet-time="{$FlyingFleetRow.resttime}">{pretty_fly_time({$FlyingFleetRow.resttime})}</td>
 		<td style="vertical-align:middle;">
 		{if !$isVacation && $FlyingFleetRow.state != 1 && $FlyingFleetRow.no_returnable != 1}
 			<form action="game.php?page=fleetTable&amp;action=sendfleetback" method="post">
@@ -276,8 +276,7 @@
 	</tbody>
 </table>
 
-{block name="script" append}
+
 <script src="{"./scripts/game/fleetTable.js"|auto_version}"></script>
 {/block}
 
-{/block}

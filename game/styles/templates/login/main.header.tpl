@@ -132,7 +132,7 @@
 	{block name="script"}{/block}
 </head>
 
-<body id="{if isset($smarty.get.page)}{$smarty.get.page|htmlspecialchars|default:'overview'}{/if}"
-	  class="{$bodyclass} login">
+<body id="{if isset($smarty.get.page)}{$smarty.get.page|default:'overview'|escape:'html'}{/if}"
+      class="{$bodyclass} login">
 
 	<div id="page">

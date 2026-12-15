@@ -69,9 +69,7 @@ function loginSubmit(activeRecaptcha,use_recaptcha_on_admin_login){
 
 
 	{if $recaptchaEnable && $use_recaptcha_on_admin_login}
-		{block name="script" append}
 			<script type="text/javascript" src="https://www.google.com/recaptcha/api.js?hl=tr"></script>
-		{/block}
 	{/if}
 
 {/block}

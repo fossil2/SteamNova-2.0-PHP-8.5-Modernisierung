@@ -106,7 +106,7 @@ GS {$p.bs}
 
 <td class="text-left align-middle">
 {foreach $bot.planets as $p}
-    {if $p.build_end > time()}
+    {if $p.build_end > php_time()}
         <span class="text-orange">{$p.build_status}</span><br>
     {else}
         <span class="text-green">frei</span><br>

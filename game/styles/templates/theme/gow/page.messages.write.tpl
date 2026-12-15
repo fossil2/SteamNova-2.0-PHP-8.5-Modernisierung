@@ -29,7 +29,6 @@
 		</tr>
 	</table>
 </form>
-{block name="script" append}
 <script type="text/javascript">
 function check(){
 	if($('#text').val().length == 0) {
@@ -45,5 +44,4 @@ function check(){
 	}
 }
 </script>
-{/block}
 {/block}

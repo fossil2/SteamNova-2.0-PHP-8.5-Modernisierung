@@ -13,6 +13,9 @@
  * @licence MIT
  * @version 1.8.x Koray Karakuş <koraykarakus@yahoo.com>
  * @link https://github.com/jkroepke/2Moons
+ * @https://github.com/fossil2/steamnova-1.9.x
+ * @version Ritsch/Fossil <f2fossil@gmx.de>
+ * <f2fossil@gmx.de>
  */
 
 class MissionCaseSpy extends MissionFunctions implements Mission
@@ -144,8 +147,7 @@ class MissionCaseSpy extends MissionFunctions implements Mission
         ]);	
         }
 		
-		// Show required number of cargo ships required to loot resources
-		// Zeigt die erforderliche Anzahl an Frachtschiffen an, die zum Plündern von Ressourcen erforderlich sind
+	
 		$needed_kt = 0 ;
 		$needed_gt = 0 ;
 		$total = 0 ;
@@ -161,17 +163,16 @@ class MissionCaseSpy extends MissionFunctions implements Mission
 			$needed_gt					 = Round(ceil($total / $ship_storage_gt));
 		} 
 
-		// I'm use template class here, because i want to exclude HTML in PHP.
-		// Ich verwende hier die Template-Klasse, weil ich HTML in PHP ausschließen möchte.
 		require_once 'includes/classes/class.template.php';
 
-		$template	= new template;
+		$template = new template();
 
-		$template->caching		= true;
-		$template->compile_id	= $senderUser['lang'];
-		$template->loadFilter('output', 'trimwhitespace');
-		list($tplDir)	= $template->getTemplateDir();
-		$template->setTemplateDir($tplDir.'game/');
+         $template->setCaching(\Smarty\Smarty::CACHING_OFF);
+         $template->setCompileId($senderUser['lang']);
+         $template->loadFilter('output', 'trimwhitespace');
+
+         list($tplDir) = $template->getTemplateDir();
+         $template->setTemplateDir(rtrim($tplDir, '/\\') . '/game/');
 		$template->assign_vars(array(
 			'spyData'		=> $spyData,
 			'targetPlanet'	=> $targetPlanet,

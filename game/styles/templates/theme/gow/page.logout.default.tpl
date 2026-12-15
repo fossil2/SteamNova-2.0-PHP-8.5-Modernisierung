@@ -16,7 +16,6 @@
 	<td>{$LNG.lo_notify}<br><a href="./index.php">{$LNG.lo_continue}</a></td>
 </tr>
 </table>
-{block name="script" append}
 <script type="text/javascript">
     var second = 5;
 	function Countdown(){
@@ -30,4 +29,4 @@
 	window.setInterval("Countdown()", 1000);
 </script>
 {/block}
-{/block}
+

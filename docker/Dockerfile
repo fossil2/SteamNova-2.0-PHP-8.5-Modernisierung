@@ -18,3 +18,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
+
+# Composer 2
+COPY --from=composer/composer:2-bin /composer /usr/bin/composer

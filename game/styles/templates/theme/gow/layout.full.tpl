@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{$lang}">
 {include file="main.header.tpl" bodyclass="full"}
-<body id="{if isset($smarty.get.page)}{$smarty.get.page|htmlspecialchars|default:'overview'}{/if}" class="{$bodyclass}">
+<body id="{if isset($smarty.get.page)}{$smarty.get.page|default:'overview'|escape:'html'}{/if}" class="{$bodyclass}">
 	<div id="tooltipNotify" class="tip"></div>
     <div class="container-fluid pt-0 pb-5 px-0 m-0 layout">
         {include file="main.topnav.tpl"}

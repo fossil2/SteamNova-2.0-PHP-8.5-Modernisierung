@@ -87,7 +87,7 @@
 							<span class="fs-12 color-red">{$LNG.bd_protection_shield_only_one}</span>
 						{elseif $NotBuilding && $Element.buyable}
             <form class="" action="game.php?page=shipyard&amp;mode={$mode}" method="post" id="s{$ID}">
-							<input class="p-1 fs-11 text-white" type="text" name="fmenge[{$ID}]" id="input_{$ID}" size="3" maxlength="{$maxlength}" value="0" autocomplete="off" tabindex="{$smarty.foreach.FleetList.iteration}" >
+							<input class="p-1 fs-11 text-white" type="text" name="fmenge[{$ID}]" id="input_{$ID}" size="3" maxlength="{$maxlength}" value="0" autocomplete="off" tabindex="{$Element@iteration}" >
 							<input class="p-1 fs-11 text-white" type="button" value="{$LNG.bd_max_ships}" onclick="$('#input_{$ID}').val('{$Element.maxBuildable}')">
 							<input class="b p-1 fs-11 text-white button-upgrade" type="submit" value="{$LNG.bd_build_ships}">
             </form>
@@ -159,9 +159,8 @@
 </div>
 {/if}
 
-{block name="script" append}
 <script type="text/javascript">
-data			= {$BuildList|json};
+data			    = {$BuildList|json};
 bd_operating	= '{$LNG.bd_operating}';
 bd_available	= '{$LNG.bd_available}';
 </script>
@@ -176,6 +175,5 @@ $(function() {
 
 </script>
 {/if}
-{/block}
 
 {/block}

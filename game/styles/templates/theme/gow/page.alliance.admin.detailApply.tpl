@@ -118,7 +118,6 @@
 		<td colspan="4"><button type="submit" name="answer" value="yes">{$LNG.al_acept_request}</button> <button type="submit" name="answer" value="no">{$LNG.al_decline_request}</button></td>
 	</tr>
 	</table>
-	{block name="script" append}
 	<script type="text/javascript" src="scripts/base/tinymce/tiny_mce_gzip.js"></script>
 	<script type="text/javascript">
 	$(function() {
@@ -152,5 +151,4 @@
 		});
 	});
 	</script>
-	{/block}
 {/block}
