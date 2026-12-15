@@ -12,6 +12,9 @@
  * @licence MIT
  * @version 1.8.x Koray Karakuş <koraykarakus@yahoo.com>
  * @link https://github.com/jkroepke/2Moons
+ * @https://github.com/fossil2/steamnova-1.9.x
+ * @version Ritsch/Fossil <f2fossil@gmx.de>
+ * <f2fossil@gmx.de>
  */
 
 class Database
@@ -48,11 +51,11 @@ class Database
 		require 'includes/config.php';
 		//Connect
 		$db = new PDO("mysql:host=".$database['host'].";port=".$database['port'].";dbname=".$database['databasename'], $database['user'], $database['userpw'], array(
-		    PDO::MYSQL_ATTR_INIT_COMMAND => "SET CHARACTER SET utf8mb4, NAMES utf8mb4, sql_mode = 'STRICT_ALL_TABLES'"
+		    \Pdo\Mysql::ATTR_INIT_COMMAND => "SET CHARACTER SET utf8mb4, NAMES utf8mb4, sql_mode = 'STRICT_ALL_TABLES'"
 		));
 		//error behaviour
 		$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-		$db->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+		$db->setAttribute(\Pdo\Mysql::ATTR_USE_BUFFERED_QUERY, true);
 		// $db->query("set character set utf8");
 		// $db->query("set names utf8");
 		// $db->query("SET sql_mode = 'STRICT_ALL_TABLES'");
