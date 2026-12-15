@@ -1,0 +1,322 @@
+<?php
+/**
+ *  2Moons
+ *   by Jan-Otto Kröpke 2009-2016
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * @package 2Moons
+ * @author Jan-Otto Kröpke <slaver7@gmail.com>
+ * @copyright 2009 Lucky
+ * @copyright 2016 Jan-Otto Kröpke <slaver7@gmail.com>
+ * @link https://github.com/jkroepke/2Moons
+ * @licence MIT
+ * @https://github.com/fossil2/steamnova-1.9.x
+ * @version Ritsch/Fossil <f2fossil@gmx.de>
+ * <f2fossil@gmx.de>
+ */
+/**
+ * ADDON MOD AlienPlanet
+ **/
+// Rada Obcych: osiem losowych wiadomości przy braku reakcji
+$LNG['alien_none_title'] = 'Wiadomość Rady Obcych';
+$LNG['alien_none_1'] = 'Dziś mieliście szczęście, Ziemianie! Nasza flota bojowa wykonuje inną misję. Cieszcie się spokojem, póki jeszcze możecie.';
+$LNG['alien_none_2'] = 'Uznajemy was za niebezpiecznego przeciwnika. Rada Obcych postanowiła na razie się wycofać. Nie uznawajcie tego za zwycięstwo.';
+$LNG['alien_none_3'] = 'Wasz atak został odnotowany. Na razie powstrzymujemy się od odwetu. Jednak wasze czyny będą miały konsekwencje.';
+$LNG['alien_none_4'] = 'Najwyższa Rada Obcych została poinformowana o waszym ataku. Decyzja jeszcze nie zapadła. Jeszcze o nas usłyszycie.';
+$LNG['alien_none_5'] = 'Wasza prymitywna broń nie robi na nas wrażenia. Dziś nie jesteście godni naszej uwagi.';
+$LNG['alien_none_6'] = 'Nasze czujniki wykryły waszą flotę. Rada milczy. A milczenie Obcych rzadko wróży coś dobrego.';
+$LNG['alien_none_7'] = 'Wystawiliście naszą cierpliwość na próbę. Z powodów, których nigdy nie zrozumiecie, pozwalamy wam dziś odejść.';
+$LNG['alien_none_8'] = 'Czy to naprawdę był cały wasz atak? Nasi dowódcy początkowo uznali go za ćwiczenia kosmiczne.';
+// Panel administratora: bonus produkcji
+$LNG['alien_bonus_tab'] = 'Bonus produkcji';
+$LNG['alien_bonus_heading'] = 'Bonus produkcji Obcych – ustawienia';
+$LNG['alien_bonus_not_live'] = 'Po wylosowaniu bonusu te ustawienia obowiązują na planecie, z której wystartowała atakująca flota.';
+$LNG['alien_bonus_variant'] = 'Wariant';
+$LNG['alien_bonus_percent'] = 'Produkcja i energia (%)';
+$LNG['alien_bonus_hours'] = 'Czas trwania (godziny)';
+$LNG['alien_bonus_save'] = 'Zapisz warianty bonusu';
+$LNG['alien_bonus_saved'] = 'Zapisano warianty bonusu Obcych.';
+$LNG['alien_bonus_intro'] = 'Pięć konfigurowalnych wariantów bonusu. Po wylosowaniu tej reakcji jeden wariant jest wybierany losowo. Bonus działa wyłącznie na planecie startowej atakującej floty.';
+$LNG['alien_bonus_energy_note'] = 'Ta sama wartość procentowa tymczasowo zwiększa produkcję kopalń i wytwarzanie energii.';
+$LNG['alien_bonus_back'] = 'Powrót do bonusu produkcji';
+$LNG['alien_bonus_session_missing'] = 'Sesja administratora niedostępna – zapisywanie zablokowane.';
+// Panel administratora: sabotaż energetyczny
+$LNG['alien_energy_sabotage_tab'] = 'Sabotaż energetyczny';
+$LNG['alien_energy_sabotage_heading'] = 'Sabotaż energetyczny Obcych – ustawienia';
+$LNG['alien_energy_sabotage_intro'] = 'Pięć konfigurowalnych wariantów czasowego obniżenia produkcji energii na planecie startowej atakującej floty. W przypadku niedoboru energii kopalnie produkują mniej.';
+$LNG['alien_energy_sabotage_not_live'] = 'Po uruchomieniu sabotażu energetycznego te ustawienia obowiązują na planecie startowej atakującej floty.';
+$LNG['alien_energy_sabotage_variant'] = 'Wariant';
+$LNG['alien_energy_sabotage_percent'] = 'Utrata energii (%)';
+$LNG['alien_energy_sabotage_hours'] = 'Czas trwania (godziny)';
+$LNG['alien_energy_sabotage_note'] = 'Maksymalnie 95 % utraty energii, od 1 do 168 godzin. Budynki i elektrownie pozostają nieuszkodzone.';
+$LNG['alien_energy_sabotage_save'] = 'Zapisz warianty sabotażu';
+$LNG['alien_energy_sabotage_saved'] = 'Zapisano warianty sabotażu energetycznego.';
+$LNG['alien_energy_sabotage_back'] = 'Powrót do sabotażu energetycznego';
+$LNG['alien_energy_sabotage_session_missing'] = 'Sesja administratora niedostępna – zapisywanie zablokowane.';
+
+// Wiadomości w grze: wylosowana reakcja
+$LNG['alien_reaction_title'] = 'INWAZJA OBCYCH – wiadomość Rady Obcych';
+$LNG['alien_reaction_counterattack'] = 'Najwyższa Rada Obcych została poinformowana o waszym ataku. Nasi dowódcy rozważają możliwe działania odwetowe. Miejcie się na baczności, Ziemianie! Wasze czyny nie pozostaną bez odpowiedzi.';
+$LNG['alien_reaction_sabotage'] = 'Wylosowano możliwość sabotażu energetycznego.';
+$LNG['alien_reaction_bonus'] = 'Wylosowano możliwość czasowego bonusu produkcji.';
+$LNG['alien_reaction_resources'] = 'Wylosowano możliwość znalezienia surowców.';
+$LNG['alien_reaction_none'] = 'Nie wylosowano żadnej dodatkowej reakcji Obcych.';
+$LNG['alien_reaction_test'] = 'Planeta Obcych [%s], poziom %d. %s';
+$LNG['alien_reaction_none_message'] = 'Planeta Obcych [%s], poziom %d. %s';
+// Wiadomości w grze: bonus produkcji
+$LNG['alien_bonus_no_victory'] = 'Brak bonusu produkcji Obcych: atak nie zakończył się zwycięstwem.';
+$LNG['alien_bonus_no_origin'] = 'Brak bonusu: nie udało się ustalić planety startowej atakującej floty.';
+$LNG['alien_bonus_granted'] = 'BONUS PRODUKCJI OBCYCH: Planeta o ID %d otrzymuje +%d%% do produkcji kopalń i energii na %d godzin.';
+$LNG['alien_bonus_message_title'] = 'Bonus produkcji Obcych';
+$LNG['alien_bonus_already_active'] = 'Nie przyznano bonusu Obcych: na tej planecie aktywny jest już bonus produkcji.';
+$LNG['alien_bonus_failed'] = 'Nie udało się potwierdzić bonusu Obcych. Skontaktuj się z administratorem.';
+// Wiadomości w grze: sabotaż energetyczny
+$LNG['alien_sabotage_no_origin'] = 'Sabotaż energetyczny Obcych niemożliwy: nie udało się ustalić planety startowej.';
+$LNG['alien_sabotage_message_title'] = 'Sabotaż energetyczny Obcych';
+$LNG['alien_sabotage_granted'] = 'SABOTAŻ ENERGETYCZNY OBCYCH: Planeta atakującego "%s" traci %d%% wytwarzanej energii na %d godzin. W przypadku niedoboru energii kopalnie odpowiednio zmniejszają produkcję.';
+$LNG['alien_sabotage_already_active'] = 'Nie zastosowano ponownie sabotażu energetycznego Obcych: na tej planecie trwa już zakłócenie dostaw energii.';
+$LNG['alien_sabotage_failed'] = 'Nie udało się potwierdzić sabotażu energetycznego Obcych. Skontaktuj się z administratorem.';
+// Wiadomości w grze: nagrody surowcowe
+$LNG['alien_resources_no_victory'] = ' Brak znaleziska surowców: atak nie zakończył się zwycięstwem.';
+$LNG['alien_resources_no_origin'] = ' Brak wypłaty: nie udało się ustalić planety startowej.';
+$LNG['alien_resources_config_missing'] = ' Brak wypłaty: konfiguracja nagród surowcowych w panelu administratora jest nieprawidłowa lub jej brakuje.';
+$LNG['alien_resources_paid'] = 'NAGRODA SUROWCOWA OD OBCYCH: Zwycięstwo nad [%s], poziom %d. Natychmiast dodano do planety o ID %d: metal %d, kryształ %d, deuter %d.';
+$LNG['alien_resources_not_paid'] = ' Nie wykonano wypłaty; sprawdź rejestr transakcji.';
+$LNG['alien_resources_payment_failed'] = ' Nie potwierdzono wypłaty; administrator musi sprawdzić rejestr transakcji.';
+$LNG['alien_resources_preview'] = ' Możliwe znalezisko (NIE przyznano): metal %d, kryształ %d, deuter %d.';
+
+// Administracja Obcych: komunikaty interfejsu i odpowiedzi
+$LNG['alien_admin_php_001'] = 'Powrót';
+$LNG['alien_admin_php_002'] = 'Powrót do kontrataków';
+$LNG['alien_admin_php_003'] = 'Powrót do reakcji Obcych';
+$LNG['alien_admin_php_004'] = 'Powrót do zarządzania Obcymi';
+$LNG['alien_admin_php_005'] = 'Kontrola nie powiodła się. Sprawdź dziennik serwera.';
+$LNG['alien_admin_php_006'] = 'Czyszczenie jest obecnie niedostępne.';
+$LNG['alien_admin_php_007'] = 'Kontrola bezpieczeństwa nie powiodła się.';
+$LNG['alien_admin_php_008'] = 'Test CSRF zakończył się pomyślnie! Token bezpieczeństwa jest prawidłowy. Nie utworzono żadnej planety.';
+$LNG['alien_admin_php_009'] = 'Nieprawidłowy poziom Obcych (dozwolone: od 1 do 5).';
+$LNG['alien_admin_php_010'] = 'Nieprawidłowy identyfikator wydarzenia.';
+$LNG['alien_admin_php_011'] = 'Rozpoczęto wycofywanie wydarzenia Obcych. Planeta nie została usunięta.';
+$LNG['alien_admin_php_012'] = 'Wycofywanie nie powiodło się: ';
+$LNG['alien_admin_php_013'] = 'Usunięcie odrzucone lub nieudane: ';
+$LNG['alien_admin_php_014'] = 'Można usuwać tylko zakończone wydarzenia Obcych.';
+$LNG['alien_admin_php_015'] = 'Na tej pozycji nadal znajduje się planeta lub została ona ponownie zajęta. Nie usunięto niczego.';
+$LNG['alien_admin_php_016'] = 'Istnieją odwołania do flot. Wydarzenie pozostaje zapisane.';
+$LNG['alien_admin_php_017'] = 'Istnieją wpisy kontrataków. Wydarzenie pozostaje w historii.';
+$LNG['alien_admin_php_018'] = 'Nie usunięto jednoznacznego rekordu.';
+$LNG['alien_admin_php_019'] = 'Zarządzanie Obcymi jest zajęte.';
+$LNG['alien_admin_php_020'] = 'Zarządzanie flotami jest zajęte.';
+$LNG['alien_admin_php_021'] = 'Nieprawidłowy wszechświat.';
+$LNG['alien_admin_php_022'] = 'Brak NPC Obcych lub nie można go jednoznacznie ustalić.';
+$LNG['alien_admin_php_023'] = 'Kontrola bazy danych nie powiodła się.';
+$LNG['alien_admin_php_024'] = 'Nie potwierdzono usunięcia.';
+$LNG['alien_admin_php_025'] = 'Brak starych kontrataków. Niczego nie usunięto.';
+$LNG['alien_admin_php_026'] = 'Czyszczenie nie zostało zakończone. Sprawdź dziennik i tabele.';
+$LNG['alien_admin_php_027'] = 'Zapisano domyślne zasoby dla wszystkich pięciu poziomów Obcych.';
+$LNG['alien_admin_php_028'] = 'Najpierw zapisz ogólne ustawienia Obcych.';
+$LNG['alien_admin_php_029'] = 'Zapisywanie przerwane: ';
+$LNG['alien_admin_php_030'] = 'Nie udało się potwierdzić zapisu.';
+$LNG['alien_admin_php_031'] = 'Konfiguracja sabotażu energetycznego jest niekompletna.';
+$LNG['alien_admin_php_032'] = 'Warianty bonusu są niekompletne.';
+$LNG['alien_admin_php_033'] = 'Zapisano ustawienia reakcji Obcych.';
+$LNG['alien_admin_php_034'] = 'Nieprawidłowa wartość liczbowa: ';
+$LNG['alien_admin_php_035'] = 'Wartość poza dozwolonym zakresem: ';
+$LNG['alien_admin_php_036'] = 'Nieprawidłowe ustawienie.';
+$LNG['alien_admin_php_037'] = 'Wykryto niebezpieczne dzienniki startu. Najpierw je sprawdź.';
+$LNG['alien_admin_php_038'] = 'Nie udało się potwierdzić włączenia.';
+$LNG['alien_admin_php_039'] = 'Włączono rzeczywiste kontrataki Obcych. Zadanie cron nr 17 musi być aktywne.';
+$LNG['alien_admin_php_040'] = 'Wyłączono rzeczywiste kontrataki Obcych. Floty będące w locie pozostają bez zmian.';
+$LNG['alien_admin_php_041'] = 'Nie zmieniono ustawienia: ';
+$LNG['alien_admin_php_042'] = 'Nie znaleziono otwartych kontrataków ani flot NPC Obcych.';
+$LNG['alien_admin_php_043'] = 'Istnieją oczekujące, trwające lub niejasne kontrataki.';
+$LNG['alien_admin_php_044'] = 'Istnieją niejasne lub osierocone dzienniki startu. Sprawdź je.';
+$LNG['alien_admin_php_045'] = 'NPC Obcych nadal ma aktywne floty.';
+$LNG['alien_admin_php_created_detail'] = ' Poziom Obcych: %d, siła obrony: %d.';
+$LNG['alien_admin_php_remove_done'] = 'Bezpiecznie usunięto planetę Obcych nr %d na pozycji %s. Wydarzenie nr %d zakończone. NPC pozostaje.';
+$LNG['alien_admin_php_event_removed'] = 'Usunięto zakończone wydarzenie Obcych nr %d. Nie usunięto żadnych planet ani flot.';
+$LNG['alien_admin_php_cleanup_done'] = 'Wyczyszczono stare kontrataki: usunięto %d wpisów kolejki i %d dzienników startu. Pozostałe dane bez zmian.';
+$LNG['alien_admin_php_invalid_resources'] = 'Nieprawidłowa ilość surowców dla poziomu %d.';
+$LNG['alien_admin_php_invalid_bonus'] = 'Nieprawidłowy wariant bonusu %d.';
+$LNG['alien_admin_php_invalid_sabotage'] = 'Nieprawidłowy wariant sabotażu energetycznego %d.';
+$LNG['alien_admin_php_invalid_weights'] = 'Suma prawdopodobieństw dla poziomu %d musi wynosić 100 %%.';
+$LNG['alien_admin_php_invalid_range'] = 'Minimum jest większe od maksimum: poziom %d / %s.';
+$LNG['alien_admin_attack_type_heavy'] = 'Ciężki atak';
+$LNG['alien_admin_attack_type_surprise'] = 'Atak z zaskoczenia';
+$LNG['alien_admin_attack_type_scout'] = 'Atak zwiadowczy';
+$LNG['alien_admin_attack_type_breach'] = 'Przełamanie';
+$LNG['alien_admin_attack_type_retaliation'] = 'Odwet';
+$LNG['alien_admin_ui_hier_werden_wir_sp_ter_wahrscheinlichkeiten_sperrzeiten'] = 'Reakcje są wybierane na podstawie zapisanych prawdopodobieństw dla każdego poziomu Obcych. Rzeczywiste skutki zależą od odpowiednich ustawień aktywacji.';
+$LNG['alien_admin_ui_die_bisher_vorhandenen_optionen_f_r_gegenangriffe_und_s'] = 'Tutaj pokazano wartości domyślne; zapisanymi wartościami można zarządzać w odpowiednich sekcjach ustawień.';
+$LNG['alien_admin_ui_erlaubt_automatische_echte_flottenstarts_durch_den_alie'] = 'Pozwala zadaniu cron Obcych uruchamiać prawdziwe floty. Bez zezwolenia pozostaje tylko symulacja. Wyłączenie nie anuluje flot będących już w locie.';
+$LNG['alien_admin_ui_gestartet_zaehlt_den_queue_status_launched_nicht_zwinge'] = '* „Uruchomione” oznacza status kolejki, a niekoniecznie floty nadal w locie. Kolumna „Flota obecna” pokazuje stan bazy danych w chwili otwarcia strony.';
+$LNG['alien_admin_ui_fuenf_zufaellige_verteidigungsstaerken_50_75_100_125_15'] = 'Pięć losowych poziomów siły obrony (50 %, 75 %, 100 %, 125 %, 150 %). Nowe planety Obcych nie otrzymują statków. Surowce są przydzielane podczas tworzenia.';
+$LNG['alien_admin_ui_der_normale_gegenangriff_schalter_unten_regelt_die_reak'] = 'Prawdopodobieństwo kontrataku i zezwolenie na uruchamianie prawdziwych flot Obcych to niezależne ustawienia.';
+$LNG['alien_admin_ui_neuer_planet_keine_schiffe_zufaellige_verteidigungsstae'] = 'Nowa planeta: bez statków, losowa siła obrony 1–5 i surowce według zapisanych wartości domyślnych.';
+$LNG['alien_admin_ui_keine_offenen_gegenangriffe_gefunden_vor_der_loeschung_'] = 'Nie znaleziono otwartych kontrataków. Przed usunięciem zostanie ponownie przeprowadzona kontrola bezpieczeństwa.';
+$LNG['alien_admin_ui_die_gegenangriffe_konnten_nicht_vollstaendig_geladen_we'] = 'Nie udało się w pełni załadować kontrataków. Sprawdź dziennik błędów PHP.';
+$LNG['alien_admin_ui_die_liste_ist_nur_zur_ansicht_die_gesonderte_bereinigun'] = 'Lista służy wyłącznie do podglądu. Czyszczenie wymaga osobnego potwierdzenia.';
+$LNG['alien_admin_ui_alien_gegenangriff_minenst_rung_produktionsbonus_rohsto'] = 'Kontratak Obcych · Sabotaż energetyczny · Bonus produkcji · Znalezisko surowców · Brak reakcji';
+$LNG['alien_admin_ui_entfernt_nur_abgeschlossene_gegenangriffe_und_ihre_star'] = 'Usuwa wyłącznie zakończone kontrataki i ich dzienniki startu ze wszechświata';
+$LNG['alien_admin_ui_keine_aktiven_oder_sich_zur_ckziehenden_alien_planeten_'] = 'Brak aktywnych lub wycofujących się planet Obcych do sprawdzenia.';
+$LNG['alien_admin_ui_kampfberichte_flottenlogs_alien_ereignisse_und_planeten'] = 'Raporty bitew, dzienniki flot, wydarzenia Obcych i planety pozostają bez zmian.';
+$LNG['alien_admin_ui_aktuelle_warteschlange_und_die_letzten_30_gegenangriffe'] = 'Bieżąca kolejka i 30 ostatnich kontrataków we wszechświecie';
+$LNG['alien_admin_ui_pr_fung_nicht_erfolgreich_planet_ereignis_oder_server_l'] = 'Kontrola nie powiodła się. Sprawdź planetę, wydarzenie lub dziennik serwera.';
+$LNG['alien_admin_ui_admin_sitzung_nicht_verfuegbar_schalter_gesperrt'] = 'Sesja administratora niedostępna – przełącznik zablokowany.';
+$LNG['alien_admin_ui_pr_fung_nicht_frei_flotten_ereignisse_untersuchen'] = 'Kontrola nie pozwala kontynuować: sprawdź floty i wydarzenia.';
+$LNG['alien_admin_ui_momentaufnahme_keine_hindernisse_gefunden'] = 'Stan chwilowy: nie znaleziono przeszkód.';
+$LNG['alien_admin_ui_verwaiste_flottenereignisse_gesamt'] = 'Osierocone wydarzenia flot (łącznie):';
+$LNG['alien_admin_ui_noch_keine_gegenangriffe_vorhanden'] = 'Nie ma jeszcze żadnych kontrataków.';
+$LNG['alien_admin_ui_rohstoff_standards_je_alien_stufe'] = 'Domyślne zasoby według poziomu Obcych';
+$LNG['alien_admin_ui_rueckzug_starten_ohne_loeschung'] = 'Rozpocznij wycofywanie (bez usuwania)';
+$LNG['alien_admin_ui_echte_gegenangriffe_deaktivieren'] = 'Wyłącz rzeczywiste kontrataki';
+$LNG['alien_admin_ui_alien_gegenangriffe_bersicht'] = 'Kontrataki Obcych – przegląd';
+$LNG['alien_admin_ui_echte_gegenangriffe_aktivieren'] = 'Włącz rzeczywiste kontrataki';
+$LNG['alien_admin_ui_aktiv_echte_flotten_erlaubt'] = 'AKTYWNE – prawdziwe floty dozwolone';
+$LNG['alien_admin_ui_zugeh_rige_flottenereignisse'] = 'Powiązane wydarzenia flot:';
+$LNG['alien_admin_ui_alien_planet_sicher_entfernen'] = 'Bezpiecznie usuń planetę Obcych';
+$LNG['alien_admin_ui_alte_gegenangriffe_bereinigen'] = 'Wyczyść stare kontrataki';
+$LNG['alien_admin_ui_rohstoff_standards_speichern'] = 'Zapisz domyślne zasoby';
+$LNG['alien_admin_ui_alien_reaktionen_phase_2b'] = 'Reakcje Obcych';
+$LNG['alien_admin_ui_echte_alien_gegenangriffe'] = 'Rzeczywiste kontrataki Obcych';
+$LNG['alien_admin_ui_alien_planet_berpr_ft'] = 'Zweryfikowana planeta Obcych:';
+$LNG['alien_admin_ui_alte_eintraege_loeschen'] = 'Usuń stare wpisy';
+$LNG['alien_admin_ui_csrf_sicherheit_testen'] = 'Przetestuj zabezpieczenie CSRF';
+$LNG['alien_admin_ui_geplante_rohstofffunde'] = 'Znaleziska surowców – wartości domyślne';
+$LNG['alien_admin_ui_aus_nur_simulation'] = 'WYŁĄCZONE – tylko symulacja';
+$LNG['alien_admin_ui_alien_flottenpr_fung'] = 'Kontrola flot Obcych';
+$LNG['alien_admin_ui_bereinigung_gesperrt'] = 'Czyszczenie zablokowane';
+$LNG['alien_admin_ui_1_alien_verwaltung'] = 'Zarządzanie Obcymi';
+$LNG['alien_admin_ui_2_alien_reaktionen'] = 'Reakcje Obcych';
+$LNG['alien_admin_ui_3_gegenangriffe'] = 'Kontrataki';
+$LNG['alien_admin_ui_startprotokolle'] = 'Dzienniki startu:';
+$LNG['alien_admin_ui_reaktionsarten'] = 'Rodzaje reakcji';
+$LNG['alien_admin_ui_abgeschlossen'] = 'Zakończone';
+$LNG['alien_admin_ui_verteidigung'] = 'Obrona';
+$LNG['alien_admin_ui_alien_stufe'] = 'Poziom Obcych';
+$LNG['alien_admin_ui_abgebrochen'] = 'Anulowane';
+$LNG['alien_admin_ui_altbestand'] = 'Starszy wpis';
+$LNG['alien_admin_ui_gestartet'] = 'Uruchomione*';
+$LNG['alien_admin_ui_simulation'] = 'Symulacja';
+$LNG['alien_admin_ui_eintraege'] = 'Wpisy:';
+$LNG['alien_admin_ui_deuterium'] = 'Deuter';
+$LNG['alien_admin_ui_kristall'] = 'Kryształ';
+$LNG['alien_admin_ui_loeschen'] = 'Usuń';
+$LNG['alien_admin_ui_flotten'] = 'Floty:';
+$LNG['alien_admin_ui_wartend'] = 'Oczekujące';
+$LNG['alien_admin_ui_pruefen'] = 'Sprawdź';
+$LNG['alien_admin_ui_metall'] = 'Metal';
+$LNG['alien_admin_ui_aktion'] = 'Akcja';
+$LNG['alien_admin_ui_stufe'] = 'Poziom';
+$LNG['alien_admin_ui_ja'] = 'Tak';
+$LNG['alien_admin_confirm_finished'] = 'Czy na pewno trwale usunąć zakończone wydarzenie Obcych z panelu zarządzania? Usunięty zostanie wyłącznie rekord wydarzenia.';
+$LNG['alien_admin_confirm_retreat'] = 'Czy na pewno rozpocząć wycofywanie wydarzenia Obcych? Planeta pozostanie na miejscu.';
+$LNG['alien_admin_confirm_remove'] = 'Czy na pewno trwale usunąć planetę Obcych? NPC Obcych pozostanie.';
+$LNG['alien_admin_confirm_cleanup'] = 'Czy na pewno trwale usunąć wszystkie zakończone kontrataki Obcych i powiązane dzienniki startu we wszechświecie?';
+$LNG['alien_admin_counterattacks'] = 'Kontrataki Obcych';
+$LNG['alien_admin_duration'] = 'Czas trwania wydarzenia (dni)';
+$LNG['alien_admin_intro'] = 'Zarządzaj ustawieniami i wydarzeniami inwazji Obcych.';
+$LNG['alien_admin_loss_percent'] = 'Utrata produkcji (%)';
+$LNG['alien_admin_max_attacks'] = 'Maksymalna liczba ataków na gracza';
+$LNG['alien_admin_note'] = 'Ogólne ustawienia obowiązują w wybranym wszechświecie.';
+$LNG['alien_admin_players'] = 'Gracze na planetę Obcych';
+$LNG['alien_admin_reset'] = 'Przywróć ustawienia domyślne';
+$LNG['alien_admin_reset_confirm'] = 'Przywrócić wszystkie ogólne ustawienia Obcych do wartości domyślnych?';
+$LNG['alien_admin_sabotage'] = 'Sabotaż';
+$LNG['alien_admin_sabotage_hours'] = 'Czas trwania sabotażu (godziny)';
+$LNG['alien_admin_save'] = 'Zapisz ustawienia';
+$LNG['alien_admin_title'] = 'Planety Obcych – administracja';
+$LNG['alien_admin_top_rank'] = 'Ochrona najwyższych miejsc w rankingu';
+$LNG['alien_admin_universe'] = 'Wszechświat';
+$LNG['alien_create_button'] = 'Utwórz planetę Obcych';
+$LNG['alien_create_confirm'] = 'Czy na pewno utworzyć planetę Obcych?';
+$LNG['alien_create_intro'] = 'Utwórz ręcznie testową planetę Obcych.';
+$LNG['alien_create_missing_npc'] = 'Brak NPC Obcych. Nie można utworzyć planety.';
+$LNG['alien_create_missing_session'] = 'Brak sesji administratora. Nie można utworzyć planety.';
+$LNG['alien_create_title'] = 'Utwórz planetę Obcych';
+$LNG['alien_create_warning'] = 'Tworzenie wyłącznie do celów testowych. Najpierw sprawdź wprowadzone dane.';
+$LNG['alien_events_active'] = 'Aktywne';
+$LNG['alien_events_attacks'] = 'Ataki';
+$LNG['alien_events_coords'] = 'Współrzędne';
+$LNG['alien_events_empty'] = 'Brak wydarzeń.';
+$LNG['alien_events_expires'] = 'Wygaśnięcie';
+$LNG['alien_events_finished'] = 'Zakończone';
+$LNG['alien_events_hours'] = 'Godziny';
+$LNG['alien_events_id'] = 'ID';
+$LNG['alien_events_intro'] = 'Przegląd wydarzeń Obcych w tym wszechświecie.';
+$LNG['alien_events_planned'] = 'Zaplanowane';
+$LNG['alien_events_readonly'] = 'Ten widok jest tylko do odczytu.';
+$LNG['alien_events_remaining'] = 'Pozostały czas';
+$LNG['alien_events_retreating'] = 'Wycofywanie';
+$LNG['alien_events_status'] = 'Status';
+$LNG['alien_events_title'] = 'Wydarzenia Obcych';
+$LNG['alien_events_type'] = 'Typ';
+$LNG['alien_events_unknown'] = 'Nieznany';
+$LNG['alien_npc_found'] = 'Znaleziono NPC Obcych';
+$LNG['alien_npc_id'] = 'ID gracza';
+$LNG['alien_npc_missing'] = 'Nie znaleziono NPC Obcych';
+$LNG['alien_npc_note'] = 'Wydarzenia Obcych wymagają osobnego NPC.';
+$LNG['alien_npc_title'] = 'NPC Obcych';
+$LNG['alien_preview_coords'] = 'Współrzędne';
+$LNG['alien_preview_distance'] = 'Odległość (układy)';
+$LNG['alien_preview_found'] = 'Znaleziono wolną pozycję';
+$LNG['alien_preview_intro'] = 'Sprawdź odpowiednią pozycję dla planety Obcych bez tworzenia planety.';
+$LNG['alien_preview_invalid'] = 'Nieprawidłowy identyfikator planety.';
+$LNG['alien_preview_not_found'] = 'Nie znaleziono odpowiedniej wolnej pozycji.';
+$LNG['alien_preview_note'] = 'Podgląd nie rezerwuje współrzędnych.';
+$LNG['alien_preview_planet_id'] = 'ID planety macierzystej gracza';
+$LNG['alien_preview_search'] = 'Sprawdź pozycję';
+$LNG['alien_preview_title'] = 'Sprawdzanie lokalizacji Obcych';
+$LNG['alien_admin_confirm_live'] = 'Czy na pewno włączyć lub wyłączyć rzeczywiste kontrataki Obcych? Floty będące w locie pozostaną bez zmian.';
+$LNG['alien_admin_level_1'] = 'Poziom 1 – Zwiadowca Obcych (łatwy)';
+$LNG['alien_admin_level_2'] = 'Poziom 2 – Łowca Obcych (średni)';
+$LNG['alien_admin_level_3'] = 'Poziom 3 – Krążownik Obcych (trudny)';
+$LNG['alien_admin_level_4'] = 'Poziom 4 – Statek-matka Obcych (bardzo trudny)';
+$LNG['alien_admin_level_5'] = 'Poziom 5 – Przewaga Obcych (ekstremalny)';
+$LNG['alien_admin_level_name_1'] = 'Poziom 1 – Zwiadowca Obcych';
+$LNG['alien_admin_level_name_2'] = 'Poziom 2 – Łowca Obcych';
+$LNG['alien_admin_level_name_3'] = 'Poziom 3 – Krążownik Obcych';
+$LNG['alien_admin_level_name_4'] = 'Poziom 4 – Statek-matka Obcych';
+$LNG['alien_admin_level_name_5'] = 'Poziom 5 – Przewaga Obcych';
+$LNG['alien_admin_fleet_verified'] = 'Zweryfikowana planeta Obcych:';
+$LNG['alien_admin_fleet_count'] = 'Floty:';
+$LNG['alien_admin_cleanup_entries'] = 'Wpisy:';
+$LNG['alien_admin_cleanup_journals'] = 'Dzienniki startu:';
+$LNG['alien_admin_th_queue'] = 'Kolejka';
+$LNG['alien_admin_th_event'] = 'Wydarzenie';
+$LNG['alien_admin_th_type'] = 'Typ / poziom';
+$LNG['alien_admin_th_target'] = 'ID planety docelowej';
+$LNG['alien_admin_th_status'] = 'Status';
+$LNG['alien_admin_th_journal'] = 'Dziennik startu';
+$LNG['alien_admin_th_fleet'] = 'Flota';
+$LNG['alien_admin_th_present'] = 'Flota obecna';
+$LNG['alien_admin_th_scheduled'] = 'Zaplanowano';
+$LNG['alien_admin_th_arrival'] = 'Przylot';
+$LNG['alien_admin_th_return'] = 'Powrót';
+$LNG['alien_admin_strength'] = 'Siła';
+$LNG['alien_admin_legacy'] = 'Starszy wpis';
+$LNG['alien_admin_level'] = 'Poziom';
+
+// Konfigurowalna zakładka reakcji
+$LNG['alien_reactions_heading'] = 'Reakcje Obcych – ustawienia';
+$LNG['alien_reactions_intro'] = 'Tutaj ustawisz prawdopodobieństwa i nagrody surowcowe dla każdego poziomu Obcych. Ustawienia obowiązują w wybranym wszechświecie.';
+$LNG['alien_reactions_cooldown'] = 'Czas odnowienia między reakcjami (godziny)';
+$LNG['alien_reactions_cooldown_note'] = 'Na jednego gracza może przypadać najwyżej jedna reakcja Obcych w tym okresie. Dozwolone: od 1 do 168 godzin.';
+$LNG['alien_reactions_weights_heading'] = 'Prawdopodobieństwa według poziomu Obcych';
+$LNG['alien_reactions_weights_note'] = 'Suma wartości w każdym wierszu musi wynosić dokładnie 100 %. Wartość 0 % wyłącza daną reakcję na odpowiednim poziomie.';
+$LNG['alien_reactions_counterattack'] = 'Kontratak (%)';
+$LNG['alien_reactions_sabotage'] = 'Sabotaż energetyczny (%)';
+$LNG['alien_reactions_bonus'] = 'Bonus produkcji (%)';
+$LNG['alien_reactions_resources'] = 'Znalezisko surowców (%)';
+$LNG['alien_reactions_none'] = 'Brak reakcji (%)';
+$LNG['alien_reactions_sum'] = 'Suma';
+$LNG['alien_reactions_rewards_heading'] = 'Nagrody surowcowe według poziomu Obcych';
+$LNG['alien_reactions_rewards_note'] = 'Minimalne i maksymalne wartości możliwych nagród surowcowych. Dla każdego surowca minimum nie może być większe od maksimum.';
+$LNG['alien_reactions_metal_min'] = 'Metal min.';
+$LNG['alien_reactions_metal_max'] = 'Metal maks.';
+$LNG['alien_reactions_crystal_min'] = 'Kryształ min.';
+$LNG['alien_reactions_crystal_max'] = 'Kryształ maks.';
+$LNG['alien_reactions_deuterium_min'] = 'Deuter min.';
+$LNG['alien_reactions_deuterium_max'] = 'Deuter maks.';
+$LNG['alien_reactions_save'] = 'Zapisz reakcje Obcych';
+$LNG['alien_reactions_invalid_sum'] = 'Sprawdź wartości procentowe: suma dla każdego poziomu Obcych musi wynosić dokładnie 100 %.';
+$LNG['alien_messages_category'] = 'Obcy';

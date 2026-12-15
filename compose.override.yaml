@@ -1,0 +1,6 @@
+services:
+  web:
+    volumes:
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/zz-steamnova.ini:ro
+      - ./game/cache:/var/www/html/cache:rw
+      - ./game/includes/ai_log:/var/www/html/includes/ai_log:rw

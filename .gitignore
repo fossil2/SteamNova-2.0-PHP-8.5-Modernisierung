@@ -1,0 +1,42 @@
+
+# Lokale Zugangsdaten
+.env
+.env.*
+/game/includes/config.php
+
+# Datenbanksicherungen
+/backups/
+*.sql.gz
+*.sql.zip
+
+# Cache und Sessions
+/game/cache/*
+
+# KI-Bot-Protokolle
+/game/includes/ai_log/*
+*.log
+
+# Sicherungsdateien
+*.bak
+*.old
+*.orig
+/compose.yaml.vor-festen-ips
+
+# Editor-Konfiguration
+.vscode/
+
+# Temporäre Dateien
+*.tmp
+*~
+
+# Alte Server-Datenbanksicherungen
+/game/includes/backups/*
+!/game/includes/backups/.htaccess
+!/game/includes/backups/index.html
+
+# Nicht benötigte Archive
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+*.rar

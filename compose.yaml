@@ -1,0 +1,66 @@
+services:
+  web:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    image: steamnova-php85:local
+    container_name: steamnova-web
+    restart: "no"
+    volumes:
+      - ./game:/var/www/html:ro
+    mem_limit: 512m
+    networks:
+      default:
+        ipv4_address: 172.18.0.2
+
+  db:
+    image: mariadb:10.11.19
+    container_name: steamnova-db
+    restart: "no"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=30
+    volumes:
+      - db_data:/var/lib/mysql
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      default:
+        ipv4_address: 172.18.0.3
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: steamnova-phpmyadmin
+    restart: "no"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 256M
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 128m
+    networks:
+      default:
+        ipv4_address: 172.18.0.4
+
+volumes:
+  db_data:
+
+networks:
+  default:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+          gateway: 172.18.0.1
