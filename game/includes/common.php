@@ -33,14 +33,13 @@ ignore_user_abort(true);
 error_reporting(E_ALL);
 
 
-ini_set('display_errors', 1);
 header('Content-Type: text/html; charset=UTF-8');
 define('TIMESTAMP',	time());
 
 require 'includes/constants.php';
 
-ini_set('log_errors', 'On');
-ini_set('error_log', 'includes/error.log');
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__ . '/error.log');
 
 require 'includes/GeneralFunctions.php';
 set_exception_handler('exceptionHandler');
@@ -230,12 +229,17 @@ if (MODE === 'INGAME' || MODE === 'ADMIN' || MODE === 'CRON')
 		$USER['PLANETS']	= getPlanets($USER);
 	}
 	elseif (MODE === 'ADMIN')
-	{
-		error_reporting(E_ERROR | E_WARNING | E_PARSE);
+{
+    $rights = $USER['rights'] ?? null;
 
-		$USER['rights']		= unserialize($USER['rights']);
-		$LNG->includeData(array('ADMIN', 'CUSTOM'));
-	}
+    if (is_string($rights) && $rights !== '') {
+        $rights = unserialize($rights, ['allowed_classes' => false]);
+    }
+
+    $USER['rights'] = is_array($rights) ? $rights : [];
+
+    $LNG->includeData(array('ADMIN', 'CUSTOM'));
+}
 }
 elseif(MODE === 'LOGIN')
 {

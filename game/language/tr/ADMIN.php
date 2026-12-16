@@ -162,7 +162,6 @@ $LNG['mu_user_logs']				    = 'Admin Log';
 $LNG['mu_support']                      = 'Destek Bileti';
 $LNG['mu_module']                       = 'Moduller';
 $LNG['mu_mod_update']              		= 'MOD versiyon kontrolu';
-$LNG['mu_fb_options'] 					= 'Facebook Kayit';
 $LNG['mu_game_info']                    = 'Bilgi';
 $LNG['mu_vaild_users']				    = 'Oyuncu aktiviteleri';
 $LNG['mu_news']					        = 'Haberler';
@@ -399,13 +398,6 @@ $LNG['ch_channelname']                 = 'Varsayılan kanal ismi';
 //----------------------------------------------------------------------------//
 
 // Facebook App
-$LNG['fb_settings']                                     = 'Facebook Connect Ayarlari';
-$LNG['fb_active']                                       = 'Facebook Connect Aktive Et?';
-$LNG['fb_api_key']                                      = 'Facebook API Key';
-$LNG['fb_secrectkey']                                   = 'Facebook Secret Key';
-$LNG['fb_info'] = 'Facebook connect, sitenize Facebook kullanıcılarını kabul etmenizi sağlayan bir arayüz standardıdır. Yapı olarak facebook-uygulamalarına benzer ama biraz daha farklıdır <br> Bunu kullanmak icin Facebook uyesi olmaniz gerekmektedir. Ayrica, bir uygulama gelistirmelisiniz. Bunu <a href="%s" target="_blank"> %s </a> adresinden yapabilirsin.<br> FB Connect icin, email sistemi kurulu olmali! (SMTP Ayarlari)';
-$LNG['fb_curl_yes']                                             = '<span style="color:green">cURL Kurulu!</span>';
-$LNG['fb_curl_no']                                              = '<span style="color:red">cURL Kurulu Degil! Facebook App calismasi icin URL kurulu olmasi gerekmekte!</span>';
 
 
 //---------------------MODULLER------------------------------------------------//

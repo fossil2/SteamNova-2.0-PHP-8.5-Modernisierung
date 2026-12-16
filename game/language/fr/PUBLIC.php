@@ -52,7 +52,6 @@ $LNG['loginWelcome']				= 'Bienvenue sur %s';
 $LNG['loginServerDesc']             = '%s est un jeu gratuit de stratégie spatiale en ligne accessible depuis votre navigateur. Développez vos planètes, recherchez de nouvelles technologies, construisez des défenses et commandez de puissantes flottes. Collectez et gérez des ressources, fondez de nouvelles colonies et affrontez d’autres joueurs dans des batailles stratégiques. Tout ce dont vous avez besoin est un navigateur web moderne, sans téléchargement ni installation.';
 
 // Register
-$LNG['registerFacebookAccount']		= 'Se connecter avec son compte Facebook';
 $LNG['registerUsername']			= 'Login';
 $LNG['registerUsernameDesc']		= 'Le login doit contenir au moins 3 et au maximum 25 caractères et points, et peut se composer de chiffres, lettres, underscores et espace';
 $LNG['registerPassword']			= 'Mot de passe';

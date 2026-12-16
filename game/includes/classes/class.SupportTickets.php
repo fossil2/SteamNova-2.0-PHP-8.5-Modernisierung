@@ -13,29 +13,34 @@
  * @licence MIT
  * @version 1.8.x Koray Karakuş <koraykarakus@yahoo.com>
  * @link https://github.com/jkroepke/2Moons
+ * @https://github.com/fossil2/steamnova-1.9.x
+ * @version Ritsch/Fossil <f2fossil@gmx.de>
+ * <f2fossil@gmx.de>
  */
 
-class SupportTickets
-{
-	public function createTicket($ownerID, $categoryID, $subject)
-	{
-		$sql 	= 'INSERT INTO %%TICKETS%% SET
-		ownerID		= :ownerId,
-		universe	= :universe,
-		categoryID	= :categoryId,
-		subject		= :subject,
-		time		= :time;';
+     class SupportTickets
+     {
+	 public function createTicket($ownerID, $categoryID, $subject, bool $isSystem = false)
+    {
+      $sql = 'INSERT INTO %%TICKETS%% SET
+        ownerID     = :ownerId,
+        universe    = :universe,
+        categoryID  = :categoryId,
+        is_system   = :isSystem,
+        subject     = :subject,
+        time        = :time;';
 
-		Database::get()->insert($sql, array(
-			':ownerId'		=> $ownerID,
-			':universe'		=> Universe::current(),
-			':categoryId'	=> $categoryID,
-			':subject'		=> $subject,
-			':time'			=> TIMESTAMP
-		));
+      Database::get()->insert($sql, array(
+        ':ownerId'    => $ownerID,
+        ':universe'   => Universe::current(),
+        ':categoryId' => $categoryID,
+        ':isSystem'   => (int) $isSystem,
+        ':subject'    => $subject,
+        ':time'       => TIMESTAMP
+    ));
 
-		return Database::get()->lastInsertId();
-	}
+    return Database::get()->lastInsertId();
+     }
 
 	public function createAnswer($ticketID, $ownerID, $ownerName, $subject, $message, $status)
 	{

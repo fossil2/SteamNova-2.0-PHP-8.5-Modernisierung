@@ -122,3 +122,6 @@ $LNG['step8_need_fields']		= 'You must fill in all fields.';
 
 $LNG['sql_close_reason']		= 'The game is closed';
 $LNG['sql_welcome']				= 'Welcome to 2Moons v';
+$LNG['req_permissions_head']    = 'Missing write permissions';
+$LNG['req_permissions_desc']    = 'Please correct the write permissions of the files and directories marked in red using your FTP client or hosting control panel. You can then check the permissions again.';
+$LNG['req_permissions_retry']   = 'Check permissions again';

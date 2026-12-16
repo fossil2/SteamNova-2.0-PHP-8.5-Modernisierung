@@ -190,8 +190,8 @@ switch ($mode) {
 			}
 			$fileRevision = substr($fileInfo->getFilename(), 10, -4);
 			if ($fileRevision > $revision && $fileRevision <= DB_VERSION_REQUIRED) {
-				$fileExtension = pathinfo($filePath, PATHINFO_EXTENSION);
-				$key           = $fileRevision . ((int)$fileExtension === 'php');
+				$fileExtension = pathinfo($fileInfo->getFilename(), PATHINFO_EXTENSION);
+                $key = ((int) $fileRevision * 2) + ($fileExtension === 'php' ? 1 : 0);
 				$fileList[$key] = array(
 					'fileName'      => $fileInfo->getFilename(),
 					'fileRevision'  => $fileRevision,
@@ -223,7 +223,7 @@ switch ($mode) {
                     curl_close($ch);
                     unlink($fileInfo['fileName']);
                     break;
-                case 'sql';
+                case 'sql':
                     $data = file_get_contents(ROOT_PATH . 'install/migrations/' . $fileInfo['fileName']);
                     try {
                         $queries	= explode(";\n", str_replace('%PREFIX%', DB_PREFIX, $data));
@@ -285,7 +285,7 @@ switch ($mode) {
 				$template->show('ins_license.tpl');
 				break;
 			case 2:
-				$error = $ftp = false;
+				$error = $permissionError = false;
 
 				if (version_compare(PHP_VERSION, "8.0.0", ">="))
 				{
@@ -382,32 +382,48 @@ switch ($mode) {
 					$ftp    = true;
 				}
 
-				$directories = array('cache/', 'cache/templates/', 'cache/sessions/', 'includes/');
-				$dirs        = "";
-				foreach ($directories as $dir)
-				{
-					if (file_exists(ROOT_PATH . $dir) || @mkdir(ROOT_PATH . $dir))
-					{
-						if (is_writable(ROOT_PATH . $dir))
-						{
-							$chmod = "<span class=\"text-success\"> - " . $LNG['reg_writable'] . "</span>";
-						}
-						else
-						{
-							$chmod = " - <span class=\"text-danger\">" . $LNG['reg_not_writable'] . "</span>";
-							$error = true;
-							$ftp = true;
-						}
+				$directories = array(
+               'cache/',
+               'cache/templates/',
+               'cache/sessions/',
+               'includes/'
+         );
 
-						$dirs .= "<tr><td class=\"transparent left\"><p>" . sprintf($LNG['reg_dir'], $dir) . "</p></td><td class=\"transparent\"><span class=\"text-success\">" . $LNG['reg_found'] . "</span>" . $chmod . "</td></tr>";
+              $dirs = "";
 
-					}
-					else
-					{
-						$dirs .= "<tr><td class=\"transparent left\"><p>" . sprintf($LNG['reg_dir'], $dir) . "</p></td><td class=\"transparent\"><span class=\"text-danger\">" . $LNG['reg_not_found'] . "</span></td></tr>";
-					}
+              foreach ($directories as $dir)
+        {
+               $path = ROOT_PATH . $dir;
 
-				}
+   				 if (is_dir($path) || @mkdir($path, 0755, true))
+    	{
+       			 if (is_writable($path))
+        {
+         		   $chmod = "<span class=\"text-success\"> - " . $LNG['reg_writable'] . "</span>";
+        }
+       			 else
+        {
+            $chmod = " - <span class=\"text-danger\">" . $LNG['reg_not_writable'] . "</span>";
+            $error = true;
+            $permissionError = true;
+        }
+
+             $dirs .= "<tr><td class=\"transparent left\"><p>" .
+            sprintf($LNG['reg_dir'], $dir) .
+            "</p></td><td class=\"transparent\"><span class=\"text-success\">" .
+            $LNG['reg_found'] . "</span>" . $chmod . "</td></tr>";
+        }
+           else
+        {
+             $dirs .= "<tr><td class=\"transparent left\"><p>" .
+             sprintf($LNG['reg_dir'], $dir) .
+             "</p></td><td class=\"transparent\"><span class=\"text-danger\">" .
+              $LNG['reg_not_found'] . "</span></td></tr>";
+
+       		  $error = true;
+      		  $permissionError = true;
+    		}
+		}
 
 				if ($error == false)
 				{
@@ -432,7 +448,7 @@ switch ($mode) {
 					'gdlib'  => $gdlib,
 					'PHP'    => $PHP,
 					'pdo'    => $pdo,
-					'ftp'    => $ftp,
+					'permissionError' => $permissionError,
 					'iniset' => $iniset,
 					'global' => $global
 				));

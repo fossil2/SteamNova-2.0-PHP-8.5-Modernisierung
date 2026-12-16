@@ -116,3 +116,6 @@ $LNG['step8_need_fields']		= 'Du muust alle Felder ausfüllen.';
 
 $LNG['sql_close_reason']		= 'Game ist zurzeit geschlossen';
 $LNG['sql_welcome']				= 'Herzlich Willkommen zu 2Moons v';
+$LNG['req_permissions_head']    = 'Fehlende Schreibrechte';
+$LNG['req_permissions_desc']    = 'Bitte korrigieren Sie die Schreibrechte der rot markierten Dateien und Verzeichnisse über Ihr FTP-Programm oder die Webhosting-Verwaltung. Anschließend können Sie die Schreibrechte erneut prüfen.';
+$LNG['req_permissions_retry']   = 'Schreibrechte erneut prüfen';

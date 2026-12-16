@@ -15,7 +15,6 @@
 		</tr>
 		<tr>
 			<td style="height:50px" colspan="2">{$LNG.ow_welcome_text}
-        <iframe src="https://www.facebook.com/plugins/likebox.php?href=http%3A%2F%2Fwww.facebook.com%2Fpages%2F2Moons%2F129282307106646&amp;width=292&amp;connections=0&amp;stream=false&amp;header=false&amp;height=62" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:292px; height:62px;" allowTransparency="true"></iframe>
 			</td>
 		</tr>
 		<tr>

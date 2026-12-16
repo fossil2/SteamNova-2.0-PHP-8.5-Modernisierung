@@ -594,7 +594,6 @@ $LNG['mu_support']                     = 'Техническая поддерж�
 $LNG['mu_chat']                        = 'Настройки чата';
 $LNG['mu_module']                      = 'Модули';
 $LNG['mu_mod_update']                  = 'Мод управления версиями';
-$LNG['mu_fb_options']                  = 'Facebook';
 $LNG['mu_game_info']                   = 'Информация';
 $LNG['mu_vaild_users']                 = 'Активация игроков';
 $LNG['mu_news']                        = 'Новости';
@@ -959,13 +958,6 @@ $LNG['qe_name']                        = 'Название';
 
 
 // FacebookSettingPage.php
-$LNG['fb_settings']                    = 'Настройки Facebook';
-$LNG['fb_active']                      = 'Включить Facebook';
-$LNG['fb_api_key']                     = 'API ID';
-$LNG['fb_secrectkey']                  = 'Секретный ключ';
-$LNG['fb_info']                        = 'Пользователи, зарегистрированные в Facebook, могут создать аккаунт в игре, не проходя регистрацию, а используя данные из Facebook.<br><br>Чтобы использовать эту возможость Вы должны быть зарегистрированы в Facebook. Кроме того, необходимо создать приложение. Это можно сделать по следующей ссылке <a href="%s" target="_blank">%s</a>. Когда Вы укажите в игре API ID и секретный ключ, можно будет пользоваться данной возможностью.<br><br><font color="red">Должна быть настроена рассылка почты (Настройки SMTP)</font>';
-$LNG['fb_curl_yes']                    = '<span style="color:green">cURL установлен.</span>';
-$LNG['fb_curl_no']                     = '<span style="color:red">cURL не установлен. Для подключения к Facebook необходимо установить cURL.</span>';
 
 // Модули
 $LNG['modul_0']                       = 'Альянс';

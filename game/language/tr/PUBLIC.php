@@ -73,7 +73,6 @@ $LNG['loginWelcome']				= ' %s hosgeldiniz ';
 $LNG['loginServerDesc']             = '%s, doğrudan tarayıcınızda oynayabileceğiniz ücretsiz bir çevrimiçi uzay strateji oyunudur. Gezegenlerinizi geliştirin, yeni teknolojiler araştırın, savunmalar kurun ve güçlü filolara komuta edin. Kaynakları toplayıp yönetin, yeni koloniler kurun ve stratejik savaşlarda diğer oyuncularla rekabet edin. Tek ihtiyacınız modern bir web tarayıcısıdır – indirme veya kurulum gerekmez.';
 
 // Register
-$LNG['registerFacebookAccount']		= 'Facebook Hesabi';
 $LNG['registerUsername']			= 'Kullanici Adi';
 $LNG['registerUsernameDesc']		= 'Kullanici adi 3 ila 25 karakter arasinda olmalidir ayrica sadece rakam, harf,tire (-) ve altcizgi (_) kullanilabilir. ';
 $LNG['registerPassword']			= 'Sifre';

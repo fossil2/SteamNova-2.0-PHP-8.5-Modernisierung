@@ -218,7 +218,7 @@ class Database_BC extends mysqli
      */
     public function getVersion()
     {
-        return parent::get_client_info();
+         return mysqli_get_client_info();
     }
 
     /**

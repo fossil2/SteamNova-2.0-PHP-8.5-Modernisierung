@@ -127,23 +127,39 @@ class ShowTicketPage extends AbstractGamePage
 			$db = Database::get();
 
 			$sql = "SELECT status
-					FROM %%TICKETS%%
-					WHERE ticketID = :ticketID;";
+        FROM %%TICKETS%%
+        WHERE ticketID = :ticketID
+          AND ownerID = :ownerID;";
 
-			$ticketStatus = $db->selectSingle(
-				$sql,
-				array(
-					':ticketID' => $ticketID
-				),
-				'status'
-			);
+		$ticketDetail = $db->selectSingle(
+    	$sql,
+   		 array(
+        ':ticketID' => $ticketID,
+        ':ownerID'  => $USER['id']
+    )
+	);
 
-			if($ticketStatus == 2)
-			{
-				$this->printMessage(
-					$LNG['ti_error_closed']
-				);
-			}
+		if (empty($ticketDetail))
+	{
+    $this->printMessage(
+        sprintf($LNG['ti_not_exist'], $ticketID),
+        array(
+            array(
+                'label' => $LNG['sys_back'],
+                'url'   => 'game.php?page=ticket'
+            )
+        )
+    );
+
+    return;
+	}
+
+		if ((int) $ticketDetail['status'] === 2)
+	{
+   		 $this->printMessage($LNG['ti_error_closed']);
+
+   		 return;
+	}
 		}
 
 		$this->ticketObj->createAnswer(

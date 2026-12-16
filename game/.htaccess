@@ -43,16 +43,16 @@ AddCharset utf-8 .css .js .xml .json .rss .atom
   Options -Indexes
 </IfModule>
 
+# Protect hidden files and directories
 <IfModule mod_rewrite.c>
-  RewriteCond %{SCRIPT_FILENAME} -d
-  RewriteCond %{SCRIPT_FILENAME} -f
-  RewriteRule "(^|/)\." - [F]
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !/\.well-known/acme-challenge/
+  RewriteRule "(^|/)\." - [F,L]
 </IfModule>
 
-<FilesMatch "(\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist)|~)$">
-  Order allow,deny
-  Deny from all
-  Satisfy All
+# Protect sensitive files
+<FilesMatch "(?i)(\.(bak|config|sql|fla|psd|ini|log|sh|inc|swp|dist|env)|~)$">
+  Require all denied
 </FilesMatch>
 
 # ----------------------------------------------------------------------

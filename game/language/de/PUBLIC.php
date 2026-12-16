@@ -68,7 +68,6 @@ $LNG['loginInfo']					= 'Mit dem Login akzeptiere ich die %s.';
 $LNG['loginWelcome']				= 'Willkommen bei %s';
 $LNG['loginServerDesc']             = '%s ist ein kostenloses Weltraum-Strategiespiel im Browser. Baue deine Planeten aus, erforsche neue Technologien, errichte Verteidigungsanlagen und stelle mächtige Flotten zusammen. Sammle und verwalte Ressourcen, gründe neue Kolonien und kämpfe strategisch gegen andere Spieler. Alles, was du zum Spielen brauchst, ist ein moderner Webbrowser – kein Download und keine Installation erforderlich.';
 // Register
-$LNG['registerFacebookAccount']		= 'Facebook-Account';
 $LNG['registerUsername']			= 'Spieler Name';
 $LNG['registerUsernameDesc']		= 'Der Spieler Name muss mindestens 3 und darf maximal 25 Zeichen und darf nur aus Zahlen, Buchstaben, Punkte, Binde- und Unterstriche und Leerzeichen bestehen';
 $LNG['registerPassword']			= 'Passwort';

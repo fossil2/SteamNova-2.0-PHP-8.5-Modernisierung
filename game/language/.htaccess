@@ -1,1 +1,2 @@
-Deny from all
+# Protect internal application files
+Require all denied

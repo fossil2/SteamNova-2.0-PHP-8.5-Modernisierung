@@ -73,12 +73,6 @@ function registerSubmit(activeRecaptcha, use_recaptcha_on_register, referralID){
                 {html_options options=$universeSelect selected=$UNI}
             </select>
 
-            <!-- Facebook Login Hinweis -->
-            {if !empty($externalAuth.account) && $facebookEnable}
-                <label>{$LNG.registerFacebookAccount}</label>
-                <span class="text fbname">{$accountName}</span>
-            {/if}
-
             <!-- Username -->
             <label for="username">{$LNG.registerUsername}</label>
             <input id="username" type="text" name="username" class="u700-input">

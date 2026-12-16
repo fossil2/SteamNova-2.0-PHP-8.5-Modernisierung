@@ -66,7 +66,6 @@ $LNG['loginWelcome']				= 'Bem-vindo ao %s';
 $LNG['loginServerDesc']             = '%s é um jogo gratuito de estratégia espacial online para jogar diretamente no navegador. Desenvolve os teus planetas, pesquisa novas tecnologias, constrói defesas e comanda frotas poderosas. Recolhe e gere recursos, funda novas colónias e compete contra outros jogadores em batalhas estratégicas. Tudo o que precisas é de um navegador moderno – sem downloads nem instalação.';
 
 // Register
-$LNG['registerFacebookAccount']		= 'Conta de Facebook';
 $LNG['registerUsername']			= 'Username';
 $LNG['registerUsernameDesc']		= 'O Username deve ser no mínimo 3 e máximo de 25 caracteres e pontos e pode consistir em números, letras, sublinhados e espaços';
 $LNG['registerPassword']			= 'Password';

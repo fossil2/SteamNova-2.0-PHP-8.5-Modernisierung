@@ -68,11 +68,6 @@ $(document).ready(function(){
         <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=expedition" >{$LNG.mu_expedition}</a>
       </li>
     {/if}
-		{if allowedTo('ShowFacebookPage')}
-    <li class="d-flex {if $currentPage == 'facebook'}menu-active{/if}">
-      <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=facebook" >{$LNG.mu_fb_options}</a>
-    </li>
-    {/if}
 		{if allowedTo('ShowDisclamerPage')}
     <li class="d-flex {if $currentPage == 'disclamer'}menu-active{/if}">
       <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=disclamer" >{$LNG.mu_disclaimer}</a>
