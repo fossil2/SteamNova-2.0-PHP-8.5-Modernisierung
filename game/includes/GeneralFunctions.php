@@ -503,8 +503,11 @@ function exceptionHandler($exception)
         E_USER_WARNING      => 'USER WARNING',
         E_USER_NOTICE       => 'USER NOTICE',
         E_RECOVERABLE_ERROR => 'RECOVERABLE ERROR',
-        E_DEPRECATED => 'DEPRECATED ERROR'
+        E_DEPRECATED        => 'DEPRECATED ERROR',
+        E_USER_DEPRECATED   => 'USER DEPRECATED',
     );
+
+    $errorName = $errorType[$errno] ?? ('UNKNOWN ERROR (' . $errno . ')');
 
     if (file_exists(ROOT_PATH . 'install/VERSION')) {
         $VERSION    = file_get_contents(ROOT_PATH . 'install/VERSION') . ' (FILE)';
@@ -595,7 +598,7 @@ function exceptionHandler($exception)
 
     echo str_replace(array('\\', ROOT_PATH, substr(ROOT_PATH, 0, 15)), array('/', '/', 'FILEPATH '), ob_get_clean());
 
-    $errorText  = date("[d-M-Y H:i:s]", TIMESTAMP) . ' ' . $errorType[$errno] . ': "' . strip_tags($exception->getMessage()) . "\"\r\n";
+    $errorText = date("[d-M-Y H:i:s]", TIMESTAMP) . ' ' . $errorName . ': "' . strip_tags($exception->getMessage()) . "\"\r\n";
     $errorText  .= 'File: ' . $exception->getFile() . ' | Line: ' . $exception->getLine() . "\r\n";
     $errorText  .= 'URL: ' . PROTOCOL . HTTP_HOST . $_SERVER['REQUEST_URI'] . ' | Version: ' . $VERSION . "\r\n";
     $errorText  .= "Stack trace:\r\n";
@@ -616,8 +619,8 @@ function exceptionHandler($exception)
     }
     require 'includes/classes/class.SupportTickets.php';
     $ticketObj  = new SupportTickets;
-    $ticketID   = $ticketObj->createTicket($ErrSource, '1', $errorType[$errno]);
-    $ticketObj->createAnswer($ticketID, $ErrSource, $ErrName, $errorType[$errno], $errorText, 0);
+    $ticketID = $ticketObj->createTicket($ErrSource, '1', $errorName);
+    $ticketObj->createAnswer($ticketID, $ErrSource, $ErrName, $errorName, $errorText, 0);
 }
 /*
  *

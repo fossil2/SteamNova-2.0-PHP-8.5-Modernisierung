@@ -169,7 +169,11 @@ class MissionCaseSpy extends MissionFunctions implements Mission
 
          $template->setCaching(\Smarty\Smarty::CACHING_OFF);
          $template->setCompileId($senderUser['lang']);
-         $template->loadFilter('output', 'trimwhitespace');
+         $template->registerFilter(
+              \Smarty\Smarty::FILTER_OUTPUT,
+              [new \Smarty\Filter\Output\TrimWhitespace(), 'filter'],
+              'trimwhitespace'
+        );
 
          list($tplDir) = $template->getTemplateDir();
          $template->setTemplateDir(rtrim($tplDir, '/\\') . '/game/');
