@@ -149,7 +149,10 @@
       $del_user_manually		= HTTP::_GP('del_user_manually', 0);
       $del_user_automatic		= HTTP::_GP('del_user_automatic', 0);
       $del_user_sendmail		= HTTP::_GP('del_user_sendmail', 0);
-      $timezone				= HTTP::_GP('timezone', '');
+      $timezone = normalizeGameTimezone(
+      HTTP::_GP('timezone', ''),
+      $config->timezone
+       );
       $dst					= HTTP::_GP('dst', 0);
       $message_delete_behavior = HTTP::_GP('message_delete_behavior', 0);
       $message_delete_days	= HTTP::_GP('message_delete_days', 0);

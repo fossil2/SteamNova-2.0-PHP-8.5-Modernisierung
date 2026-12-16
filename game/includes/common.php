@@ -32,8 +32,6 @@ if (function_exists('mb_internal_encoding')) {
 ignore_user_abort(true);
 error_reporting(E_ALL);
 
-// If date.timezone is invalid
-date_default_timezone_set(@date_default_timezone_get());
 
 ini_set('display_errors', 1);
 header('Content-Type: text/html; charset=UTF-8');
@@ -58,7 +56,6 @@ require 'includes/classes/Language.class.php';
 require 'includes/classes/PlayerUtil.class.php';
 require 'includes/classes/Session.class.php';
 require 'includes/classes/Universe.class.php';
-
 require 'includes/classes/class.theme.php';
 require 'includes/classes/class.template.php';
 require 'includes/classes/BBCode.class.php';
@@ -115,8 +112,11 @@ if(defined('DATABASE_VERSION') && DATABASE_VERSION === 'OLD')
 	}
 }
 
-$config = Config::get();
-date_default_timezone_set($config->timezone);
+    $config = Config::get();
+
+    date_default_timezone_set(
+    normalizeGameTimezone($config->timezone)
+);
 
 
 
@@ -177,9 +177,13 @@ if (MODE === 'INGAME' || MODE === 'ADMIN' || MODE === 'CRON')
 		HTTP::redirectTo('index.php?code=3');
 	}
 
-	$LNG	= new Language($USER['lang']);
+	$USER['timezone'] = normalizeGameTimezone(
+    $USER['timezone'] ?? null,
+    $config->timezone
+	);
+
+	$LNG = new Language($USER['lang']);
 	$LNG->includeData(array('L18N', 'INGAME', 'TECH', 'CUSTOM'));
-	//if(!empty($USER['dpath'])) { $THEME->setUserTheme($USER['dpath']); }
 
 	if($config->game_disable == 0 && $USER['authlevel'] == AUTH_USR) {
 		ShowErrorPage::printError($LNG['sys_closed_game'].'<br><br>'.$config->close_reason, false);

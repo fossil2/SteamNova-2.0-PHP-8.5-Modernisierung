@@ -140,65 +140,125 @@ function getPlanets($USER)
     return $planetsList;
 }
 
+function normalizeGameTimezone($timezone, $fallback = null): string
+{
+    static $validTimezones = null;
+
+    if ($validTimezones === null) {
+        $validTimezones = array_fill_keys(
+            DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC),
+            true
+        );
+    }
+
+    if (is_string($timezone) && isset($validTimezones[$timezone])) {
+        return $timezone;
+    }
+
+    if (is_string($fallback) && isset($validTimezones[$fallback])) {
+        return $fallback;
+    }
+
+    return date_default_timezone_get();
+}
+
 function get_timezone_selector()
 {
-    // New Timezone Selector, better support for changes in tzdata (new russian timezones, e.g.)
-    // http://www.php.net/manual/en/datetimezone.listidentifiers.php
-
     $timezones = array();
-    $timezone_identifiers = DateTimeZone::listIdentifiers();
 
-    foreach ($timezone_identifiers as $value) {
-        if (preg_match('/^(America|Antarctica|Arctic|Asia|Atlantic|Europe|Indian|Pacific)\//', $value)) {
-            $ex     = explode('/', $value); //obtain continent,city
-            $city   = isset($ex[2]) ? $ex[1] . ' - ' . $ex[2] : $ex[1]; //in case a timezone has more than one
-            $timezones[$ex[0]][$value] = str_replace('_', ' ', $city);
+    foreach (DateTimeZone::listIdentifiers() as $identifier) {
+
+        if ($identifier === 'UTC') {
+            $timezones['UTC']['UTC'] = 'UTC';
+            continue;
         }
+
+        $parts = explode('/', $identifier, 2);
+
+        if (count($parts) !== 2) {
+            continue;
+        }
+
+        [$region, $city] = $parts;
+
+        $timezones[$region][$identifier] = str_replace(
+            ['_', '/'],
+            [' ', ' - '],
+            $city
+        );
     }
+
     return $timezones;
 }
 
-function locale_date_format($format, $time, $LNG = NULL)
-{
-    // Workaround for locale Names.
+function locale_date_format(
+    $format,
+    $time,
+    $LNG = null,
+    ?DateTimeZone $timezone = null
+) {
+    $LNG ??= $GLOBALS['LNG'] ?? null;
 
-    if (!isset($LNG)) {
-        global $LNG;
-    }
+    $timezone ??= new DateTimeZone(
+        date_default_timezone_get()
+    );
 
-    $weekDay    = date('w', (int) $time);
-    $months     = date('n', (int) $time) - 1;
+    $date = (new DateTimeImmutable('@' . (int) $time))
+        ->setTimezone($timezone);
 
-    $format     = str_replace(array('D', 'M'), array('$D$', '$M$'), $format);
-    $format     = str_replace('$D$', addcslashes($LNG['week_day'][$weekDay], 'A..z'), $format);
-    $format     = str_replace('$M$', addcslashes($LNG['months'][$months], 'A..z'), $format);
+    $weekDay = (int) $date->format('w');
+    $month = (int) $date->format('n') - 1;
 
-    return $format;
-}
+    $labels = [
+        'D' => $LNG['week_day'][$weekDay] ?? $date->format('D'),
+        'M' => $LNG['months'][$month] ?? $date->format('M'),
+    ];
 
-function _date($format, $time = null, $toTimeZone = null, $LNG = null)
-{
-    if (!isset($time)) {
-        $time = TIMESTAMP;
-    }
+    $result = '';
 
-    if (isset($toTimeZone)) {
-        $date = new DateTime();
-        $date->setTimestamp((int) $time);
+    for ($i = 0, $length = strlen($format); $i < $length; $i++) {
 
-        $time -= $date->getOffset();
+        $char = $format[$i];
 
-        try {
-            $date->setTimezone(new DateTimeZone($toTimeZone));
-        } catch (Exception $e) {
+        if ($char === '\\' && $i + 1 < $length) {
+            $result .= $char . $format[++$i];
+            continue;
         }
 
-        $time += $date->getOffset();
+        $result .= isset($labels[$char])
+            ? addcslashes((string) $labels[$char], "A..Za..z\\")
+            : $char;
     }
 
-    $format = locale_date_format($format, $time, $LNG);
+    return $result;
+}
 
-    return date($format, (int) $time);
+function _date(
+    $format,
+    $time = null,
+    $toTimeZone = null,
+    $LNG = null
+) {
+    $time ??= TIMESTAMP;
+
+    $timezone = new DateTimeZone(
+        date_default_timezone_get()
+    );
+
+    if (is_string($toTimeZone) && $toTimeZone !== '') {
+        try {
+            $timezone = new DateTimeZone($toTimeZone);
+        } catch (Exception $e) {
+            // Bei ungueltiger Zeitzone Serverzeitzone verwenden.
+        }
+    }
+
+    $date = (new DateTimeImmutable('@' . (int) $time))
+        ->setTimezone($timezone);
+
+    return $date->format(
+        locale_date_format($format, $time, $LNG, $timezone)
+    );
 }
 
 function ValidateAddress($address)

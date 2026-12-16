@@ -199,7 +199,10 @@ class ShowSettingsPage extends AbstractGamePage
 
 		$email				= HTTP::_GP('email', $USER['email']);
 
-		$timezone			= HTTP::_GP('timezone', '');
+		$timezone           = normalizeGameTimezone(
+		                    HTTP::_GP('timezone', ''),
+		                    $USER['timezone'] ?? null
+		);
 		$language			= HTTP::_GP('language', '');
 
 		$planetSort			= HTTP::_GP('planetSort', 0);
