@@ -271,7 +271,6 @@ $LNG['bo_unban']			= 'Odbanuj';
 
 
 //---------------	ENCRIPTADOR MD5 - ENCRIPTER MD5	- SZYFRATOR MD5------------------------//
-$LNG['et_md5_encripter']		= 'MD5 Generator';
 $LNG['et_pass']				= 'Podaj';
 $LNG['et_result']			= 'Wynik';
 $LNG['et_encript']			= 'Generuj';
@@ -632,7 +631,6 @@ $LNG['mu_planet_list']				= 'Lista planet';
 $LNG['mu_error_list']				= 'Błędy bazy danych';
 $LNG['mu_active_planets']			= 'Aktywne Planety';
 $LNG['mu_tools']					= 'Narzędzie';
-$LNG['mu_md5_encripter']			= 'MD5 Generator';
 $LNG['mu_optimize_db']				= 'Baza danych';
 $LNG['mu_manual_points_update']		= 'Ręczna aktualizacja statystyk';
 $LNG['mu_mpu_confirmation']			= 'Punkty są aktualizowane automatycznie, by zrobić to ręcznie kliknij OK';

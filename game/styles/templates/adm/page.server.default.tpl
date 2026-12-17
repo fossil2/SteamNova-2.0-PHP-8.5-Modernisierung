@@ -71,13 +71,6 @@ $(document).ready(function(){
 	<input id="let_users_change_theme" class="mx-2" name="let_users_change_theme"{if $let_users_change_theme} checked="checked"{/if}  type="checkbox">
 </div>
 <div class="form-gorup d-flex flex-column my-1 p-2 ">
-	<label for="password_recover_type" class="text-start my-1 cursor-pointer hover-underline user-select-none">Password recovery type</label>
-	<select id="password_recover_type" class="form-select bg-dark text-white border-secondary" name="password_recover_type">
-		<option {if $password_recover_type == '1'}selected{/if} value="1">With Mail</option>
-		<option {if $password_recover_type == '2'}selected{/if} value="2">With Secret Question</option>
-	</select>
-</div>
-<div class="form-gorup d-flex flex-column my-1 p-2 ">
 	<span class="text-yellow fw-bold fs-14">{$LNG.se_player_settings}</span>
 </div>
 <div class="form-gorup d-flex flex-column my-1 p-2 ">

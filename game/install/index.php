@@ -659,27 +659,29 @@ switch ($mode) {
                 }
                 break;
             case 7:
+                require_once ROOT_PATH . 'includes/classes/security/CsrfService.class.php';
 
         $template->assign(array(
             'name'     => getenv('ADMIN_NAME'),
             'mail'     => getenv('ADMIN_MAIL'),
+            'csrfToken' => CsrfService::issue('install-admin'),
         ));
 
                 $template->show('ins_acc.tpl');
                 break;
             case 8:
-                $username   = HTTP::_GP('username', '', UTF8_SUPPORT);
-                $password   = HTTP::_GP('password', '', true);
-                $mail       = HTTP::_GP('email', '');
-                // Get Salt.
+                $username = is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
+                require_once ROOT_PATH . 'includes/classes/security/CsrfService.class.php';
+                $password = PasswordService::readPost('password');
+                $password2 = PasswordService::readPost('password2');
+                $mail = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+                // Load installation configuration.
                 require 'includes/config.php';
                 require 'includes/vars.php';
 
-                $hashPassword = PlayerUtil::cryptPassword($password);
-
-                if (empty($username) || empty($password) || empty($mail)) {
+                if (!CsrfService::checkPost('install-admin') || !PlayerUtil::isNameValid($username) || !PlayerUtil::isMailValid($mail) || strlen($mail) > 64 || PasswordService::validateNew($password) !== null || $password !== $password2) {
                     $template->assign(array(
-                        'message'   => $LNG['step8_need_fields'],
+                        'message'   => $LNG->getLanguage() === 'de' ? 'Ungültige Eingabe. Passwort: 15–128 Zeichen, zweimal identisch.' : 'Invalid input. Password: 15–128 characters, enter twice.',
                         'username'  => $username,
                         'mail'      => $mail,
                     ));
@@ -687,7 +689,12 @@ switch ($mode) {
                     exit;
                 }
 
-                list($userId, $planetId) = PlayerUtil::createPlayer(Universe::current(), $username, $hashPassword, $mail, $LNG->getLanguage(), 1, 1, 2, NULL, AUTH_ADM);
+                $hashPassword = PasswordService::hashNew($password);
+                list($userId, $planetId) = Database::get()->transaction(static function (Database $db) use ($username,$hashPassword,$mail,$LNG) {
+                    $db->selectSingle('SELECT uni FROM %%CONFIG%% WHERE uni=:uni FOR UPDATE', [':uni'=>ROOT_UNI]);
+                    if ($db->selectSingle('SELECT id FROM %%USERS%% LIMIT 1')) { throw new RuntimeException('Administrator setup requires an empty user table.'); }
+                    return PlayerUtil::createPlayer(Universe::current(), $username, $hashPassword, $mail, $LNG->getLanguage(), 1, 1, 2, NULL, AUTH_ADM);
+                });
 
                 $session = Session::load();
                 $session->authenticate((int) $userId, (int) $planetId);

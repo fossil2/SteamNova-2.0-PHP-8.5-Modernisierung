@@ -15,6 +15,9 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/RegistrationService.class.php';
+
 class ShowRegisterPage extends AbstractLoginPage
 {
 	function __construct()
@@ -51,7 +54,7 @@ class ShowRegisterPage extends AbstractLoginPage
 			'use_recaptcha_on_register' => $config->use_recaptcha_on_register,
 			'referralData'		=> $referralData,
 			'accountName'		=> $accountName,
-			'registerPasswordDesc'	=> sprintf($LNG['registerPasswordDesc'], 6),
+			'registerPasswordDesc'	=> AuthGate::passwordPolicy(),
 			'registerRulesDesc'	=> sprintf($LNG['registerRulesDesc'], '<a href="index.php?page=rules">'.$LNG['menu_rules'].'</a>'),
 			'csrfToken' => $this->generateCSRFToken(),
 		));
@@ -59,291 +62,57 @@ class ShowRegisterPage extends AbstractLoginPage
 		$this->display('page.register.default.tpl');
 	}
 
-	function send()
-	{
-		global $LNG, $config;
-        require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+    public function send(): void
+    {
+        global $LNG;
         if (!CsrfService::checkPost('register')) {
-            $this->sendJSON(['status'=>'fail', AuthGate::text('csrf')]);
+            $this->sendJSON(['status'=>'fail',AuthGate::text('csrf')]);
         }
+        $uni = filter_var($_POST['uni'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        if ($uni === false || !Universe::exists($uni) || $uni !== (int)Universe::current()) {
+            $this->sendJSON(['status'=>'fail',AuthGate::text('csrf')]);
+        }
+        $config = Config::get($uni);
+        $name = $_POST['userName'] ?? null;
+        $email = $_POST['email'] ?? null;
+        $lang = $_POST['language'] ?? null;
+        $password = PasswordService::readPost('password');
+        $confirmation = PasswordService::readPost('password2');
+        if (!$config->game_disable || $config->reg_closed) { $this->sendJSON(['status'=>'fail',$LNG['registerErrorUniClosed']]); }
         try {
-            if (!RateLimiter::allow('register', '', Session::getClientIp())) {
-                $this->sendJSON(['status'=>'fail', AuthGate::text('limit')]);
+            if (!RateLimiter::allow('register','',Session::getClientIp())) { $this->sendJSON(['status'=>'fail',AuthGate::text('limit')]); }
+            if (!is_string($name) || !PlayerUtil::isNameValid($name) || trim($name) !== $name) { $this->sendJSON(['status'=>'fail',$LNG['registerErrorUsernameChar']]); }
+            if (!RegistrationService::validEmail($email)) { $this->sendJSON(['status'=>'fail',$LNG['registerErrorMailInvalid']]); }
+            if (PasswordService::validateNew($password) !== null || $password !== $confirmation) { $this->sendJSON(['status'=>'fail',AuthGate::passwordPolicy() . ' ' . ($LNG->getLanguage()==='de' ? 'Beide Eingaben müssen identisch sein.' : 'Both entries must match.')]); }
+            if (($_POST['rules'] ?? null) !== 'true') { $this->sendJSON(['status'=>'fail',$LNG['registerErrorRules']]); }
+            if (!is_string($lang) || !array_key_exists($lang,Language::getAllowedLangs(false))) { $lang=$LNG->getLanguage(); }
+            if ($config->capaktiv && $config->use_recaptcha_on_register) {
+                require_once ROOT_PATH . 'includes/libs/reCAPTCHA/src/autoload.php';
+                $response=$_POST['g-recaptcha-response'] ?? '';
+                if (!is_string($response) || !(new \ReCaptcha\ReCaptcha($config->capprivate))->verify($response,Session::getClientIp())->isSuccess()) { $this->sendJSON(['status'=>'fail',$LNG['registerErrorCaptcha']]); }
             }
+            $ref=filter_var($_POST['referralID'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            $result=RegistrationService::register($uni,$name,$email,$password,$lang,$config->ref_active && $ref!==false ? $ref : 0,(bool)$config->user_valid);
+            if (isset($result['duplicate'])) { $this->sendJSON(['status'=>'fail',$LNG->getLanguage()==='de' ? 'Benutzername oder E-Mail bereits vergeben.' : 'Username or email is already in use.']); }
+            if (isset($result['account'])) {
+                Session::load()->authenticate(...$result['account']);
+                $this->sendJSON(['status'=>'redirect','url'=>'game.php']);
+            }
+            try {
+                require_once ROOT_PATH . 'includes/classes/Mail.class.php';
+                $de=$LNG->getLanguage()==='de';
+                $subject=$de?'SteamNova – Konto bestätigen':'SteamNova – Confirm your account';
+                $message=($de?'Öffne die Kontoaktivierung auf der SteamNova-Registrierungsseite. Wähle Universum ':'Open account activation from the SteamNova registration page. Choose universe ') . $uni . ($de?". Dein einmaliger Code (24 Stunden gültig):\n\n":". Your one-time code (valid for 24 hours):\n\n") . $result['code'];
+                Mail::send($email,$name,$subject,$message);
+            } catch (Throwable $e) {
+                RegistrationService::cancel($uni,$result['id'],$result['code']);
+                error_log('[Registration mail] '.get_class($e));
+                $this->sendJSON(['status'=>'fail',$LNG['registerErrorMailSend']]);
+            }
+            $this->sendJSON(['status'=>'redirect','url'=>'index.php?page=verify&uni='.$uni]);
         } catch (Throwable $e) {
-            error_log('[Auth register] ' . get_class($e));
-            $this->sendJSON(['status'=>'fail', AuthGate::text('server')]);
+            error_log('[Registration] '.get_class($e));
+            $this->sendJSON(['status'=>'fail',AuthGate::text('server')]);
         }
-        // _GP is a legacy scalar reader. Reject arrays before it is called.
-        foreach (['userName','password','email','language','rules','secretQuestion','secretQuestionAnswer','referralID','g-recaptcha-response'] as $field) {
-            if (isset($_POST[$field]) && !is_string($_POST[$field])) {
-                $this->sendJSON(['status'=>'fail', AuthGate::text('credentials')]);
-            }
-        }
-
-        $data = array();
-
-		if($config->game_disable == 0 || $config->reg_closed == 1)
-		{
-			$data['status'] = "fail";
-			$data[] = $LNG['registerErrorUniClosed'];
-			$this->sendJSON($data);
-			return;
-		}
-
-		$userName 		= AuthGate::legacyPost('userName', '', UTF8_SUPPORT);
-		$password 		= AuthGate::legacyPost('password', '', true);
-		$mailAddress 	= AuthGate::legacyPost('email', '', true);
-		$language 		= AuthGate::legacyPost('language', '');
-		$rulesChecked	= AuthGate::legacyPost('rules', 'false');
-
-		$user_secret_question_id = AuthGate::legacyPost('secretQuestion', 0);
-		$user_secret_question_answer = AuthGate::legacyPost('secretQuestionAnswer', '', true);
-		$referralID 	= AuthGate::legacyPost('referralID', 0);
-
-		$error 	= array();
-
-
-		if (!array_key_exists($user_secret_question_id, $LNG['registerSecretQuestionArray'])) {
-			$error[] = $LNG['registerSecretQuestionError_1'];
-		}
-
-		if (empty($user_secret_question_answer)) {
-			$error[] = $LNG['registerSecretQuestionError_2'];
-		}
-
-		if (strlen($user_secret_question_answer) > 64) {
-			$error[] = $LNG['registerSecretQuestionError_3'];
-		}
-
-		if(empty($userName)) {
-			$error[]	= $LNG['registerErrorUsernameEmpty'];
-		}
-
-		if(!PlayerUtil::isNameValid($userName)) {
-			$error[]	= $LNG['registerErrorUsernameChar'];
-		}
-
-		if(strlen($password) < 6) {
-			$error[]	= sprintf($LNG['registerErrorPasswordLength'], 6);
-		}
-
-
-		if(!PlayerUtil::isMailValid($mailAddress)) {
-			$error[]	= $LNG['registerErrorMailInvalid'];
-		}
-
-		if(empty($mailAddress)) {
-			$error[]	= $LNG['registerErrorMailEmpty'];
-		}
-
-		if($rulesChecked == 'false') {
-			$error[]	= $LNG['registerErrorRules'];
-		}
-
-
-		if (!empty($error)) {
-			$error['status'] = 'fail';
-			$this->sendJSON($error);
-			return;
-		}
-
-		$db = Database::get();
-
-		$sql = "SELECT (
-				SELECT COUNT(*)
-				FROM %%USERS%%
-				WHERE universe = :universe
-				AND username = :userName
-			) + (
-				SELECT COUNT(*)
-				FROM %%USERS_VALID%%
-				WHERE universe = :universe
-				AND username = :userName
-			) as count;";
-
-		$countUsername = $db->selectSingle($sql, array(
-			':universe'	=> Universe::current(),
-			':userName'	=> $userName,
-		), 'count');
-
-		$sql = "SELECT (
-			SELECT COUNT(*)
-			FROM %%USERS%%
-			WHERE universe = :universe
-			AND (
-				email = :mailAddress
-				OR email_2 = :mailAddress
-			)
-		) + (
-			SELECT COUNT(*)
-			FROM %%USERS_VALID%%
-			WHERE universe = :universe
-			AND email = :mailAddress
-		) as count;";
-
-		$countMail = $db->selectSingle($sql, array(
-			':universe'		=> Universe::current(),
-			':mailAddress'	=> $mailAddress,
-		), 'count');
-
-		if($countUsername != 0) {
-			$error[]	= $LNG['registerErrorUsernameExist'];
-		}
-
-		if($countMail != 0) {
-			$error[]	= $LNG['registerErrorMailExist'];
-		}
-
-		if ((int) $config->capaktiv === 1 && $config->use_recaptcha_on_register)
-		{
-			require('includes/libs/reCAPTCHA/src/autoload.php');
-
-            $recaptcha = new \ReCaptcha\ReCaptcha($config->capprivate);
-            $resp = $recaptcha->verify(AuthGate::legacyPost('g-recaptcha-response', ''), Session::getClientIp());
-            if (!$resp->isSuccess())
-            {
-                $error[]	= $LNG['registerErrorCaptcha'];
-            }
-		}
-
-		if (!empty($error)) {
-			$error['status'] = "fail";
-			$this->sendJSON($error);
-			return;
-		}
-
-		if($config->ref_active == 1 && !empty($referralID))
-		{
-			$sql = "SELECT COUNT(*) as state FROM %%USERS%% WHERE id = :referralID AND universe = :universe;";
-			$Count = $db->selectSingle($sql, array(
-				':referralID' 	=> $referralID,
-				':universe'		=> Universe::current()
-			), 'state');
-
-			if($Count == 0)
-			{
-				$referralID	= 0;
-			}
-		}
-		else
-		{
-			$referralID	= 0;
-		}
-
-		$validationKey	= bin2hex(random_bytes(16));
-
-		$sql = "INSERT INTO %%USERS_VALID%% SET
-				`userName` = :userName,
-				`validationKey` = :validationKey,
-				`password` = :password,
-				`email` = :mailAddress,
-				`date` = :timestamp,
-				`ip` = :remoteAddr,
-				`language` = :language,
-				`universe` = :universe,
-				`referralID` = :referralID,
-				`user_secret_question_id` = :user_secret_question_id,
-				`user_secret_question_answer` = :user_secret_question_answer;";
-
-
-		$db->insert($sql, array(
-			':userName'				=> $userName,
-			':validationKey'		=> $validationKey,
-			':password'				=> PlayerUtil::cryptPassword($password),
-			':mailAddress'			=> $mailAddress,
-			':timestamp'			=> TIMESTAMP,
-			':remoteAddr'			=> Session::getClientIp(),
-			':language'				=> $language,
-			':universe'				=> Universe::current(),
-			':referralID'			=> $referralID,
-			':user_secret_question_id' => $user_secret_question_id,
-			':user_secret_question_answer' => $user_secret_question_answer,
-		));
-
-		$validationID	= $db->lastInsertId();
-		$verifyURL	= 'index.php?page=vertify&i='.$validationID.'&k='.$validationKey;
-
-		if($config->user_valid == 0)
-		{
-			$data['status'] = "redirect";
-			$data['url'] = $verifyURL;
-			$this->sendJSON($data);
-		}
-		else
-		{
-			require 'includes/classes/Mail.class.php';
-			$MailRAW		= $LNG->getTemplate('email_vaild_reg');
-			$MailContent	= str_replace(array(
-				'{USERNAME}',
-				'{PASSWORD}',
-				'{GAMENAME}',
-				'{VERTIFYURL}',
-				'{GAMEMAIL}',
-			), array(
-				$userName,
-				'********', // Never send the actual password by email.
-				$config->game_name.' - '.$config->uni_name,
-				HTTP_PATH.$verifyURL,
-				$config->smtp_sendmail,
-			), $MailRAW);
-
-
-$subject = sprintf(
-    $LNG['registerMailVertifyTitle'],
-    $config->game_name
-);
-
-try {
-    Mail::send($mailAddress, $userName, $subject, $MailContent);
-} catch (\Throwable $e) {
-
-    // Protokollierung ohne vertrauliche Benutzerdaten
-    error_log(sprintf(
-        '[Registration] Mail delivery failed: %s in %s:%d',
-        get_class($e),
-        basename($e->getFile()),
-        $e->getLine()
-    ));
-
-    // Fehlgeschlagene Registrierung zurücksetzen
-    try {
-      $db->delete(
-      "DELETE FROM %%USERS_VALID%%
-       WHERE validationID = :validationID
-       AND validationKey = :validationKey
-       AND universe = :universe;",
-       [
-        ':validationID' => $validationID,
-        ':validationKey' => $validationKey,
-        ':universe' => Universe::current(),
-       ]
-    );
-    } catch (\Throwable $cleanupError) {
-
-        error_log(sprintf(
-            '[Registration] Cleanup failed: %s in %s:%d',
-            get_class($cleanupError),
-            basename($cleanupError->getFile()),
-            $cleanupError->getLine()
-        ));
-
-        $data['status'] = 'fail';
-        $data[] = $LNG['registerErrorServer'];
-        $this->sendJSON($data);
-        return;
     }
-
-    $data['status'] = 'fail';
-    $data[] = $LNG['registerErrorMailSend'];
-    $this->sendJSON($data);
-    return;
- }
-
-    $data['status'] = 'success';
-    $data['successMessage'] = $LNG['registerSendComplete'];
-    $this->sendJSON($data);
-
-		}
-	}
 }

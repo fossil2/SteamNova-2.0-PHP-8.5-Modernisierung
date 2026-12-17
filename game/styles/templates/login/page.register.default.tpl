@@ -60,15 +60,15 @@ function registerSubmit() {
     // Registrierung absenden
     $.ajax({
         type: 'POST',
-        url: 'index.php?page=register&mode=send&ajax=1',
+        url: 'index.php?page=register&mode=send&ajax=1&uni=' + encodeURIComponent($('#universe').val() || $form.attr('data-universe')),
         dataType: 'json',
 
         data: {
             userName: $('#username').val(),
             password: $('#password').val(),
+            password2: $('#password2').val(),
+            uni: $('#universe').val() || $form.attr('data-universe'),
             email: $('#email').val(),
-            secretQuestion: $('#secretQuestion').val(),
-            secretQuestionAnswer: $('#secretQuestionAnswer').val(),
             language: $('#language').val() || $form.attr('data-language'),
             rules: $('#rules').is(':checked'),
             referralID: $('#referralID').val(),
@@ -116,7 +116,7 @@ function registerSubmit() {
                 // Nur vorgesehene Aktivierungsseite zulassen
                 if (
                     typeof data.url === 'string' &&
-                    data.url.indexOf('index.php?page=vertify&') === 0
+                    (data.url === 'game.php' || /^index\.php\?page=verify&uni=\d+$/.test(data.url))
                 ) {
                     registrationComplete = true;
                     window.location.assign(data.url);
@@ -168,7 +168,7 @@ function registerSubmit() {
             {$LNG.siteTitleRegister}
         </h1>
 
-        <form id="registerForm"
+        <form id="registerForm" data-universe="{$UNI|escape:'html'}"
               action="index.php?page=register"
               method="post"
               novalidate
@@ -235,6 +235,9 @@ function registerSubmit() {
                 {$registerPasswordDesc}
             </small>
 
+            <label for="password2">{$LNG.registerPassword} (2x)</label>
+            <input id="password2" type="password" name="password2" class="u700-input" autocomplete="new-password" required>
+
             <!-- E-Mail -->
             <label for="email">
                 {$LNG.registerEmail}
@@ -249,37 +252,6 @@ function registerSubmit() {
             <small class="u700-note">
                 {$LNG.registerEmailDesc}
             </small>
-
-            <!-- Sicherheitsfrage -->
-            <label for="secretQuestion">
-                {$LNG.registerSecretQuestionText}
-            </label>
-
-            <select id="secretQuestion"
-                    name="secretQuestion"
-                    class="u700-input">
-
-                {foreach $LNG.registerSecretQuestionArray as $id => $currentQuestion}
-
-                    <option value="{$id|escape:'html'}">
-                        {$currentQuestion|escape:'html'}
-                    </option>
-
-                {/foreach}
-
-            </select>
-
-            <!-- Antwort auf Sicherheitsfrage -->
-            <label for="secretQuestionAnswer">
-                {$LNG.registerSecretQuestionAnswerText}
-            </label>
-
-            <input id="secretQuestionAnswer"
-                   type="text"
-                   name="secretQuestionAnswer"
-                   class="u700-input"
-                   autocomplete="off">
-
             <!-- Sprachauswahl -->
             {if count($languages) > 1}
 
@@ -357,6 +329,7 @@ function registerSubmit() {
             </button>
 
         </form>
+        <p><a href="index.php?page=verify&amp;uni={$UNI|escape:'html'}">{if $lang == "de"}Konto aktivieren{else}Activate account{/if}</a></p>
 
     </div>
 

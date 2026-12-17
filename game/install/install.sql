@@ -528,8 +528,6 @@ CREATE TABLE `%PREFIX%config` (
   `show_unlearned_buildings` BOOLEAN NOT NULL DEFAULT 1,
   `show_unlearned_technology` BOOLEAN NOT NULL DEFAULT 1,
   `user_max_notes` SMALLINT(5) unsigned NOT NULL DEFAULT 40,
-  `recover_password_with_secret_question` BOOLEAN NOT NULL DEFAULT 1,
-  `password_recover_type` ENUM('1','2') NOT NULL DEFAULT '2',
   `show_ships_no_shipyard` BOOLEAN NOT NULL DEFAULT 0,
   `show_tech_no_research` BOOLEAN NOT NULL DEFAULT 0,
   `planet_1_field_min` SMALLINT unsigned NOT NULL DEFAULT 95,
@@ -1172,8 +1170,6 @@ CREATE TABLE `%PREFIX%users` (
   `ref_id` int(11) NOT NULL DEFAULT '0',
   `ref_bonus` tinyint(1) unsigned NOT NULL DEFAULT '0',
   `inactive_mail` tinyint(3) unsigned NOT NULL DEFAULT '0',
-  `user_secret_question_id` tinyint(3) unsigned NOT NULL DEFAULT 0,
-  `user_secret_question_answer` TINYTEXT NOT NULL DEFAULT '',
   `show_fleets_active` BOOLEAN NOT NULL DEFAULT 1,
   `show_news_active` BOOLEAN NOT NULL DEFAULT 1,
   `last_collect_mine_time` int(11) NOT NULL DEFAULT 0,
@@ -1244,7 +1240,7 @@ CREATE TABLE `%PREFIX%users_to_topkb` (
 CREATE TABLE `%PREFIX%users_valid` (
  `validationID` int(11) unsigned NOT NULL AUTO_INCREMENT,
  `userName` varchar(64) NOT NULL,
- `validationKey` varchar(32) NOT NULL,
+ `validationKey` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
  `password` varchar(255) NOT NULL,
  `email` varchar(64) NOT NULL,
  `date` int(11) NOT NULL,
@@ -1252,9 +1248,9 @@ CREATE TABLE `%PREFIX%users_valid` (
  `language` varchar(3) NOT NULL,
  `universe` tinyint(3) unsigned NOT NULL,
  `referralID` int(11) DEFAULT NULL,
- `user_secret_question_id` tinyint(3) unsigned NOT NULL DEFAULT 0,
- `user_secret_question_answer` TINYTEXT NOT NULL DEFAULT '',
- PRIMARY KEY (`validationID`,`validationKey`)
+ PRIMARY KEY (`validationID`),
+ UNIQUE KEY `activation_digest` (`validationKey`),
+ KEY `activation_expiry` (`date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%vars` (

@@ -6,9 +6,9 @@ error_reporting(E_ALL);
 require 'includes/classes/Database.class.php';
 require 'includes/classes/security/RateLimiter.class.php';
 $db=Database::get();
-if($db->getHandle()->query('SELECT DATABASE()')->fetchColumn()!=='steamnova_test1'){throw new RuntimeException('Wrong database; no test writes made.');}
-if((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')!==13){throw new RuntimeException('Migration 13 required.');}
-echo "OK: Correct test database and version 13\n";
+if(!in_array($db->getHandle()->query('SELECT DATABASE()')->fetchColumn(),['steamnova_test1','steamnova_test2c'],true)){throw new RuntimeException('Wrong database; no test writes made.');}
+if((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')<13){throw new RuntimeException('Migration 13 required.');}
+echo "OK: Correct test database and version 13 or later\n";
 $unique=bin2hex(random_bytes(16)); $identity='test-'.$unique; $ip='test-ip-'.$unique;
 $keys=[]; foreach(['admin','login'] as $scope){$keys[]=hash('sha256',$scope.':ip:'.$ip);$keys[]=hash('sha256',$scope.':account:'.$identity);}
 function verifyTest(bool $condition,string $message):void{if(!$condition){throw new RuntimeException('FAIL: '.$message);} echo "OK: $message\n";}

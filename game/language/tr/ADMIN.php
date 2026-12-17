@@ -151,7 +151,6 @@ $LNG['mu_planet_list'] 					= 'Gezegen Listesi';
 $LNG['mu_error_list'] 					= 'Errors in Data Base';
 $LNG['mu_active_planets'] 				= 'Aktif Gezegenler';
 $LNG['mu_tools'] 						= '**Araclar**';
-$LNG['mu_md5_encripter'] 				= 'MD5 Kodlama';
 $LNG['mu_optimize_db'] 					= 'Veritabani Kontrol';
 $LNG['mu_manual_points_update'] 		= 'Manual Puan';
 $LNG['mu_mpu_confirmation'] 			= 'Mevcur degeleri guncelliyorsunuz, bunu yaparak su an serverdaki guncel aktiviteler hakkinda bilgi sahibi yapar (Bellek kullanimi, SQL, vb.)';
@@ -879,7 +878,6 @@ $LNG['se_confirm_planet']	            = 'Secilen gezegen (ana gezegen olsun olma
 //----------------------------------------------------------------------------//
 //----------------------------------------------------------------------------//
 //---------------	MD5 Kodlama	------------------------//
-$LNG['et_md5_encripter'] = 'MD5 Kodlama';
 $LNG['et_pass'] = 'Sifre (eger girmek isterseniz)';
 $LNG['et_result'] = 'Kodlama sonucu';
 $LNG['et_encript'] = 'Kod olustur';

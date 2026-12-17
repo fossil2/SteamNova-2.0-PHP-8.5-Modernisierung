@@ -1,6 +1,7 @@
 {block name="content"}
 
 <form method="post" id="userform" action="?page=quickEditor&mode=playerSend&id={$targetID}">
+<input type="hidden" name="csrfToken" value="{$accountCsrf|escape:'html'}">
 <table class="table table-dark table-striped table-sm fs-12 w-100 my-5 mx-auto"><tr>
         <th colspan="3">{$LNG.qe_info}</th>
 </tr>

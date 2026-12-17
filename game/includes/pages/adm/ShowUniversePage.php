@@ -156,8 +156,7 @@ function ShowUniversePage() {
 
 			Config::reload();
 
-			list($userID, $planetID) = PlayerUtil::createPlayer($newUniverse, $USER['username'], '', $USER['email'], $USER['lang'], 1, 1, 1, NULL, AUTH_ADM);
-			$GLOBALS['DATABASE']->query("UPDATE ".USERS." SET password = '".$USER['password']."' WHERE id = ".$userID.";");
+			list($userID, $planetID) = PlayerUtil::createPlayer($newUniverse, $USER['username'], $USER['password'], $USER['email'], $USER['lang'], 1, 1, 1, NULL, AUTH_ADM);
 
 			if($universeCount === 1)
 			{

@@ -19,6 +19,9 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+
 class ShowQuickEditorPage extends AbstractAdminPage
 {
 
@@ -104,11 +107,13 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			'darkmatter_c'	=> pretty_number($UserData['darkmatter']),
 		));
 
-		$this->display('page.quickeditor.user.tpl');
+		$this->assign(['accountCsrf'=>CsrfService::issue('admin-quick-user')]);
+        $this->display('page.quickeditor.user.tpl');
 
 	}
 
 	function playerSend(){
+        if (!CsrfService::checkPost('admin-quick-user')) { $this->printMessage(AuthGate::text('csrf')); }
 
 		global $USER, $LNG, $reslist, $resource;
 		$targetID 	= HTTP::_GP('id', 0);
@@ -131,6 +136,7 @@ class ShowQuickEditorPage extends AbstractAdminPage
 		$ChangePW	= $USER['id'] == ROOT_USER || ($targetID != ROOT_USER && $USER['authlevel'] > $UserData['authlevel']);
 
 
+        if (($_POST['password'] ?? '') !== '' && (!$ChangePW || PasswordService::validateNew(PasswordService::readPost('password')) !== null)) { $this->printMessage(AuthGate::passwordPolicy()); }
 		$sql	= "UPDATE %%USERS%% SET ";
 
 
@@ -152,16 +158,12 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			':universe' => Universe::getEmulated(),
 		));
 
-		if(!empty($_POST['password']) && $ChangePW){
+        if (($_POST['password'] ?? '') !== '' && $ChangePW) {
+            $newPassword = PasswordService::readPost('password');
+            if (PasswordService::validateNew($newPassword) !== null) { $this->printMessage(AuthGate::passwordPolicy()); }
+            AccountPasswordService::replace((int)$targetID,(int)Universe::getEmulated(),$newPassword);
+        }
 
-			$sql = "UPDATE %%USERS%% SET password = :password WHERE id = :userId;";
-
-			$db->update($sql,array(
-				':userId' => $targetID,
-				':password' => PlayerUtil::cryptPassword(HTTP::_GP('password', '', true))
-			));
-
-		}
 
 
 

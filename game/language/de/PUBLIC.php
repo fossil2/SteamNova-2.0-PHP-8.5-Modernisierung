@@ -109,20 +109,6 @@ $LNG['registerSendComplete'] = 'Vielen Dank für deine Registrierung. Du erhält
 $LNG['registerWelcomePMSenderName']	= 'Administrator';
 $LNG['registerWelcomePMSubject']	= 'Willkommen';
 $LNG['registerWelcomePMText']		= 'Willkommen bei %s! Baue zuerst ein Solarkraftwerk, denn Energie wird für die spätere Rohstoffproduktion benötigt. Um diese zu bauen, klicke links im Menu auf "Gebäude". Danach baue das 4. Gebäude von oben. Da du nun Energie hast, kannst du anfangen Minen zu bauen. Gehe dazu wieder im Menü auf Gebäude und baue eine Metallmine, danach wieder eine Kristallmine. Um Schiffe bauen zu können musst du zuerst eine Raumschiffswerft gebaut haben. Was dafür benötigt wird findest du links im Menüpunkt Technologie.Schau unter Anomalie Nutze Bonus und Tutorial. Das Team wünscht dir viel Spaß beim Erkunden des Universums!';
-$LNG['registerSecretQuestionText'] = "Bitte wählen Sie eine Geheimfrage aus";
-$LNG['registerSecretQuestionAnswerText'] = "Beantworten Sie Ihre geheime Frage";
-$LNG['registerSecretQuestionArray'] = array(
-  0 => 'In welcher Stadt bist du geboren ?',
-  1 => 'Name deines Lieblings Haustier ?',
-  2 => "Wie lautet der Mädchenname Ihrer Mutter ?",
-  3 => "Wie heist deine Grundschule ?",
-  4 => "Wie heist deine Mittelschule ?",
-  5 => "Was war dein erstes Auto ?",
-  6 => "Was ist dein Lieblingsessen ?"
-);
-$LNG['registerSecretQuestionError_1'] = "Sie haben eine falsche Geheimfrage ausgewählt !";
-$LNG['registerSecretQuestionError_2'] = "Die Antwort auf die Geheimfrage darf nicht leer sein !";
-$LNG['registerSecretQuestionError_3'] = "Die Antwort auf die Geheimfrage darf nicht länger als 64 Zeichen sein !";
 
 //Vertify
 

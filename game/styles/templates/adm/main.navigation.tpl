@@ -232,11 +232,6 @@ $(document).ready(function(){
       <a class="d-flex w-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=sendMessages" >{$LNG.mu_global_message}</a>
     </li>
     {/if}
-		{if allowedTo('ShowPassEncripterPage')}
-    <li class="d-flex {if $currentPage == 'passEncripter'}menu-active{/if}">
-      <a class="d-flex w-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=passEncripter" >{$LNG.mu_md5_encripter}</a>
-    </li>
-    {/if}
 		{if allowedTo('ShowStatUpdatePage')}
     <li class="d-flex {if $currentPage == 'statsUpdate'}menu-active{/if}">
       <a class="d-flex w-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=statsUpdate"  onClick=" return confirm('{$LNG.mu_mpu_confirmation}');">{$LNG.mu_manual_points_update}</a>

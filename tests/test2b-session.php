@@ -50,8 +50,8 @@ try {
     ok(AuthGate::verifyPassword('A long test password!',$hash),'Raw Argon2id verification');
     ok(!AuthGate::verifyPassword(' A long test password!',$hash),'Argon2id is not trimmed');
     $_GET=['password'=>'query password']; $_POST=['password'=>'  old & pass  '];
-    ok(AuthGate::legacyPost('password','',true)==='old &amp; pass','Registration adapter reads only POST');
+    ok(PasswordService::readPost('password')==='  old & pass  ','Password reader preserves POST input');
     $oldHash=password_hash('old &amp; pass',PASSWORD_BCRYPT,['cost'=>4]);
-    ok(AuthGate::verifyPassword('  old & pass  ',$oldHash),'Temporary legacy password bridge');
+    ok(!AuthGate::verifyPassword('  old & pass  ',$oldHash),'Legacy password bridge removed');
     echo implode("\n",$checks),"\nTEST 2B SESSION PASSED\n";
 } finally { foreach(glob($path.'/sessions/*') ?: [] as $f){unlink($f);} rmdir($path.'/sessions');rmdir($path); }

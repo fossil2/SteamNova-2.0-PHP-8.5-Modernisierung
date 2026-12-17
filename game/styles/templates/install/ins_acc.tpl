@@ -5,6 +5,7 @@
 		<p>{$LNG.step4_desc}</p>
 		<form action="index.php?mode=install&step=8" method="post"> 
 		<input type="hidden" name="post" value="1">
+        <input type="hidden" name="csrfToken" value="{$csrfToken|escape:'html'}">
 		<table class="req">
 			<tr>
 				<td class="transparent left"><p>{$LNG.step4_admin_name}</p><p class="desc">{$LNG.step4_admin_name_desc}</p></td>
@@ -12,8 +13,10 @@
 			</tr>
 			<tr>
 				<td class="transparent left"><p>{$LNG.step4_admin_pass}</p><p class="desc">{$LNG.step4_admin_pass_desc}</p></td>
-				<td class="transparent"><input type="password" name="password" value="" autocomplete="new-password" size="30"></td>
+				<td class="transparent"><input type="password" name="password" value="" autocomplete="new-password" size="30" minlength="15" required>
+                <small>15–128</small></td>
 			</tr>
+			<tr><td class="transparent left">{$LNG.step4_admin_pass} (2x)</td><td class="transparent"><input type="password" name="password2" autocomplete="new-password" size="30" minlength="15" required></td></tr>
 			<tr>
 				<td class="transparent left"><p>{$LNG.step4_admin_mail}</p></td>
 				<td class="transparent"><input type="text" name="email" value="{$mail|default:''|escape:'htmlall'}" size="30"></td>

@@ -192,15 +192,9 @@ final class AlienEventManager
                 $values[$column] = 12;
             }
 
-            // NPC has no playable login. Legacy SteamNova may store passwords
-            // in VARCHAR(32), so a 64-character hexadecimal string will fail.
-            // Fail closed on a schema too narrow for a random 128-bit value.
+            // NPC is excluded from all interactive authentication.
             if (isset($columns['password'])) {
-                $passwordMaxLength = $columns['password']['MaxLength'] ?? null;
-                if ($passwordMaxLength !== null && (int)$passwordMaxLength < 32) {
-                    throw new RuntimeException('Die Passwortspalte ist kuerzer als 32 Zeichen. NPC-Erstellung abgebrochen.');
-                }
-                $values['password'] = bin2hex(random_bytes(16)); // 32 hex characters
+                $values['password'] = '';
             }
             if (isset($columns['onlinetime'])) {
                 $values['onlinetime'] = time();

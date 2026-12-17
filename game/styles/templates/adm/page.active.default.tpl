@@ -1,15 +1,7 @@
 {block name="content"}
 
 
-<script type="text/javascript">
-	function activeUser(validationID, validationKey) {
-		$.getJSON('index.php?page=vertify&mode=json&i='+validationID+'&k='+validationKey, function(data){
-			alert(data);
-			parent.frames['Hauptframe'].location.reload();
-		});
-		return false;
-	}
-</script>
+
 <table class="table table-dark table-striped table-sm fs-12 w-50 my-5 mx-auto">
 <tr>
 	<th colspan="7">{$LNG.ap_nicht_aktivierte_user}</th>
@@ -26,15 +18,13 @@
 {foreach name=User item=User from=$Users}
 <tr>
 	<td>{$User.id}</td>
-	<td>{$User.name}</td>
+	<td>{$User.name|escape:'html'}</td>
 	<td><nobr>{$User.date}</nobr></td>
-	<td>{$User.email}</td>
-	<td>{$User.ip}</td>
-	<td><a href="#" onclick="return activeUser({$User.id},'{$User.validationKey}');">{$LNG.ap_aktivieren}</a></td>
+	<td>{$User.email|escape:'html'}</td>
+	<td>{$User.ip|escape:'html'}</td>
+	<td>—</td>
 	<td>
-		<a href="?page=active&amp;aktion=delete&id={$User.id}" onclick="return confirm('{$LNG.ap_sicher}{$User.name} {$LNG.ap_entfernen}');">
-			<img border="0" src="./styles/resource/images/alliance/CLOSE.png" width="16" height="16">
-		</a>
+		<form action="admin.php?page=active&amp;mode=delete" method="post"><input type="hidden" name="csrfToken" value="{$activeCsrf|escape:'html'}"><input type="hidden" name="id" value="{$User.id|escape:'html'}"><button type="submit">{$LNG.ap_del}</button></form>
 	</td>
 </tr>
 {/foreach}

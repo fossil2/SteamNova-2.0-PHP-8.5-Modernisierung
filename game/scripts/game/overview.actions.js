@@ -8,7 +8,8 @@ function checkrename()
 
 		$.ajax({
 		type: 'POST',
-		url: 'game.php?page=overview&mode=rename&ajax=1&name=' + newname,
+		url: 'game.php?page=overview&mode=rename&ajax=1',
+        data: {name: newname, csrfToken: $('#planetCsrf').val()},
 		dataType: 'json',
 		success: function (data) {
 
@@ -23,7 +24,8 @@ function checkcancel()
 
 		$.ajax({
 		type: 'POST',
-		url: 'game.php?page=overview&mode=delete&ajax=1&password=' + password,
+		url: 'game.php?page=overview&mode=delete&ajax=1',
+        data: {password: password, csrfToken: $('#planetCsrf').val()},
 		dataType: 'json',
 		success: function (data) {
 

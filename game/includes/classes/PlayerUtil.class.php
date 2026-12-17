@@ -15,12 +15,11 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once __DIR__ . '/security/PasswordService.class.php';
+
 class PlayerUtil
 {
-	static public function cryptPassword($password)
-	{
-		return password_hash($password, PASSWORD_BCRYPT, ['cost' => 13]);
-	}
+
 
 	static public function isPositionFree($universe, $galaxy, $system, $position, $type = 1)
 	{
@@ -47,9 +46,9 @@ class PlayerUtil
 	static public function isNameValid($name)
 	{
 		if(UTF8_SUPPORT) {
-			return preg_match('/^[\p{L}\p{N}_\-. ]*$/u', $name);
+			return preg_match('/\A[\p{L}\p{N}_\-. ]{1,32}\z/u', $name) === 1 && trim($name) !== '';
 		} else {
-			return preg_match('/^[A-z0-9_\-. ]*$/', $name);
+			return preg_match('/\A[A-Za-z0-9_\-. ]{1,32}\z/', $name) === 1 && trim($name) !== '';
 		}
 	}
 
@@ -74,9 +73,12 @@ class PlayerUtil
 			|| $config->max_planets < $position);
 	}
 
-	static public function createPlayer($universe, $userName, $userPassword, $userMail, $userLanguage = NULL, $galaxy = NULL, $system = NULL, $position = NULL, $name = NULL, $authlevel = 0, $userIpAddress = NULL, $user_secret_question_id = 0, $user_secret_question_answer = '')
+	static public function createPlayer($universe, $userName, $userPassword, $userMail, $userLanguage = NULL, $galaxy = NULL, $system = NULL, $position = NULL, $name = NULL, $authlevel = 0, $userIpAddress = NULL)
 	{
-		$config	= Config::get($universe);
+		if (!is_string($userPassword) || password_get_info($userPassword)['algoName'] !== 'argon2id') {
+            throw new InvalidArgumentException('Argon2id account hash required.');
+        }
+        $config = Config::get($universe);
 
 		if (isset($universe, $galaxy, $system, $position))
 		{
@@ -102,7 +104,9 @@ class PlayerUtil
 				$system	= 1;
 			}
 
-			do {
+			$attempts = 0;
+            do {
+                if (++$attempts > 10000) { throw new RuntimeException('No free home planet found.'); }
 				$position = mt_rand(round($config->max_planets * 0.2), round($config->max_planets * 0.8));
 				if ($planet < 3) {
 					$planet += 1;
@@ -133,8 +137,6 @@ class PlayerUtil
 			':username'				=> $userName,
 			':email'				=> $userMail,
 			':email2'				=> $userMail,
-			':user_secret_question_id' => $user_secret_question_id,
-			':user_secret_question_answer' => $user_secret_question_answer,
 			':authlevel'			=> $authlevel,
 			':universe'				=> $universe,
 			':language'				=> $userLanguage,
@@ -152,8 +154,6 @@ class PlayerUtil
 		`username`		= :username,
 		`email`			= :email,
 		`email_2`			= :email2,
-		`user_secret_question_id` = :user_secret_question_id,
-		`user_secret_question_answer` = :user_secret_question_answer,
 		`authlevel`		= :authlevel,
 		`universe`		= :universe,
 		`lang`			= :language,

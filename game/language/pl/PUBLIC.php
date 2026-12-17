@@ -113,20 +113,6 @@ $LNG['registerSendComplete']		= 'Dziękujemy za rejestrację. Wkrótce otrzymasz
 $LNG['registerWelcomePMSenderName']	= 'Administrator';
 $LNG['registerWelcomePMSubject']	= 'Powitanie';
 $LNG['registerWelcomePMText']		= 'Witamy w %s! Najpierw zbuduj elektrownię słoneczną, bo energia jest potrzebna do późniejszej produkcji surowców. Aby je zbudować, kliknij „Budynki” w menu po lewej stronie. Następnie zbuduj czwarty budynek od góry. Teraz, gdy masz już energię, możesz zacząć budować kopalnie. Aby to zrobić, wróć do Budynków w menu i zbuduj kopalnię metalu, a następnie kolejną kopalnię kryształu. Aby móc budować statki, musisz najpierw zbudować stocznię statków kosmicznych. Wszystko, czego potrzebujesz, znajdziesz w menu Technologia po lewej stronie, w sekcji Bonus za użycie anomalii i samouczek. Zespół życzy Ci dobrej zabawy podczas odkrywania wszechświata!';
-$LNG['registerSecretQuestionText'] = "Wybierz tajne pytanie";
-$LNG['registerSecretQuestionAnswerText'] = "Odpowiedz na swoje tajne pytanie";
-$LNG['registerSecretQuestionArray'] = array(
-  0 => 'W jakim mieście się urodziłeś? ',
-  1 => 'Imię Twojego ulubionego zwierzaka ?',
-  2 => "Jakie jest nazwisko panieńskie twojej matki ?",
-  3 => "Jak nazywa się Twoja szkoła podstawowa ?",
-  4 => "Jak nazywa się Twoje gimnazjum ?",
-  5 => "Jaki był twój pierwszy samochód ?",
-  6 => "Jakie jest Twoje ulubione jedzenie ?"
-);
-$LNG['registerSecretQuestionError_1'] = "Wybrałeś złe tajne pytanie !";
-$LNG['registerSecretQuestionError_2'] = "Odpowiedź na tajne pytanie nie może być pusta !";
-$LNG['registerSecretQuestionError_3'] = "Odpowiedź na tajne pytanie nie może być dłuższa niż 64 znaki !";
 
 //Vertify
 

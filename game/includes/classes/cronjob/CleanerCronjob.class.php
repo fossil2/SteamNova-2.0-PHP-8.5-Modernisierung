@@ -66,6 +66,8 @@ class CleanerCronjob implements CronjobTask
 			':time' => TIMESTAMP - SESSION_LIFETIME
 		));
 
+        Database::get()->delete('DELETE FROM %%USERS_VALID%% WHERE date <= :time', [':time' => TIMESTAMP - 86400]);
+
         Database::get()->delete('DELETE FROM %%AUTH_RATE_LIMIT%% WHERE window_start < :time',
             [':time' => TIMESTAMP - 86400]);
 

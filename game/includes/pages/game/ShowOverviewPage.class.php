@@ -15,6 +15,8 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+
 class ShowOverviewPage extends AbstractGamePage
 {
 	public static $requireModule = 0;
@@ -276,7 +278,8 @@ class ShowOverviewPage extends AbstractGamePage
 		$this->setWindow('popup');
 
 		$this->assign(array(
-			'ov_security_confirm'		=> sprintf($LNG['ov_security_confirm'], $PLANET['name'].' ['.$PLANET['galaxy'].':'.$PLANET['system'].':'.$PLANET['planet'].']'),
+			'planetCsrf' => CsrfService::issue('planet-action:' . (int)$PLANET['id']),
+            'ov_security_confirm'		=> sprintf($LNG['ov_security_confirm'], $PLANET['name'].' ['.$PLANET['galaxy'].':'.$PLANET['system'].':'.$PLANET['planet'].']'),
 		));
 
 		$this->display('page.overview.actions.tpl');
@@ -286,7 +289,8 @@ class ShowOverviewPage extends AbstractGamePage
 	{
 		global $LNG, $PLANET;
 
-		$newname  = HTTP::_GP('name', '', UTF8_SUPPORT);
+		if (!CsrfService::checkPost('planet-action:' . (int)$PLANET['id'])) { $this->sendJSON([AuthGate::text('csrf')]); }
+        $newname = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
 
 		$error = array();
 
@@ -325,7 +329,8 @@ class ShowOverviewPage extends AbstractGamePage
 
 		$error = array();
 
-		$password	= HTTP::_GP('password', '', true);
+		if (!CsrfService::checkPost('planet-action:' . (int)$PLANET['id'])) { $this->sendJSON([AuthGate::text('csrf')]); }
+        $password = PasswordService::readPost('password');
 
 		if (empty($password)) {
 			$error[] = $LNG['ov_ac_error_4'];
@@ -351,7 +356,7 @@ class ShowOverviewPage extends AbstractGamePage
 			$error[] =  $LNG['ov_principal_planet_cant_abanone'];
 		}
 
-		if ( !(password_verify($password,$USER['password'])) ) {
+		if ( !(PasswordService::verify($password,$USER['password'])) ) {
 			$error[] = $LNG['ov_ac_error_5'];
 		}
 

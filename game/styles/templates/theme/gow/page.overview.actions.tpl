@@ -15,13 +15,14 @@
 	}
 </script>
 
+<input type="hidden" id="planetCsrf" value="{$planetCsrf|escape:'html'}">
 <div class="d-flex flex-column">
 	<div style="height:40px;" class="d-flex bg-dark text-white">
 		<button class="btn btn-small button-blue text-white mx-1 my-1 fs-12 p-1" onclick="changeContent(1);">{$LNG.ov_planet_rename}</button>
 		<button class="btn btn-small button-blue text-white mx-1 my-1 fs-12 p-1" onclick="changeContent(2);">{$LNG.ov_delete_planet}</button>
 	</div>
 	<div style="height:360px;" id="rename_planet" class="d-flex text-white fs-12">
-		<form class="d-flex flex-column w-100 align-items-center h-100 justify-content-center">
+		<form method="post" onsubmit="checkrename(); return false;" class="d-flex flex-column w-100 align-items-center h-100 justify-content-center">
 			<div class="form-group my-1 d-flex justify-content-center">
 				<input class="text-center form-control p-0 m-0 fs-12" placeholder="{$LNG.ov_rename_label}" type="text" name="name" id="name" size="25" maxlength="20" autocomplete="off">
 			</div>
@@ -31,7 +32,7 @@
 		</form>
 	</div>
 	<div style="height:360px;" id="abondon_planet" class="d-none text-white fs-12">
-		<form class="d-flex flex-column w-100 align-items-center h-100 justify-content-center">
+		<form method="post" onsubmit="checkcancel(); return false;" class="d-flex flex-column w-100 align-items-center h-100 justify-content-center">
 			<div class="form-group d-flex justify-content-center align-items-center my-2">
 				{$LNG.ov_security_request}
 			</div>
@@ -39,7 +40,7 @@
 				{$ov_security_confirm}
 			</div>
 			<div class="form-group d-flex justify-content-center align-items-center my-2">
-				<input id="password" class="text-center form-control p-0 m-0 fs-12" type="password" name="password" placeholder="{$LNG.ov_ac_password}" autocomplete="new-password">
+				<input id="password" class="text-center form-control p-0 m-0 fs-12" type="password" name="password" placeholder="{$LNG.ov_ac_password}" autocomplete="current-password">
 			</div>
 			<div class="form-group d-flex justify-content-center align-items-center my-2">
 				<input class="mx-auto button-blue fs-12 px-2 py-2" type="button" onclick="checkcancel()" value="{$LNG.ov_delete_planet}">
@@ -47,6 +48,6 @@
 		</form>
 	</div>
 </div>
-    <script src="scripts/game/overview.actions.js?v={$REV}"></script>
+    <script src="scripts/game/overview.actions.js?v={$REV}-2c"></script>
 {/block}
 

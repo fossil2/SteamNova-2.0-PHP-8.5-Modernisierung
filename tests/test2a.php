@@ -32,7 +32,7 @@ check(!PasswordService::verify('wrong', $hash), 'Incorrect password rejected');
 check(PasswordService::hashNew($password) !== $hash, 'Independent random salts');
 check(!PasswordService::needsRehash($hash), 'Current hash settings');
 $legacy = password_hash('Legacy-test-password', PASSWORD_BCRYPT, ['cost' => 4]);
-check(PasswordService::verify('Legacy-test-password', $legacy) && PasswordService::needsRehash($legacy), 'Bcrypt primitive compatibility');
+check(!PasswordService::verify('Legacy-test-password', $legacy), 'Legacy Bcrypt rejected');
 check(PasswordService::validateNew('short') === 'too_short', 'Minimum password length');
 check(PasswordService::validateNew(str_repeat('ü', 128)) === null, '128 Unicode characters allowed');
 check(PasswordService::validateNew(str_repeat('a', 129)) === 'too_long', 'Maximum password length');
@@ -91,7 +91,7 @@ if (getenv('STEAMNOVA_TEST_DB') !== '1') {
 // Check the selected database BEFORE any writes. No permanent tables or player data changed.
 $db = Database::get();
 $pdo = $db->getHandle();
-check($pdo->query('SELECT DATABASE()')->fetchColumn() === 'steamnova_test1', 'Correct test database selected');
+check(in_array($pdo->query('SELECT DATABASE()')->fetchColumn(), ['steamnova_test1','steamnova_test2c'], true), 'Correct test database selected');
 $stmt = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?) AND COLUMN_NAME = 'password' AND CHARACTER_MAXIMUM_LENGTH >= 255");
 $stmt->execute([DB_PREFIX . 'users', DB_PREFIX . 'users_valid']);
 check((int) $stmt->fetchColumn() === 2, 'Both password columns ready');

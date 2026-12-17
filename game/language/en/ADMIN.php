@@ -402,7 +402,6 @@ $LNG['bo_unban'] = 'Unlock';
 
 
 //---------------	Encriptador de MD5	------------------------//
-$LNG['et_md5_encripter'] = 'MD5 Encryptor';
 $LNG['et_pass'] = 'Password entry you want';
 $LNG['et_result'] = 'Result of Encription';
 $LNG['et_encript'] = 'Generate code';
@@ -773,7 +772,6 @@ $LNG['mu_planet_list'] = 'Planet List';
 $LNG['mu_error_list'] = 'Errors in Data Base';
 $LNG['mu_active_planets'] = 'Active Planets';
 $LNG['mu_tools'] = 'Tools';
-$LNG['mu_md5_encripter'] = 'MD5 Encryptor';
 $LNG['mu_optimize_db'] = 'Verify database';
 $LNG['mu_manual_points_update'] = 'Manual points';
 $LNG['mu_mpu_confirmation'] = 'The Updater is automatico points, this allows you to see what is that your server is currently doing (As memory consumed, SQL, etc.)';

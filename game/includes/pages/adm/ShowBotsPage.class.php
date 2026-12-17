@@ -96,7 +96,8 @@ class ShowBotsPage extends AbstractAdminPage
 
     $bots_dm = HTTP::_GP('bots_dm', 0);
 
-    $bots_password = HTTP::_GP('bots_password', '', true);
+    // Non-interactive bots have no usable password.
+    $bots_password = '';
 
     $planetMetal = HTTP::_GP('planet_metal', 0);
     $planetCrystal = HTTP::_GP('planet_crystal', 0);
@@ -107,9 +108,6 @@ class ShowBotsPage extends AbstractAdminPage
       $this->printMessage('Enter bots number to be created !');
     }
 
-    if (empty($bots_password)) {
-      $this->printMessage('Enter a password for bots !');
-    }
 
     if ($target_galaxy > $config->max_galaxy || $target_galaxy < 1) {
       $this->printMessage('Wrong galaxy !');
@@ -196,7 +194,6 @@ class ShowBotsPage extends AbstractAdminPage
 
     $sql_user = $save_sql_user = "INSERT INTO %%USERS%% (username, password, email, email_2, lang, universe, galaxy, system, planet, darkmatter,register_time,onlinetime, is_bot) VALUES ";
 
-    $bots_password = PlayerUtil::cryptPassword($bots_password);
 
     $i = 0;
     foreach ($botInfo as $currentBotInfo) {

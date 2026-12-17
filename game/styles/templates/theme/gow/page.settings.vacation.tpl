@@ -1,6 +1,7 @@
 {block name="title" prepend}{$LNG.lm_options}{/block}
 {block name="content"}
 <form action="game.php?page=settings&amp;mode=send" method="post">
+<input type="hidden" name="csrfToken" value="{$settingsCsrf|escape:'html'}">
 	<table class="table519">
 		<tr>
 			<th colspan="2">{$LNG.op_vacation_mode_active_message} {$vacationUntil}</th>

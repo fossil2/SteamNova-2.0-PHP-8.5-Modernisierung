@@ -18,6 +18,9 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+
 class ShowCreatePage extends AbstractAdminPage
 {
 
@@ -48,13 +51,13 @@ class ShowCreatePage extends AbstractAdminPage
 		$AUTH			= array();
 		$AUTH[AUTH_USR]	= $LNG['user_level_'.AUTH_USR];
 
-		if($USER['authlevel'] >= AUTH_OPS)
+		if((int)$USER['id'] === ROOT_USER && $USER['authlevel'] >= AUTH_OPS)
 			$AUTH[AUTH_OPS]	= $LNG['user_level_'.AUTH_OPS];
 
-		if($USER['authlevel'] >= AUTH_MOD)
+		if((int)$USER['id'] === ROOT_USER && $USER['authlevel'] >= AUTH_MOD)
 			$AUTH[AUTH_MOD]	= $LNG['user_level_'.AUTH_MOD];
 
-		if($USER['authlevel'] >= AUTH_ADM)
+		if((int)$USER['id'] === ROOT_USER && $USER['authlevel'] >= AUTH_ADM)
 			$AUTH[AUTH_ADM]	= $LNG['user_level_'.AUTH_ADM];
 
 
@@ -63,20 +66,22 @@ class ShowCreatePage extends AbstractAdminPage
 			'Selector'				=> array('auth' => $AUTH, 'lang' => $LNG->getAllowedLangs(false)),
 		));
 
-		$this->display('page.create.user.tpl');
+		$this->assign(['accountCsrf'=>CsrfService::issue('admin-create-user')]);
+        $this->display('page.create.user.tpl');
 
 	}
 
 	function createUser(){
+        if (!CsrfService::checkPost('admin-create-user')) { $this->printMessage(AuthGate::text('csrf')); }
 
-		global $LNG;
+		global $LNG, $USER;
 		$LNG->includeData(array('PUBLIC'));
 
 		$db = Database::get();
 
 		$UserName 	= HTTP::_GP('name', '', UTF8_SUPPORT);
-		$UserPass 	= HTTP::_GP('password', '');
-		$UserPass2 	= HTTP::_GP('password2', '');
+		$UserPass 	= PasswordService::readPost('password');
+		$UserPass2 	= PasswordService::readPost('password2');
 		$UserMail 	= HTTP::_GP('email', '');
 		$UserMail2	= HTTP::_GP('email2', '');
 		$UserAuth 	= HTTP::_GP('authlevel', 0);
@@ -103,19 +108,22 @@ class ShowCreatePage extends AbstractAdminPage
 		),'count');
 
 		$errors	= "";
+        if ($UserAuth < AUTH_USR || $UserAuth > AUTH_ADM || ($UserAuth > AUTH_USR && (int)$USER['id'] !== ROOT_USER)) {
+            $errors .= 'Invalid authorization level. ';
+        }
 
 		$config	= Config::get(Universe::getEmulated());
 
-		if (!PlayerUtil::isMailValid($UserMail))
+		if (!PlayerUtil::isMailValid($UserMail) || strlen($UserMail) > 64)
 			$errors .= $LNG['invalid_mail_adress'];
 
 		if (empty($UserName))
 			$errors .= $LNG['empty_user_field'];
 
-		if (strlen($UserPass) < 6)
-			$errors .= $LNG['password_lenght_error'];
+		if (PasswordService::validateNew($UserPass) !== null)
+            $errors .= 'Password: 15–128 characters. ';
 
-		if ($UserPass != $UserPass2)
+		if ($UserPass !== $UserPass2)
 			$errors .= $LNG['different_passwords'];
 
 		if ($UserMail != $UserMail2)
@@ -150,9 +158,15 @@ class ShowCreatePage extends AbstractAdminPage
 
 		$Language	= array_key_exists($Language, $LNG->getAllowedLangs(false)) ? $Language : $config->lang;
 
-		PlayerUtil::createPlayer(Universe::getEmulated(), $UserName,
-			PlayerUtil::cryptPassword($UserPass), $UserMail, $Language, $Galaxy, $System, $Planet,
-			$LNG['fcm_planet'], $UserAuth);
+        $hash = PasswordService::hashNew($UserPass);
+        $uni = (int)Universe::getEmulated();
+        Database::get()->transaction(static function (Database $db) use ($uni,$UserName,$hash,$UserMail,$Language,$Galaxy,$System,$Planet,$LNG,$UserAuth) {
+            $db->selectSingle('SELECT uni FROM %%CONFIG%% WHERE uni=:uni FOR UPDATE', [':uni'=>$uni]);
+            if ($db->selectSingle('SELECT id FROM %%USERS%% WHERE universe=:uni AND (username=:name OR email=:email OR email_2=:perma) LIMIT 1', [':uni'=>$uni,':name'=>$UserName,':email'=>$UserMail,':perma'=>$UserMail]) || $db->selectSingle('SELECT validationID FROM %%USERS_VALID%% WHERE universe=:uni AND (userName=:name OR email=:email) LIMIT 1', [':uni'=>$uni,':name'=>$UserName,':email'=>$UserMail])) {
+                throw new RuntimeException('Account already exists.');
+            }
+            return PlayerUtil::createPlayer($uni,$UserName,$hash,$UserMail,$Language,$Galaxy,$System,$Planet,$LNG['fcm_planet'],$UserAuth);
+        });
 
 
 

@@ -1,6 +1,7 @@
 {block name="title" prepend}{$LNG.lm_options}{/block}
 {block name="content"}
 <form action="game.php?page=settings" method="post">
+<input type="hidden" name="csrfToken" value="{$settingsCsrf|escape:'html'}">
 <input type="hidden" name="mode" value="send">
 	<table class="table table-dark table-gow table-sm fs-12">
 	<tbody>
@@ -31,16 +32,16 @@
 	<tr>
 	    <td>{$LNG.op_old_pass}</td>
 	    <td>
-				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="password" size="20" type="new-password">
+				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="password" size="20" type="password" autocomplete="current-password">
 			</td>
 	</tr>
 	<tr>
 	    <td>{$LNG.op_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword" size="20" maxlength="40" type="new-password"></td>
+	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword" size="20" maxlength="128" type="password" autocomplete="new-password"></td>
 	</tr>
 	<tr>
 	    <td>{$LNG.op_repeat_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword2" size="20" maxlength="40" type="new-password" class="autocomplete"></td>
+	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword2" size="20" maxlength="128" type="password" autocomplete="new-password" class="autocomplete"></td>
 	</tr>
 	<tr>
 	    <td><a title="{$LNG.op_email_adress_descrip}">{$LNG.op_email_adress}</a></td>

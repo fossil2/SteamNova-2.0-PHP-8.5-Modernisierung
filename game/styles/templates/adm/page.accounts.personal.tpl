@@ -1,6 +1,7 @@
 {block name="content"}
 
 <form action="?page=accounts&mode=personalSend" method="post" autocomplete="off">
+<input type="hidden" name="csrfToken" value="{$accountCsrf|escape:'html'}">
 <table class="table table-dark table-striped table-sm fs-12 w-50 my-5 mx-auto">
 <tr>
 <td colspan="3" align="left"><a href="?page=accounts">

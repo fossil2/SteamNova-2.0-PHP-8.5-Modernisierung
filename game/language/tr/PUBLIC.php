@@ -117,20 +117,6 @@ $LNG['registerSendComplete']		= 'Thank you for the registration. You must check 
 $LNG['registerWelcomePMSenderName']	= 'Admin';
 $LNG['registerWelcomePMSubject']	= 'Hosgeldiniz';
 $LNG['registerWelcomePMText']		= ' %s dunyasina hosgeldin! Oncelikle solar enerji santrali yapmalisin, cunku hammadde uretimi icin enerjiye ihtiyacin vars. Insa etmek icin soldaki menuden binlara tiklayip,  acilan pencerede yukaridan 4. bina (solar enerji ) binasini insa et demen lazim </br> Enerjiden sonra madenleri insa etmeye baslayabilirsin. </br></br> Gemi uretmek icinse tersane yapmalisin. Onun icin de Robot Fabrikasini 2. kademeye getirmelisin.  Hangi binanin hangisini, yada hangi geminin uretilmesi icin nelere ihtiyacin var gormek icin soldaki menuden teknoloji butonuna tiklayip gorebilirsin. </br> Eger sorularin varsa, yeni baslayanlar menusune girebilirsin yada destek bileti gonderebilirsin.  </br></br> Hos ve guzel vakit gecirmen dilegiyle!';
-$LNG['registerSecretQuestionText'] = "Lütfen bir gizli soru seçiniz";
-$LNG['registerSecretQuestionAnswerText'] = "Gizli sorunuza cevap veriniz";
-$LNG['registerSecretQuestionArray'] = array(
-  0 => 'Hangi şehirde doğdunuz?',
-  1 => 'En sevdiğiniz evcil hayvanın adı nedir?',
-  2 => "Annenizin kızlık soyadı nedir?",
-  3 => "İlkokulunuzun adı nedir?",
-  4 => "Ortaokulunuzun adı nedir?",
-  5 => "İlk arabanız neydi?",
-  6 => "En sevdiğiniz yemek nedir?"
-);
-$LNG['registerSecretQuestionError_1'] = "Yanlış bir gizli soru seçtiniz!";
-$LNG['registerSecretQuestionError_2'] = "Gizli sorunun cevabı boş olamaz!";
-$LNG['registerSecretQuestionError_3'] = "Gizli sorunun cevabı 64 karakterden uzun olamaz!";
 
 //Vertify
 

@@ -15,8 +15,6 @@
       <input id="target_galaxy" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="number" name="target_galaxy" value="1">
       <label class="text-start my-1 cursor-pointer hover-underline w-100" for="bots_dm">Bots start dark matter:</label>
       <input id="bots_dm" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="number" name="bots_dm" value="0">
-      <label class="text-start my-1 cursor-pointer hover-underline w-100" for="bots_password">Bots password:</label>
-      <input id="bots_password" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="password" name="bots_password" value="">
       <label class="text-start my-1 cursor-pointer hover-underline w-100" for="planet_metal">Start Metal:</label>
       <input id="planet_metal" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="number" name="planet_metal" value="10000">
       <label class="text-start my-1 cursor-pointer hover-underline w-100" for="planet_crystal">Start Crystal:</label>

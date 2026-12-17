@@ -18,6 +18,8 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/CsrfService.class.php';
+
 class ShowActivePage extends AbstractAdminPage
 {
 
@@ -32,7 +34,7 @@ class ShowActivePage extends AbstractAdminPage
 
 		$db = Database::get();
 
-		$sql = "SELECT * FROM %%USERS_VALID%% WHERE `universe` = :universe ORDER BY validationID ASC;";
+		$sql = "SELECT validationID,userName,date,email,ip FROM %%USERS_VALID%% WHERE `universe` = :universe ORDER BY validationID ASC;";
 
 		$usersValid = $db->select($sql,array(
 			':universe' => Universe::getEmulated(),
@@ -47,14 +49,13 @@ class ShowActivePage extends AbstractAdminPage
 				'date'			=> _date($LNG['php_tdformat'], $currentUser['date'], $USER['timezone']),
 				'email'			=> $currentUser['email'],
 				'ip'			=> $currentUser['ip'],
-				'password'		=> $currentUser['password'],
-				'validationKey'	=> $currentUser['validationKey'],
 			);
 		}
 
 
 		$this->assign(array(
 			'Users'				=> $users,
+            'activeCsrf' => CsrfService::issue('admin-pending'),
 			'uni'				=> Universe::getEmulated(),
 		));
 
@@ -64,11 +65,13 @@ class ShowActivePage extends AbstractAdminPage
 
 	function delete(){
 
-		$sql = "DELETE FROM %%USERS_VALID% WHERE `validationID` = :validationID AND `universe` = :universe;";
+		$sql = "DELETE FROM %%USERS_VALID%% WHERE `validationID` = :validationID AND `universe` = :universe;";
 
 		$db = Database::get();
 
-		$id = HTTP::_GP('id', 0);
+		if (!CsrfService::checkPost('admin-pending')) { $this->printMessage('Invalid request.'); }
+        $id = filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        if ($id === false) { $this->printMessage('Invalid request.'); }
 
 		$db->delete($sql,array(
 			':validationID' => $id,

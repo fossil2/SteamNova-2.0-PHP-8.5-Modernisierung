@@ -1,6 +1,7 @@
 {block name="content"}
 
 <form class="bg-black w-75 text-white p-3 my-3 mx-auto fs-12" action="?page=create&mode=createUser" method="post">
+<input type="hidden" name="csrfToken" value="{$accountCsrf|escape:'html'}">
   <div class="form-group">
     <span class="fw-bold text-yellow fs-12">{$LNG.new_title}</span>
   </div>
@@ -10,11 +11,11 @@
   </div>
   <div class="form-group">
     <label class="text-start my-1 cursor-pointer hover-underline d-flex w-100" for="password">{$LNG.pass_reg}</label>
-    <input id="password" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="password" name="password" autocomplete="new-password">
+    <input id="password" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="password" name="password" autocomplete="new-password" minlength="15" required>
   </div>
   <div class="form-group">
     <label class="text-start my-1 cursor-pointer hover-underline d-flex w-100" for="password2">{$LNG.pass2_reg}</label>
-    <input id="password2" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="password" name="password2" autocomplete="new-password">
+    <input id="password2" class="form-control py-1 bg-dark text-white my-1 border border-secondary" type="password" name="password2" autocomplete="new-password" minlength="15" required>
   </div>
   <div class="form-group">
     <label class="text-start my-1 cursor-pointer hover-underline d-flex w-100" for="email">{$LNG.email_reg}</label>

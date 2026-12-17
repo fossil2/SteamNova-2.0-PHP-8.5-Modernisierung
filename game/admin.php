@@ -170,10 +170,6 @@ switch($page)
 		include_once('includes/pages/adm/ShowSupportPage.php');
 		new ShowSupportPage();
 	break;
-	case 'password':
-		include_once('includes/pages/adm/ShowPassEncripterPage.php');
-		ShowPassEncripterPage();
-	break;
 	case 'search':
 		include_once('includes/pages/adm/ShowSearchPage.php');
 		ShowSearchPage();

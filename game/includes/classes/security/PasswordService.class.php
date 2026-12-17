@@ -68,9 +68,7 @@ final class PasswordService
     }
 
     /**
-     * Compare the exact supplied input with a known hash. Legacy input
-     * normalization (if needed) belongs in the migration/authentication flow,
-     * never in this primitive. Do not silently migrate a legacy password.
+     * Compare the exact supplied input with an Argon2id hash.
      */
     public static function verify(#[SensitiveParameter] mixed $password, #[SensitiveParameter] mixed $hash): bool
     {
@@ -78,7 +76,7 @@ final class PasswordService
             return false;
         }
         $algorithm = password_get_info($hash)['algoName'];
-        if (!in_array($algorithm, ['bcrypt', 'argon2id'], true)) {
+        if ($algorithm !== 'argon2id') {
             return false;
         }
         return password_verify($password, $hash);

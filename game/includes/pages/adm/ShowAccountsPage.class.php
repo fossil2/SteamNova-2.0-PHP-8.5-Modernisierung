@@ -21,6 +21,9 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+
 class ShowAccountsPage extends AbstractAdminPage
 {
 
@@ -637,7 +640,7 @@ class ShowAccountsPage extends AbstractAdminPage
 
 		$db = Database::get();
 
-		$sql = "SELECT * FROM %%USERS%% WHERE `id` = :userId;";
+		$sql = "SELECT * FROM %%USERS%% WHERE `id` = :userId AND `universe` = :universe;";
 
 		$userInfo = $db->selectSingle($sql,array(
 			':userId' => $userId
@@ -716,13 +719,15 @@ class ShowAccountsPage extends AbstractAdminPage
 			'Selector'				=> array(''	=> $LNG['select_option'], 'yes' => $LNG['one_is_no_1'], 'no' => $LNG['one_is_no_0']),
 		));
 
-		$this->display('page.accounts.personal.tpl');
+		$this->assign(['accountCsrf'=>CsrfService::issue('admin-account')]);
+        $this->display('page.accounts.personal.tpl');
 
 	}
 
 	function personalSend(){
+        if (!CsrfService::checkPost('admin-account')) { $this->printMessage(AuthGate::text('csrf')); }
 
-		global $LNG;
+		global $LNG, $USER;
 
 		$id			= HTTP::_GP('id', 0);
 
@@ -731,7 +736,7 @@ class ShowAccountsPage extends AbstractAdminPage
 		}
 
 		$username	= HTTP::_GP('username', '', UTF8_SUPPORT);
-		$password	= HTTP::_GP('password', '', true);
+		$password = PasswordService::readPost('password');
 		$email		= HTTP::_GP('email', '');
 		$email_2	= HTTP::_GP('email_2', '');
 		$vacation	= HTTP::_GP('vacation', '');
@@ -743,11 +748,11 @@ class ShowAccountsPage extends AbstractAdminPage
 
 		$db = Database::get();
 
-		$sql = "SELECT `username`,`email`,`email_2`,`password`,`urlaubs_modus`,`urlaubs_until`
-		FROM %%USERS%% WHERE `id` = :userId;";
+		$sql = "SELECT `username`,`email`,`email_2`,`password`,`urlaubs_modus`,`urlaubs_until`,`universe`,`authlevel`
+		FROM %%USERS%% WHERE `id` = :userId AND `universe` = :universe;";
 
 		$userInfo = $db->selectSingle($sql,array(
-			':userId' => $id
+			':userId' => $id, ':universe' => Universe::getEmulated()
 		));
 
 		if (!$userInfo) {
@@ -773,10 +778,12 @@ class ShowAccountsPage extends AbstractAdminPage
 			$after['email_2'] = $email_2;
 		}
 
-		if(!empty($password) && $id != ROOT_USER) {
-			$PersonalQuery    .= "`password` = :password, ";
-			$after['password'] = (PlayerUtil::cryptPassword($password) != $userInfo['password']) ? 'CHANGED' : '';
-		}
+        if (($_POST['password'] ?? '') !== '') {
+            if ($id == ROOT_USER || ((int)$USER['id'] !== ROOT_USER && (int)$USER['authlevel'] <= (int)$userInfo['authlevel']) || PasswordService::validateNew($password)!==null) { $this->printMessage(AuthGate::passwordPolicy()); }
+            AccountPasswordService::replace((int)$id,(int)Universe::getEmulated(),$password,$userInfo['password']);
+            $after['password'] = 'CHANGED';
+        }
+
 		$userInfo['password'] = '';
 
 		$Answer		= 0;
@@ -792,16 +799,11 @@ class ShowAccountsPage extends AbstractAdminPage
 		$PersonalQuery    .=  "`urlaubs_modus` = :Answer, `urlaubs_until` = :TimeAns ";
 		$PersonalQuery    .= "WHERE `id` = :id AND `universe` = :universe";
 
-		$db->update($PersonalQuery,array(
-			':username' => $username,
-			':email' => $email,
-			':email_2' => $email_2,
-			':password' => PlayerUtil::cryptPassword($password),
-			':Answer' => $Answer,
-			':TimeAns' => $TimeAns,
-			':id' => $id,
-			':universe' => Universe::getEmulated()
-		));
+        $params=[':Answer'=>$Answer,':TimeAns'=>$TimeAns,':id'=>$id,':universe'=>Universe::getEmulated()];
+        foreach (['username'=>$username,'email'=>$email,'email_2'=>$email_2] as $field=>$value) {
+            if (isset($after[$field])) { $params[':'.$field]=$value; }
+        }
+        $db->update($PersonalQuery,$params);
 
 		$LOG = new Log(1);
 		$LOG->target = $id;

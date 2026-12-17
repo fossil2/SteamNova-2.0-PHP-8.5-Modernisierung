@@ -17,7 +17,7 @@
 
 class Mail
 {
-	static public function send($mailTarget, $mailTargetName, $mailSubject, $mailContent)
+	static public function send($mailTarget, $mailTargetName, $mailSubject, #[SensitiveParameter] $mailContent)
 	{
 		$mail	= self::getMailObject();
 
@@ -25,7 +25,7 @@ class Mail
         $mail->Subject	= $mailSubject;
         $mail->Body		= $mailContent;
         $mail->AddAddress($mailTarget, $mailTargetName);
-        $mail->Send();
+        if (!$mail->Send()) { throw new RuntimeException('Mail delivery failed.'); }
 	}
 
 	static public function multiSend($mailTargets, $mailSubject, $mailContent = NULL)

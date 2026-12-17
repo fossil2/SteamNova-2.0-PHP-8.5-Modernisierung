@@ -15,6 +15,9 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+
 class ShowSettingsPage extends AbstractGamePage
 {
 	public static $requireModule = 0;
@@ -30,7 +33,8 @@ class ShowSettingsPage extends AbstractGamePage
 		if($USER['urlaubs_modus'] == 1)
 		{
 			$this->assign(array(
-				'vacationUntil'			=> _date($LNG['php_tdformat'], $USER['urlaubs_until'], $USER['timezone']),
+				'settingsCsrf' => CsrfService::issue('settings'),
+                'vacationUntil'			=> _date($LNG['php_tdformat'], $USER['urlaubs_until'], $USER['timezone']),
 				'delete'				=> $USER['db_deaktjava'],
 				'canVacationDisbaled'	=> $USER['urlaubs_until'] < TIMESTAMP,
 			));
@@ -40,7 +44,8 @@ class ShowSettingsPage extends AbstractGamePage
 		else
 		{
 			$this->assign(array(
-				'Selectors'			=> array(
+				'settingsCsrf' => CsrfService::issue('settings'),
+                'Selectors'			=> array(
 					'timezones' => get_timezone_selector(),
 					'Sort' => array(
 						0 => $LNG['op_sort_normal'],
@@ -122,6 +127,7 @@ class ShowSettingsPage extends AbstractGamePage
 	public function send()
 	{
 		global $USER;
+        if (!CsrfService::checkPost('settings')) { $this->printMessage(AuthGate::text('csrf')); }
 		if($USER['urlaubs_modus'] == 1) {
 			$this->sendVacation();
 		} else {
@@ -131,7 +137,7 @@ class ShowSettingsPage extends AbstractGamePage
 
 	private function sendVacation()
 	{
-		global $USER, $LNG; $PLANET;
+		global $USER, $LNG, $PLANET;
 
 		$delete		= HTTP::_GP('delete', 0);
 		$vacation	= HTTP::_GP('vacation', 0);
@@ -192,12 +198,28 @@ class ShowSettingsPage extends AbstractGamePage
 		$adminprotection	= HTTP::_GP('adminprotection', 0);
 
 		$username			= HTTP::_GP('username', $USER['username'], UTF8_SUPPORT);
-		$password			= HTTP::_GP('password', '');
+		$password			= PasswordService::readPost('password');
 
-		$newpassword		= HTTP::_GP('newpassword', '');
-		$newpassword2		= HTTP::_GP('newpassword2', '');
+		$newpassword		= PasswordService::readPost('newpassword');
+		$newpassword2		= PasswordService::readPost('newpassword2');
 
 		$email				= HTTP::_GP('email', $USER['email']);
+        // Password changes are a separate operation: never report success for a failed change.
+        if (($_POST['newpassword'] ?? '') !== '' || ($_POST['newpassword2'] ?? '') !== '') {
+            $back=[['label'=>$LNG['sys_back'],'url'=>'game.php?page=settings']];
+            if (!PasswordService::verify($password,$USER['password'])) { $this->printMessage($LNG->getLanguage()==='de'?'Aktuelles Passwort ist falsch.':'Current password is incorrect.',$back); }
+            if (PasswordService::validateNew($newpassword)!==null) { $this->printMessage(AuthGate::passwordPolicy(),$back); }
+            if ($newpassword!==$newpassword2) { $this->printMessage($LNG->getLanguage()==='de'?'Die neuen Passwörter stimmen nicht überein.':'New passwords do not match.',$back); }
+            try {
+                AccountPasswordService::replace((int)$USER['id'],(int)$USER['universe'],$newpassword,$USER['password']);
+                Session::load()->delete();
+            } catch (Throwable $e) {
+                error_log('[Password change] '.get_class($e));
+                $this->printMessage(AuthGate::text('server'),$back);
+            }
+            $this->printMessage($LNG->getLanguage()==='de'?'Passwort geändert. Bitte neu anmelden. Andere Einstellungen wurden nicht geändert.':'Password changed. Sign in again. Other settings were not changed.',[['label'=>$LNG['sys_forward'],'url'=>'index.php']]);
+        }
+
 
 		$timezone           = normalizeGameTimezone(
 		                    HTTP::_GP('timezone', ''),
@@ -297,20 +319,10 @@ class ShowSettingsPage extends AbstractGamePage
 			}
 		}
 
-		if (!empty($newpassword) && !empty($password) && password_verify($password, $USER['password']) && $newpassword == $newpassword2)
-		{
-			$newpass 	 = PlayerUtil::cryptPassword($newpassword);
-			$sql = "UPDATE %%USERS%% SET password = :newpass WHERE id = :userID;";
-			$db->update($sql, array(
-				':newpass'	=> $newpass,
-				':userID'	=> $USER['id']
-			));
-			Session::load()->delete();
-		}
 
 		if (!empty($email) && $email != $USER['email'])
 		{
-			if (!password_verify($password, $USER['password'])) {
+			if (!PasswordService::verify($password, $USER['password'])) {
 				$this->printMessage($LNG['op_need_pass_mail'], array(array(
 					'label'	=> $LNG['sys_back'],
 					'url'	=> 'game.php?page=settings'
