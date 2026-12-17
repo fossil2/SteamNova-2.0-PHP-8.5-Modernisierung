@@ -197,13 +197,12 @@
   {if !empty($Queue)}
   <div id="buildlist" class="ItemsWrapper d-flex flex-wrap justify-content-start w-100 mx-auto my-2 py-2 bg-black border-gray">
   		{foreach $Queue as $List}
-  		{$ID = $List.element}
       <div class="d-flex align-items-center {if $List@first}w-100{/if}">
         <div class="queueItemFirst position-relative d-flex flex-column" data-bs-toggle="tooltip"
         data-bs-placement="top"
         data-bs-html="true"
-        title="{$LNG.tech.{$ID}}&nbsp;,&nbsp;<span data-time='{$List.endtime}' >{$List.display}</span>">
-        <img class="m-0 hover-pointer" onclick="return Dialog.info({$ID})" src="{$dpath}gebaeude/{$ID}.gif" alt="{$LNG.tech.{$ID}}" width="80" height="80">
+        title="{$LNG.tech[$List.element]}&nbsp;,&nbsp;<span data-time='{$List.endtime}' >{$List.display}</span>">
+        <img class="m-0 hover-pointer" onclick="return Dialog.info({$List.element})" src="{$dpath}gebaeude/{$List.element}.gif" alt="{$LNG.tech[$List.element]}" width="80" height="80">
         <span class="position-absolute d-flex align-items-center justify-content-center top-0 start-0 levelInfo fs-11 bg-dark text-yellow py-1">{$List.level}</span>
 
 
@@ -225,7 +224,7 @@
         {if $List@first}
         <div class="d-flex flex-column align-items-start justify-content-start w-100 mx-2">
           <div style="border-radius:10px;height:12px;" id="progressbar" class="d-flex align-items-center my-2" data-time="{$List.resttime}"></div>
-          <span class="fs-12 text-yellow">{$LNG['tech'][{$ID}]}&nbsp;:&nbsp;{$List.level}</span>
+          <span class="fs-12 text-yellow">{$LNG.tech[$List.element]}&nbsp;:&nbsp;{$List.level}</span>
           <span class="text-center my-2 text-yellow fs-12" id="time" data-time="{$List.time}"></span>
           <span class="fs-12 text-yellow">{$List.display}</span>
         </div>

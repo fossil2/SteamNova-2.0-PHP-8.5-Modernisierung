@@ -14,13 +14,15 @@
  */
 
 
-SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
+SET @SN_OLD_SQL_MODE = @@SESSION.sql_mode;
+SET @SN_OLD_TIME_ZONE = @@SESSION.time_zone;
+SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_AUTO_VALUE_ON_ZERO';
 SET time_zone = "+00:00";
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8 */;
+/*!40101 SET NAMES utf8mb4 COLLATE utf8mb4_general_ci */;
 
 
 CREATE TABLE `%PREFIX%aks` (
@@ -29,7 +31,7 @@ CREATE TABLE `%PREFIX%aks` (
   `target` int(11) unsigned NOT NULL,
   `ankunft` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%alliance` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -55,7 +57,7 @@ CREATE TABLE `%PREFIX%alliance` (
   KEY `ally_tag` (`ally_tag`),
   KEY `ally_name` (`ally_name`),
   KEY `ally_universe` (`ally_universe`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%alliance_ranks` (
   `rankID` int(11) NOT NULL AUTO_INCREMENT,
@@ -75,7 +77,7 @@ CREATE TABLE `%PREFIX%alliance_ranks` (
   `EVENTS` tinyint(3) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`rankID`),
   KEY `allianceID` (`allianceID`,`rankID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 CREATE TABLE `%PREFIX%alliance_request` (
@@ -86,7 +88,7 @@ CREATE TABLE `%PREFIX%alliance_request` (
   `time` int(11) NOT NULL,
   PRIMARY KEY (`applyID`),
   KEY `allianceID` (`allianceID`,`userID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%bonus` (
  `bonusID` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -100,7 +102,176 @@ CREATE TABLE `%PREFIX%bonus` (
   `darkmatter_min` real unsigned DEFAULT "0",
   `darkmatter_max` real unsigned DEFAULT "0",
   PRIMARY KEY (`bonusID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+-- Alien-Invasion schema from local structure-only export.
+CREATE TABLE `%PREFIX%alien_attack_launches` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(11) NOT NULL,
+  `queue_id` bigint(20) UNSIGNED NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `alien_planet_id` int(11) NOT NULL,
+  `npc_owner_id` int(11) NOT NULL,
+  `target_planet_id` int(11) NOT NULL,
+  `plan_json` longtext NOT NULL,
+  `phase` enum('planned','preparing','ships_added','launched','uncertain','returned') NOT NULL DEFAULT 'planned',
+  `fleet_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `updated_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_universe_queue` (`universe`,`queue_id`),
+  UNIQUE KEY `uq_fleet` (`fleet_id`),
+  KEY `ix_event_phase` (`universe`,`event_id`,`phase`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_bonus_settings` (
+  `universe` int(10) UNSIGNED NOT NULL,
+  `config_json` longtext NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `updated_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`universe`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_counterattacks` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(11) NOT NULL,
+  `event_id` int(11) NOT NULL,
+  `alien_planet_id` int(11) NOT NULL,
+  `report_id` varchar(64) NOT NULL,
+  `attacker_id` int(11) NOT NULL,
+  `target_planet_id` int(11) NOT NULL,
+  `alien_level` tinyint(3) UNSIGNED NOT NULL,
+  `attack_type` varchar(24) DEFAULT NULL,
+  `status` enum('queued','cancelled','reviewed','preparing','launched','returned','finished','error') NOT NULL DEFAULT 'queued',
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `scheduled_at` int(10) UNSIGNED NOT NULL,
+  `reviewed_at` int(10) UNSIGNED DEFAULT NULL,
+  `fleet_id` bigint(20) UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_report_attacker` (`universe`,`report_id`,`attacker_id`),
+  KEY `ix_due` (`status`,`scheduled_at`),
+  KEY `ix_event_status` (`universe`,`event_id`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_energy_sabotage_settings` (
+  `universe` int(10) UNSIGNED NOT NULL,
+  `config_json` text NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `updated_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`universe`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_energy_sabotages` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(10) UNSIGNED NOT NULL,
+  `report_id` varchar(128) NOT NULL,
+  `attacker_id` int(10) UNSIGNED NOT NULL,
+  `planet_id` int(10) UNSIGNED NOT NULL,
+  `variant` tinyint(3) UNSIGNED NOT NULL,
+  `percent` tinyint(3) UNSIGNED NOT NULL,
+  `starts_at` int(10) UNSIGNED NOT NULL,
+  `ends_at` int(10) UNSIGNED NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_report_player` (`universe`,`report_id`,`attacker_id`),
+  KEY `idx_planet_time` (`universe`,`planet_id`,`starts_at`,`ends_at`),
+  KEY `idx_owner` (`universe`,`attacker_id`,`planet_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_events` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `planet_id` int(10) UNSIGNED DEFAULT NULL,
+  `target_user_id` int(10) UNSIGNED DEFAULT NULL,
+  `galaxy` int(10) UNSIGNED NOT NULL,
+  `system` int(10) UNSIGNED NOT NULL,
+  `planet` int(10) UNSIGNED NOT NULL,
+  `alien_type` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `defense_strength` tinyint(3) UNSIGNED DEFAULT NULL,
+  `status` enum('planned','active','retreating','finished') NOT NULL DEFAULT 'planned',
+  `attack_count` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `started_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `expires_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `finished_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_universe_status` (`universe`,`status`),
+  KEY `idx_expires` (`expires_at`),
+  KEY `idx_planet` (`planet_id`),
+  KEY `idx_coordinates` (`universe`,`galaxy`,`system`,`planet`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_production_bonuses` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(10) UNSIGNED NOT NULL,
+  `report_id` varchar(128) NOT NULL,
+  `attacker_id` int(10) UNSIGNED NOT NULL,
+  `planet_id` int(10) UNSIGNED NOT NULL,
+  `variant` tinyint(3) UNSIGNED NOT NULL,
+  `percent` smallint(5) UNSIGNED NOT NULL,
+  `starts_at` int(10) UNSIGNED NOT NULL,
+  `ends_at` int(10) UNSIGNED NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `one_bonus_per_battle` (`universe`,`report_id`,`attacker_id`),
+  KEY `by_planet_time` (`universe`,`planet_id`,`starts_at`,`ends_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_reaction_settings` (
+  `universe` int(11) NOT NULL,
+  `config_json` longtext NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `updated_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`universe`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_reaction_test` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(11) NOT NULL,
+  `event_id` bigint(20) UNSIGNED NOT NULL,
+  `report_id` varchar(64) NOT NULL,
+  `attacker_id` int(11) NOT NULL,
+  `reaction_type` varchar(32) NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_report_attacker` (`universe`,`report_id`,`attacker_id`),
+  KEY `idx_cooldown` (`universe`,`attacker_id`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_reward_payouts` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `universe` int(11) NOT NULL,
+  `report_id` varchar(64) NOT NULL,
+  `attacker_id` int(11) NOT NULL,
+  `planet_id` int(11) NOT NULL,
+  `metal` bigint(20) NOT NULL,
+  `crystal` bigint(20) NOT NULL,
+  `deuterium` bigint(20) NOT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'reserved',
+  `created_at` int(10) UNSIGNED NOT NULL,
+  `paid_at` int(10) UNSIGNED DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_once` (`universe`,`report_id`,`attacker_id`),
+  KEY `idx_status` (`status`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `%PREFIX%alien_settings` (
+  `universe` int(10) UNSIGNED NOT NULL,
+  `event_duration_days` int(10) UNSIGNED NOT NULL DEFAULT 5,
+  `players_per_planet` int(10) UNSIGNED NOT NULL DEFAULT 5,
+  `max_player_attacks` int(10) UNSIGNED NOT NULL DEFAULT 3,
+  `alien_attacks_enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `sabotage_enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `sabotage_duration_hours` int(10) UNSIGNED NOT NULL DEFAULT 24,
+  `sabotage_production_loss` int(10) UNSIGNED NOT NULL DEFAULT 30,
+  `sabotage_top_rank` int(10) UNSIGNED NOT NULL DEFAULT 10,
+  `created_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `updated_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `level_profiles` longtext DEFAULT NULL,
+  `real_counterattacks_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`universe`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `%PREFIX%bonus` (`bonusID`, `time_att_bonus`, `metal_min`, `metal_max`, `crystal_min`, `crystal_max`, `deuterium_min`, `deuterium_max`, `darkmatter_min`, `darkmatter_max`) VALUES 
 (NULL, '1800', '1000', '5000', '500', '2500', '250', '1500', '10', '50'),
@@ -120,7 +291,7 @@ CREATE TABLE `%PREFIX%banned` (
   `universe` tinyint(3) unsigned NOT NULL,
   PRIMARY KEY `ID` (`id`),
   KEY `universe` (`universe`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%buddy` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -130,13 +301,13 @@ CREATE TABLE `%PREFIX%buddy` (
   PRIMARY KEY (`id`),
   KEY `universe` (`universe`),
   KEY `sender` (`sender`,`owner`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%buddy_request` (
   `id` int(11) unsigned NOT NULL,
   `text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 
@@ -191,13 +362,13 @@ CREATE TABLE `%PREFIX%colony_settings` (
   `graviton_canyon_start` SMALLINT(11) unsigned NOT NULL DEFAULT 0,
   `interceptor_misil_start` SMALLINT(11) unsigned NOT NULL DEFAULT 0,
   `interplanetary_misil_start` SMALLINT(11) unsigned NOT NULL DEFAULT 0
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%quests_categories` (
   `questsCategoriesID` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `questsCategories` int(11) unsigned NOT NULL DEFAULT "0",
   PRIMARY KEY (`questsCategoriesID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%quests_lists` (
   `questsID` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -216,7 +387,7 @@ CREATE TABLE `%PREFIX%quests_lists` (
   `quest_event` int(11) unsigned DEFAULT "0",
   `quest_time_finish_event` int(11) unsigned DEFAULT "0",
   PRIMARY KEY (`questsID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%quests_users` (
   `userQuestsID` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -228,7 +399,7 @@ CREATE TABLE `%PREFIX%quests_users` (
   `user_quest_users_accept` int(11) unsigned DEFAULT "0",
   `user_quest_users_finish` int(11) unsigned DEFAULT "0",
   PRIMARY KEY (`userQuestsID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%spy_bot_targets` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -241,11 +412,11 @@ CREATE TABLE `%PREFIX%spy_bot_targets` (
   `last_attack_time` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_bot_target_day` (`bot_id`,`target_planet_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%config` (
   `uni` int(11) NOT NULL AUTO_INCREMENT,
-  `VERSION` varchar(8) NOT NULL,
+  `VERSION` varchar(32) NOT NULL,
   `sql_revision` INT NOT NULL DEFAULT  '0',
   `users_amount` int(11) unsigned NOT NULL DEFAULT '1',
   `game_speed` bigint(20) unsigned NOT NULL DEFAULT '2500',
@@ -424,8 +595,25 @@ CREATE TABLE `%PREFIX%config` (
    `asteroid_deuterium` double(255,0) UNSIGNED NOT NULL DEFAULT '750',
    `asteroid_count` int(11) UNSIGNED NOT NULL DEFAULT '10',
    `asteroid_round` int(11) UNSIGNED NOT NULL DEFAULT '0',
+  `alien_moon_cost` int(11) UNSIGNED NOT NULL DEFAULT 5000,
+  `alien_moon_chance` tinyint(3) UNSIGNED NOT NULL DEFAULT 100,
+  `alien_moon_cooldown` int(11) UNSIGNED NOT NULL DEFAULT 86400,
+  `alien_moon_cooldown_mode` varchar(10) NOT NULL DEFAULT 'account',
+  `alien_moon_tf_enable` tinyint(1) UNSIGNED NOT NULL DEFAULT 1,
+  `alien_moon_tf_metal` bigint(20) UNSIGNED NOT NULL DEFAULT 300000,
+  `alien_moon_tf_crystal` bigint(20) UNSIGNED NOT NULL DEFAULT 100000,
+  `alien_moon_pkg1_cost` int(11) UNSIGNED NOT NULL DEFAULT 2500,
+  `alien_moon_pkg1_size` int(11) UNSIGNED NOT NULL DEFAULT 4500,
+  `alien_moon_pkg2_cost` int(11) UNSIGNED NOT NULL DEFAULT 5000,
+  `alien_moon_pkg2_size` int(11) UNSIGNED NOT NULL DEFAULT 6500,
+  `alien_moon_pkg3_cost` int(11) UNSIGNED NOT NULL DEFAULT 10000,
+  `alien_moon_pkg3_size` int(11) UNSIGNED NOT NULL DEFAULT 8800,
+  `alien_moon_chance_mode` varchar(10) NOT NULL DEFAULT 'global',
+  `alien_moon_pkg1_chance` tinyint(3) UNSIGNED NOT NULL DEFAULT 80,
+  `alien_moon_pkg2_chance` tinyint(3) UNSIGNED NOT NULL DEFAULT 90,
+  `alien_moon_pkg3_chance` tinyint(3) UNSIGNED NOT NULL DEFAULT 100,
   PRIMARY KEY (`uni`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%cronjobs` (
   `cronjobID` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -441,14 +629,14 @@ CREATE TABLE `%PREFIX%cronjobs` (
   `lock` varchar(32) DEFAULT NULL,
   UNIQUE KEY `cronjobID` (`cronjobID`),
   KEY `isActive` (`isActive`,`nextTime`,`lock`,`cronjobID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%cronjobs_log` (
  `cronjobId` int(11) unsigned NOT NULL,
  `executionTime` datetime NOT NULL,
  `lockToken` varchar(32) NOT NULL,
  KEY `cronjobId` (`cronjobId`,`executionTime`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 CREATE TABLE `%PREFIX%diplo` (
@@ -462,7 +650,7 @@ CREATE TABLE `%PREFIX%diplo` (
   PRIMARY KEY (`id`),
   KEY `universe` (`universe`),
   KEY `owner_1` (`owner_1`,`owner_2`,`accept`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%fleets` (
   `fleet_id` bigint(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -502,7 +690,7 @@ CREATE TABLE `%PREFIX%fleets` (
   KEY `fleet_target_owner` (`fleet_target_owner`,`fleet_mission`),
   KEY `fleet_owner` (`fleet_owner`,`fleet_mission`),
   KEY `fleet_group` (`fleet_group`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%trades` (
   `seller_fleet_id`  bigint(11) unsigned NOT NULL DEFAULT 0,
@@ -514,7 +702,7 @@ CREATE TABLE `%PREFIX%trades` (
 	`ex_resource_type` tinyint(1) unsigned NOT NULL DEFAULT 0,
 	`ex_resource_amount` double(50,0) unsigned NOT NULL DEFAULT '0',
 	PRIMARY KEY (`seller_fleet_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%fleet_event` (
   `fleetID` int(11) NOT NULL,
@@ -522,7 +710,7 @@ CREATE TABLE `%PREFIX%fleet_event` (
   `lock` varchar(32) DEFAULT NULL,
   PRIMARY KEY (`fleetID`),
   KEY `lock` (`lock`,`time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%log` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -534,7 +722,7 @@ CREATE TABLE `%PREFIX%log` (
   `universe` tinyint(3) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `mode` (`mode`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%log_fleets` (
   `fleet_id` bigint(11) unsigned NOT NULL,
@@ -572,7 +760,7 @@ CREATE TABLE `%PREFIX%log_fleets` (
   `fleet_state` tinyint(3) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`fleet_id`),
   KEY `BashRule` (`fleet_owner`,`fleet_end_id`,`fleet_start_time`,`fleet_mission`,`fleet_state`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%lostpassword` (
   `userID` int(10) unsigned NOT NULL,
@@ -583,7 +771,7 @@ CREATE TABLE `%PREFIX%lostpassword` (
   PRIMARY KEY (`key`),
   UNIQUE KEY `userID` (`userID`,`key`,`time`,`hasChanged`),
   KEY `time` (`time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%messages` (
   `message_id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -601,14 +789,14 @@ CREATE TABLE `%PREFIX%messages` (
   KEY `message_sender` (`message_sender`),
   KEY `message_deleted` (`message_deleted`),
   KEY `message_owner` (`message_owner`,`message_type`,`message_unread`,`message_deleted`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%multi` (
   `multiID` int(11) NOT NULL AUTO_INCREMENT,
   `userID` int(11) NOT NULL,
   PRIMARY KEY (`multiID`),
   KEY `userID` (`userID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%news` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -617,7 +805,7 @@ CREATE TABLE `%PREFIX%news` (
   `title` varchar(64) NOT NULL,
   `text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%notes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -630,7 +818,7 @@ CREATE TABLE `%PREFIX%notes` (
   PRIMARY KEY (`id`),
   KEY `universe` (`universe`),
   KEY `owner` (`owner`,`time`,`priority`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%planets` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -730,12 +918,14 @@ CREATE TABLE `%PREFIX%planets` (
   `is_bot` BOOLEAN NOT NULL DEFAULT 0,
   `last_relocate` int(11) NOT NULL DEFAULT 0,
   `version` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `alien_moon_time` int(11) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `id_luna` (`id_luna`),
   KEY `id_owner` (`id_owner`),
   KEY `destruyed` (`destruyed`),
+  UNIQUE KEY `unique_planet_coordinates` (`universe`,`galaxy`,`system`,`planet`,`planet_type`),
   KEY `universe` (`universe`,`galaxy`,`system`,`planet`,`planet_type`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%raports` (
   `rid` varchar(32) NOT NULL,
@@ -745,13 +935,13 @@ CREATE TABLE `%PREFIX%raports` (
   `defender` varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY (`rid`),
   KEY `time` (`time`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%records` (
   `userID` int(10) unsigned NOT NULL,
   `elementID` smallint(5) unsigned NOT NULL,
   `level` bigint(20) unsigned NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%session` (
   `sessionID` varchar(32) NOT NULL,
@@ -760,7 +950,7 @@ CREATE TABLE `%PREFIX%session` (
   `lastonline` int(11) NOT NULL,
   `created` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`sessionID`)
-) ENGINE=MEMORY DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%shortcuts` (
   `shortcutID` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -772,7 +962,7 @@ CREATE TABLE `%PREFIX%shortcuts` (
   `type` tinyint(1) unsigned NOT NULL,
   PRIMARY KEY (`shortcutID`),
   KEY `ownerID` (`ownerID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%user_points` (
   `id_owner` int(11) unsigned NOT NULL DEFAULT '0',
@@ -800,7 +990,7 @@ CREATE TABLE `%PREFIX%user_points` (
   `total_count` bigint(20) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY `id_owner` (`id_owner`),
   KEY `universe` (`universe`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%alliance_points` (
   `id_ally` int(11) unsigned NOT NULL DEFAULT '0',
@@ -828,11 +1018,11 @@ CREATE TABLE `%PREFIX%alliance_points` (
   `total_count` bigint(20) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY `id_ally` (`id_ally`),
   KEY `universe` (`universe`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%system` (
   `dbVersion` int(10) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%ticket` (
   `ticketID` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -846,7 +1036,7 @@ CREATE TABLE `%PREFIX%ticket` (
   PRIMARY KEY (`ticketID`),
   KEY `ownerID` (`ownerID`),
   KEY `universe` (`universe`,`status`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%ticket_answer` (
   `answerID` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -857,13 +1047,13 @@ CREATE TABLE `%PREFIX%ticket_answer` (
   `subject` varchar(255) NOT NULL,
   `message` mediumtext NOT NULL,
   PRIMARY KEY (`answerID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%ticket_category` (
   `categoryID` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(32) NOT NULL,
   PRIMARY KEY (`categoryID`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%topkb` (
   `rid` varchar(32) NOT NULL,
@@ -872,12 +1062,12 @@ CREATE TABLE `%PREFIX%topkb` (
   `time` int(11) NOT NULL,
   `universe` tinyint(3) unsigned NOT NULL,
   KEY `time` (`universe`,`rid`,`time`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%users` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(32) NOT NULL DEFAULT '',
-  `password` varchar(60) NOT NULL DEFAULT '',
+  `password` varchar(255) NOT NULL DEFAULT '',
   `email` varchar(64) NOT NULL DEFAULT '',
   `email_2` varchar(64) NOT NULL DEFAULT '',
   `lang` varchar(2) NOT NULL DEFAULT 'de',
@@ -1006,14 +1196,16 @@ CREATE TABLE `%PREFIX%users` (
 
 
   
+  `is_alien_npc` tinyint(1) NOT NULL DEFAULT 0,
+  `alien_moon_time` int(11) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `authlevel` (`authlevel`),
   KEY `ref_bonus` (`ref_bonus`),
   KEY `universe` (`universe`,`username`,`password`,`onlinetime`,`authlevel`),
   KEY `ally_id` (`ally_id`)
-) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `%PREFIX%remember_me`(
+CREATE TABLE `%PREFIX%remember_me` (
     `id`               INT(11) AUTO_INCREMENT,
     `selector`         VARCHAR(255) NOT NULL,
     `hashed_validator` VARCHAR(255) NOT NULL,
@@ -1021,14 +1213,14 @@ CREATE TABLE `%PREFIX%remember_me`(
     `user_id`          INT(11) NOT NULL,
     `universe`         INT(11) NOT NULL,
      PRIMARY KEY(`id`)
-) ENGINE = MyISAM DEFAULT CHARSET = UTF8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%users_to_acs` (
   `userID` int(10) unsigned NOT NULL,
   `acsID` int(10) unsigned NOT NULL,
   KEY `userID` (`userID`),
   KEY `acsID` (`acsID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
 CREATE TABLE `%PREFIX%users_to_topkb` (
@@ -1037,13 +1229,13 @@ CREATE TABLE `%PREFIX%users_to_topkb` (
   `username` varchar(128) NOT NULL,
   `role` tinyint(1) NOT NULL,
   KEY `rid` (`rid`,`role`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%users_valid` (
  `validationID` int(11) unsigned NOT NULL AUTO_INCREMENT,
  `userName` varchar(64) NOT NULL,
  `validationKey` varchar(32) NOT NULL,
- `password` varchar(60) NOT NULL,
+ `password` varchar(255) NOT NULL,
  `email` varchar(64) NOT NULL,
  `date` int(11) NOT NULL,
  `ip` varchar(40) NOT NULL,
@@ -1053,7 +1245,7 @@ CREATE TABLE `%PREFIX%users_valid` (
  `user_secret_question_id` tinyint(3) unsigned NOT NULL DEFAULT 0,
  `user_secret_question_answer` TINYTEXT NOT NULL DEFAULT '',
  PRIMARY KEY (`validationID`,`validationKey`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%vars` (
   `elementID` smallint(5) unsigned NOT NULL,
@@ -1128,7 +1320,7 @@ CREATE TABLE `%PREFIX%vars` (
   `storage903` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`elementID`),
   KEY `class` (`class`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 -- Rapidfire V3 (neues Kampfsystem)
@@ -1218,7 +1410,7 @@ CREATE TABLE `%PREFIX%vars_requriements` (
   `requireLevel` int(11) NOT NULL,
   KEY `elementID` (`elementID`),
   KEY `requireID` (`requireID`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `%PREFIX%config` (`uni`, `VERSION`, `uni_name`, `game_name`, `close_reason`, `OverviewNewsText`, `moduls`, `disclamerAddress`, `disclamerPhone`, `disclamerMail`, `disclamerNotice`) VALUES
 (1, '%VERSION%', '', 'SteemNova', '', '', '', '', '', '', '');
@@ -1236,7 +1428,8 @@ INSERT INTO `%PREFIX%cronjobs` (`cronjobID`, `name`, `isActive`, `min`, `hours`,
 (NULL, 'tracking', 1, FLOOR(RAND() * 60), FLOOR(RAND() * 24), '*', '*', '0', 'TrackingCronjob', 0, NULL),
 (NULL, 'fleet_engine', 1, '*', '2', '*', '*', '*', 'cron_fleet_engine', 0, NULL),
 (NULL, 'aiboteconomy', 1, '*/5', '*', '*', '*', '*', 'cron_bot_economy', 0, NULL),
-(NULL, 'aibotactions', 1, '*/5', '*', '*', '*', '*', 'cron_bot_actions', 0, NULL);
+(NULL, 'aibotactions', 1, '*/5', '*', '*', '*', '*', 'cron_bot_actions', 0, NULL),
+(NULL, 'aialien', 0, '*/5', '*', '*', '*', '*', 'cron_ai_alien', 0, NULL);
 
 
 
@@ -1533,3 +1726,16 @@ INSERT INTO `%PREFIX%vars_requriements` (`elementID`, `requireID`, `requireLevel
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+SET SESSION sql_mode = @SN_OLD_SQL_MODE;
+SET SESSION time_zone = @SN_OLD_TIME_ZONE;
+
+-- Initialize missing Alien settings for existing universes
+INSERT INTO `%PREFIX%alien_settings`
+    (universe, created_at, updated_at)
+SELECT uni, UNIX_TIMESTAMP(), UNIX_TIMESTAMP()
+FROM `%PREFIX%config` AS c
+WHERE NOT EXISTS (
+    SELECT 1 FROM `%PREFIX%alien_settings` AS a
+    WHERE a.universe = c.uni
+);

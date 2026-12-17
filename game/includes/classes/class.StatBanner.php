@@ -79,7 +79,6 @@ class StatBanner {
 
 
 		imagejpeg($image);
-		imagedestroy($image);
 	}
 
 	function BannerError($Message) {
@@ -88,7 +87,6 @@ class StatBanner {
 		$text_color = imagecolorallocate($im, 233, 14, 91);
 		imagestring($im, 3, 5, 5, $Message, $text_color);
 		imagejpeg($im);
-		imagedestroy($im);
 		exit;
 	}
 }

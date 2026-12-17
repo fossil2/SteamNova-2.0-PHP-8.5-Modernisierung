@@ -285,7 +285,7 @@ switch ($mode) {
             case 2:
                 $error = $permissionError = false;
 
-                if (version_compare(PHP_VERSION, "8.0.0", ">="))
+                if (version_compare(PHP_VERSION, "8.5.0", ">="))
                 {
                     $PHP = "<span class=\"text-success\">" . $LNG['reg_yes'] . ", v" . PHP_VERSION . "</span>";
                 }
@@ -452,7 +452,6 @@ switch ($mode) {
           $template->assign(array(
               'host'     => getenv('DB_HOST'),
               'user'     => getenv('DB_USER'),
-              'password' => getenv('DB_PASSWORD'),
               'dbname'   => getenv('DB_NAME'),
           ));
 
@@ -463,7 +462,10 @@ switch ($mode) {
                 $host   = HTTP::_GP('host', '');
                 $port   = HTTP::_GP('port', 3306);
                 $user   = HTTP::_GP('user', '', true);
-                $userpw = HTTP::_GP('passwort', '', true);
+                $userpw = $_POST['passwort'] ?? '';
+                if (!is_string($userpw)) {
+                    throw new RuntimeException('Invalid database password input.');
+                }
                 $dbname = HTTP::_GP('dbname', '', true);
                 $prefix = HTTP::_GP('prefix', 'uni1_');
 
@@ -481,6 +483,15 @@ switch ($mode) {
                         'class'   => 'fatalerror',
                         'message' => $LNG['step2_db_no_dbname'],));
 
+                    $template->show('ins_step4.tpl');
+                    exit;
+                }
+
+                if ($prefix !== 'uni1_') {
+                    $template->assign([
+                        'class' => 'fatalerror',
+                        'message' => 'SteamNova Test 1 requires table prefix uni1_.',
+                    ]);
                     $template->show('ins_step4.tpl');
                     exit;
                 }
@@ -548,8 +559,13 @@ switch ($mode) {
                 $database['userpw']       = $userpw;
                 $database['databasename'] = $dbname;
                 $database['tableprefix']  = $prefix;
-                $blowfish = substr(str_shuffle('./0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 22);
-                file_put_contents(ROOT_PATH . 'includes/config.php', sprintf(file_get_contents('includes/config.sample.php'), $host, $port, $user, $userpw, $dbname, $prefix, $blowfish));
+                $blowfish = bin2hex(random_bytes(11));
+                // Generate valid PHP literals, including passwords containing quotes or backslashes.
+                $configSource = "<?php\n\n" . '$database = ' . var_export($database, true) . ";\n"
+                    . '$salt = ' . var_export($blowfish, true) . ";\n";
+                if (file_put_contents(ROOT_PATH . 'includes/config.php', $configSource, LOCK_EX) === false) {
+                    throw new RuntimeException('Cannot write database configuration.');
+                }
                 try {
                     Database::get();
                 }
@@ -580,35 +596,36 @@ switch ($mode) {
                 break;
             case 6:
                 $db = Database::get();
-                $installSQL      = file_get_contents('install/install.sql');
-                $installVersion  = file_get_contents('install/VERSION');
+                $installSQL = file_get_contents(ROOT_PATH . 'install/install.sql');
+                $installVersion = trim(file_get_contents(ROOT_PATH . 'install/VERSION'));
                 $installRevision = 0;
-                preg_match('!\$' . 'Id: install.sql ([0-9]+)!', $installSQL, $match);
-                $installVersion = explode('.', $installVersion);
-
-                if (isset($match[1]))
-                {
-                    $installRevision   = (int)$match[1];
-                    $installVersion[2] = $installRevision;
-                }
-                else
-                {
-                    $installRevision = (int)$installVersion[2];
-                }
-
-                $installVersion = implode('.', $installVersion);
                 try {
-                    $db->query(str_replace(array(
-                        '%PREFIX%',
-                        '%VERSION%',
-                        '%REVISION%',
-                        '%DB_VERSION%'
-                    ), array(
-                        DB_PREFIX,
-                        $installVersion,
-                        $installRevision,
-                        DB_VERSION_REQUIRED
-                    ), $installSQL));
+                    if ($installSQL === false || trim($installSQL) === '' || $installVersion === '') {
+                        throw new RuntimeException('Installation files missing or empty.');
+                    }
+                    if (DB_PREFIX !== 'uni1_') {
+                        throw new RuntimeException('Test 1 requires prefix uni1_.');
+                    }
+                    if ($db->getHandle()->query('SHOW TABLES')->fetchColumn() !== false) {
+                        throw new RuntimeException('Test 1 requires a completely empty database. No existing tables were changed.');
+                    }
+                    $sql = str_replace(
+                        ['%PREFIX%', '%VERSION%', '%REVISION%', '%DB_VERSION%'],
+                        [DB_PREFIX, $installVersion, $installRevision, DB_VERSION_REQUIRED],
+                        $installSQL
+                    );
+                    $statement = $db->getHandle()->query($sql);
+                    if ($statement === false) {
+                        throw new RuntimeException('SQL installation failed.');
+                    }
+                    while ($statement->nextRowset()) {
+                        // Consume every SQL result to detect errors in later statements.
+                    }
+                    $statement->closeCursor();
+                    unset($statement);
+                    if (readInstallerDbVersion() !== DB_VERSION_REQUIRED) {
+                        throw new RuntimeException('Cannot confirm installed database version.');
+                    }
 
                     $config = Config::get(Universe::current());
                     $config->timezone           = @date_default_timezone_get();
@@ -624,10 +641,10 @@ switch ($mode) {
 
                     HTTP::redirectTo('index.php?mode=install&step=7');
                 }
-                catch (Exception $e) {
+                catch (Throwable $e) {
                     require 'includes/config.php';
-                    @unlink('includes/config.php');
-                    $error = $e->getMessage();
+                    error_log('Fresh installation failed: ' . $e->getMessage());
+                    $error = 'Installation failed. Check includes/error.log. Do not retry on a partially installed database.';
                     $template->assign(array(
                         'host'    => $database['host'],
                         'port'    => $database['port'],
@@ -645,7 +662,6 @@ switch ($mode) {
 
         $template->assign(array(
             'name'     => getenv('ADMIN_NAME'),
-            'password' => getenv('ADMIN_PASSWORD'),
             'mail'     => getenv('ADMIN_MAIL'),
         ));
 

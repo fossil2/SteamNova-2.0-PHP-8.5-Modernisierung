@@ -143,7 +143,29 @@ if (MODE === 'INGAME' || MODE === 'ADMIN' || MODE === 'CRON')
 
 
 	$sql	= "SELECT
-	user.*, userpoints.*,
+	  user.*,
+userpoints.id_owner,
+userpoints.id_ally,
+userpoints.tech_rank,
+userpoints.tech_old_rank,
+userpoints.tech_points,
+userpoints.tech_count,
+userpoints.build_rank,
+userpoints.build_old_rank,
+userpoints.build_points,
+userpoints.build_count,
+userpoints.defs_rank,
+userpoints.defs_old_rank,
+userpoints.defs_points,
+userpoints.defs_count,
+userpoints.fleet_rank,
+userpoints.fleet_old_rank,
+userpoints.fleet_points,
+userpoints.fleet_count,
+userpoints.total_rank,
+userpoints.total_old_rank,
+userpoints.total_points,
+userpoints.total_count,
 	COUNT(message.message_id) as messages
 	FROM %%USERS%% as user
 	LEFT JOIN %%MESSAGES%% as message ON message.message_owner = user.id AND message.message_unread = :unread
