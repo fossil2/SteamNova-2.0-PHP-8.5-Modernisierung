@@ -82,6 +82,51 @@ class Database
 		return $this->dbHandle;
 	}
 
+    /**
+     * Execute one DML unit of work on this connection. The callback receives
+     * this Database instance and must throw on failure (or return false).
+     * No nested transactions, DDL, implicit commits or external side effects.
+     * Do not change the transaction state from within the callback.
+     */
+    public function transaction(callable $work): mixed
+    {
+        $pdo = $this->dbHandle;
+        if (!$pdo instanceof PDO) {
+            throw new LogicException('Database connection is unavailable.');
+        }
+        if ($pdo->inTransaction()) {
+            throw new LogicException('Nested database transactions are not supported.');
+        }
+        if (!$pdo->beginTransaction()) {
+            throw new RuntimeException('Could not start database transaction.');
+        }
+
+        try {
+            $result = $work($this);
+            if ($result === false) {
+                throw new RuntimeException('Database transaction callback failed.');
+            }
+            if (!$pdo->inTransaction()) {
+                throw new RuntimeException('Database transaction ended unexpectedly.');
+            }
+            if (!$pdo->commit()) {
+                throw new RuntimeException('Could not commit database transaction.');
+            }
+            return $result;
+        } catch (Throwable $failure) {
+            try {
+                if ($pdo->inTransaction() && !$pdo->rollBack()) {
+                    throw new RuntimeException('Rollback returned false.');
+                }
+            } catch (Throwable) {
+                // Do not continue to use a connection with uncertain state.
+                $this->disconnect();
+                throw new RuntimeException('Database rollback failed; connection discarded.');
+            }
+            throw $failure;
+        }
+    }
+
 	public function lastInsertId()
 	{
 		return $this->lastInsertId;
