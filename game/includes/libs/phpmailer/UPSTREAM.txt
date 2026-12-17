@@ -1,0 +1,2 @@
+PHPMailer 7.5.0
+https://github.com/PHPMailer/PHPMailer/releases/tag/v7.5.0

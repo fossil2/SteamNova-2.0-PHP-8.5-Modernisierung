@@ -131,7 +131,7 @@ $(document).ready(function(){
 	<label for="mail_use" class="text-start my-1 cursor-pointer hover-underline">{$LNG.se_mail_use}</label>
 	<select id="mail_use" class="form-select bg-dark text-white border-secondary" name="mail_use">
 		{foreach $Selector.mail as $key => $currentMail}
-		<option value="{$key}" {if $mail_use == $currentMail}selected{/if}>{$currentMail}</option>
+		<option value="{$key}" {if $mail_use == $key}selected{/if}>{$currentMail}</option>
 		{/foreach}
 	</select>
 </div>

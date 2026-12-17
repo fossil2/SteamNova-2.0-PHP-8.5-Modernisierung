@@ -1,83 +1,100 @@
 <?php
-
 /**
- *  2Moons
- *   by Jan-Otto Kröpke 2009-2016
- *
- * For the full copyright and license information, please view the LICENSE
- *
- * @package 2Moons
- * @author Jan-Otto Kröpke <slaver7@gmail.com>
- * @copyright 2009 Lucky
- * @copyright 2016 Jan-Otto Kröpke <slaver7@gmail.com>
- * @licence MIT
- * @version 1.8.x Koray Karakuş <koraykarakus@yahoo.com>
- * @link https://github.com/jkroepke/2Moons
+ * SteamNova mail adapter. Based on 2Moons by Jan-Otto Kröpke (2009–2016)
+ * and Koray Karakuş (1.8.x), MIT license; see project LICENSE.
+ * PHPMailer is distributed with the project for FTP installations.
  */
 
-class Mail
+declare(strict_types=1);
+
+use PHPMailer\PHPMailer\PHPMailer;
+
+final class Mail
 {
-	static public function send($mailTarget, $mailTargetName, $mailSubject, #[SensitiveParameter] $mailContent)
-	{
-		$mail	= self::getMailObject();
+    public static function send(string $mailTarget, string $mailTargetName, string $mailSubject, #[SensitiveParameter] string $mailContent): void
+    {
+        self::deliver($mailTarget, $mailTargetName, $mailSubject, $mailContent, false);
+    }
 
-        $mail->CharSet	= 'UTF-8';
-        $mail->Subject	= $mailSubject;
-        $mail->Body		= $mailContent;
-        $mail->AddAddress($mailTarget, $mailTargetName);
-        if (!$mail->Send()) { throw new RuntimeException('Mail delivery failed.'); }
-	}
+    public static function multiSend(array $mailTargets, string $mailSubject, #[SensitiveParameter] ?string $mailContent = null): void
+    {
+        foreach ($mailTargets as $address => $data) {
+            self::deliver((string) $address, (string) $data['username'], $mailSubject, (string) ($data['body'] ?? $mailContent ?? ''), true);
+        }
+    }
 
-	static public function multiSend($mailTargets, $mailSubject, $mailContent = NULL)
-	{
-		$mail	= self::getMailObject();
+    private static function deliver(string $address, string $name, string $subject, #[SensitiveParameter] string $body, bool $html): void
+    {
+        try {
+            $mail = self::getMailObject();
+            $mail->Subject = $subject;
+            $mail->isHTML($html);
+            $mail->Body = $body;
+            if ($html) {
+                // Do not use msgHTML(): no automatic local-file embedding.
+                $mail->AltBody = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+            if (!$mail->addAddress($address, $name) || !$mail->send()) {
+                throw new RuntimeException('Message rejected.');
+            }
+        } catch (Throwable $e) {
+            // Never disclose SMTP credentials, addresses, message bodies or activation codes.
+            error_log('[Mail delivery] ' . get_class($e));
+            throw new RuntimeException('Mail delivery failed.');
+        }
+    }
 
-		$mail->Subject	= $mailSubject;
-
-		foreach($mailTargets as $address => $data)
-		{
-			$content = isset($data['body']) ? $data['body'] : $mailContent;
-
-			$mail->AddAddress($address, $data['username']);
-			$mail->MsgHTML($content);
-			$mail->Send();
-			$mail->ClearAddresses();
-		}
-	}
-
-	static private function getMailObject()
-	{
-        require_once 'includes/libs/phpmailer/class.phpmailer.php';
-
-        $mail               = new PHPMailer(true);
-		$mail->PluginDir	= 'includes/libs/phpmailer/';
-
-		$config				= Config::get();
-
-        if($config->mail_use == 2) {
-			$mail->IsSMTP();
-			$mail->SMTPSecure       = $config->smtp_ssl;
-			$mail->Host             = $config->smtp_host;
-			$mail->Port             = $config->smtp_port;
-
-			if($config->smtp_user != '')
-			{
-				$mail->SMTPAuth         = true;
-				$mail->Username         = $config->smtp_user;
-				$mail->Password         = $config->smtp_pass;
-			}
-        } elseif($config->mail_use == 0) {
-			$mail->IsMail();
-        } else {
-			throw new Exception("sendmail is deprecated, use SMTP instead!");
-		}
-
-		$mailFromAddress	= $config->smtp_sendmail;
-		$mailFromName		= $config->game_name;
-
-		$mail->CharSet	= 'UTF-8';
-		$mail->SetFrom($mailFromAddress, $mailFromName);
-
-		return $mail;
-	}
+    private static function getMailObject(): PHPMailer
+    {
+        $config = Config::get();
+        if ((int) $config->mail_active !== 1) {
+            throw new RuntimeException('Mail is disabled.');
+        }
+        $library = ROOT_PATH . 'includes/libs/phpmailer/src/';
+        foreach (['Exception', 'PHPMailer', 'SMTP'] as $class) {
+            $file = $library . $class . '.php';
+            if (!is_file($file)) {
+                throw new RuntimeException('PHPMailer installation missing.');
+            }
+            require_once $file;
+        }
+        $mail = new PHPMailer(true);
+        $mail->CharSet = 'UTF-8';
+        $mail->Timeout = 10;
+        $mail->SMTPDebug = 0;
+        $mail->setFrom((string) $config->smtp_sendmail, (string) $config->game_name);
+        $mode = (int) $config->mail_use;
+        if ($mode === 0) {
+            $mail->isMail();
+            return $mail;
+        }
+        if ($mode !== 2) {
+            throw new RuntimeException('Unsupported mail transport.');
+        }
+        $host = (string) $config->smtp_host;
+        $port = (int) $config->smtp_port;
+        $security = (string) $config->smtp_ssl;
+        $username = (string) $config->smtp_user;
+        $password = (string) $config->smtp_pass;
+        // Accept a single hostname/IP, never PHPMailer host-list or scheme syntax.
+        if ($port < 1 || $port > 65535 || !preg_match('/\A[a-zA-Z0-9.-]+\z/D', $host)) {
+            throw new RuntimeException('Invalid SMTP configuration.');
+        }
+        $local = $host === 'mailpit' && $port === 1025 && $username === '' && $password === '';
+        if (!in_array($security, ['tls', 'ssl'], true) && !($security === '' && $local)) {
+            throw new RuntimeException('SMTP requires TLS; only unauthenticated local Mailpit is exempt.');
+        }
+        if (($username === '') !== ($password === '')) {
+            throw new RuntimeException('Incomplete SMTP credentials.');
+        }
+        $mail->isSMTP();
+        $mail->Host = $host;
+        $mail->Port = $port;
+        $mail->SMTPSecure = $security;
+        $mail->SMTPAutoTLS = !($local && $security === '');
+        $mail->SMTPAuth = $username !== '';
+        $mail->Username = $username;
+        $mail->Password = $password;
+        return $mail;
+    }
 }
