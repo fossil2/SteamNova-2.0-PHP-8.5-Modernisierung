@@ -92,54 +92,96 @@ class Database
 		return $this->rowCount;
 	}
 
-	protected function _query($qry, array $params, $type)
-	{
-		if (in_array($type, array("insert", "select", "update", "delete", "replace")) === false)
-		{
-			throw new Exception("Unsupported Query Type");
-		}
 
-		$this->lastInsertId = false;
-		$this->rowCount = false;
+protected function _query($qry, array $params, $type)
+{
+    if (!in_array($type, ['insert', 'select', 'update', 'delete', 'replace'], true))
+    {
+        throw new Exception('Unsupported Query Type');
+    }
 
-		$qry	= str_replace($this->dbTableNames['keys'], $this->dbTableNames['names'], $qry);
+    $this->lastInsertId = false;
+    $this->rowCount = false;
 
-		/** @var $stmt PDOStatement */
-		$stmt	= $this->dbHandle->prepare($qry);
+    // Tabellenplatzhalter ersetzen
+    $qry = str_replace(
+        $this->dbTableNames['keys'],
+        $this->dbTableNames['names'],
+        $qry
+    );
 
-		if (isset($params[':limit']) || isset($params[':offset']))
-		{
-			foreach($params as $param => $value)
-			{
-				if($param == ':limit' || $param == ':offset')
-				{
-					$stmt->bindValue($param, (int) $value, PDO::PARAM_INT);
-				}
-				else
-				{
-					$stmt->bindValue($param, (int) $value, PDO::PARAM_STR);
-				}
-			}
-		}
+    try {
+        /** @var PDOStatement $stmt */
+        $stmt = $this->dbHandle->prepare($qry);
 
-		try {
-			$success = (count($params) !== 0 && !isset($params[':limit']) && !isset($params[':offset'])) ? $stmt->execute($params) : $stmt->execute();
-		}
-		catch (PDOException $e) {
-			throw new Exception($e->getMessage()."<br>\r\n<br>\r\nQuery-Code:".str_replace(array_keys($params), array_values($params), $qry));
-		}
+        if ($stmt === false)
+        {
+            throw new Exception('Database query preparation failed.');
+        }
 
-		$this->queryCounter++;
+        // LIMIT und OFFSET benötigen ganzzahlige Parameter
+        if (isset($params[':limit']) || isset($params[':offset']))
+        {
+            foreach ($params as $param => $value)
+            {
+                if ($param === ':limit' || $param === ':offset')
+                {
+                    $stmt->bindValue(
+                        $param,
+                        (int) $value,
+                        PDO::PARAM_INT
+                    );
+                }
+                else
+                {
+                    // Ursprünglichen Datentyp beibehalten
+                    $paramType = match (true) {
+                        is_int($value)  => PDO::PARAM_INT,
+                        is_bool($value) => PDO::PARAM_BOOL,
+                        is_null($value) => PDO::PARAM_NULL,
+                        default         => PDO::PARAM_STR,
+                    };
 
-		if (!$success)
-			return false;
+                    $stmt->bindValue($param, $value, $paramType);
+                }
+            }
 
-		if ($type === "insert")
-			$this->lastInsertId = $this->dbHandle->lastInsertId();
-		$this->rowCount = $stmt->rowCount();
+            $success = $stmt->execute();
+        }
+        else
+        {
+            $success = !empty($params)
+                ? $stmt->execute($params)
+                : $stmt->execute();
+        }
 
-		return ($type === "select") ? $stmt : true;
-	}
+    } catch (PDOException $e) {
+
+        // Keine SQL-Abfragen oder vertraulichen Parameter ausgeben
+        throw new Exception(sprintf(
+            'Database query failed (%s, SQLSTATE %s).',
+            $type,
+            $e->getCode()
+        ));
+    }
+
+    $this->queryCounter++;
+
+    if (!$success)
+    {
+        return false;
+    }
+
+    if ($type === 'insert')
+    {
+        $this->lastInsertId = $this->dbHandle->lastInsertId();
+    }
+
+    $this->rowCount = $stmt->rowCount();
+
+    return ($type === 'select') ? $stmt : true;
+   }
+
 
 	protected function getQueryType($qry)
 	{
