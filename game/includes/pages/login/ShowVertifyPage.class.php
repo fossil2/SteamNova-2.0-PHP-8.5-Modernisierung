@@ -117,10 +117,7 @@ class ShowVertifyPage extends AbstractLoginPage
 			return;
 		}
 
-		$session	= Session::create();
-		$session->userId		= (int) $userData['userID'];
-		$session->adminAccess	= 0;
-		$session->save();
+        Session::load()->authenticate((int) $userData['userID'], (int) $userData['planetID']);
 
 		HTTP::redirectTo('game.php');
 	}

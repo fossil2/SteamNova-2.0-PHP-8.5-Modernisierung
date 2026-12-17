@@ -32,6 +32,6 @@
 
    function show(){
      $session	= Session::create();
-     $session->adminAccess	= 0;
+     $session->clearAdmin();
    }
  }

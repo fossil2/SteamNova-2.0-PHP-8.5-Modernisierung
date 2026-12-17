@@ -27,16 +27,17 @@ require 'includes/pages/adm/ShowErrorPage.class.php';
 require 'includes/common.php';
 require 'includes/classes/class.Log.php';
 
-if ($USER['authlevel'] == AUTH_USR)
+if ((int) $USER['authlevel'] === AUTH_USR)
 {
 	HTTP::redirectTo('game.php');
 }
 
 
 
+$session = Session::load();
 $uni	= HTTP::_GP('uni', 0);
 
-if($USER['authlevel'] == AUTH_ADM && !empty($uni))
+if($session->adminAccess === 1 && $USER['authlevel'] == AUTH_ADM && !empty($uni))
 {
 	Universe::setEmulated($uni);
 }
@@ -55,15 +56,18 @@ $pageClass	= 'Show'.ucwords($page).'Page';
 $path		= 'includes/pages/adm/'.$pageClass.'.class.php';
 
 
-$session	= Session::create();
+
 
 if($session->adminAccess != 1)
 {
 	$path		= 'includes/pages/adm/ShowLoginPage.class.php';
 	$pageClass = "ShowLoginPage";
+    $mode = $page === 'login' && $mode === 'validate' ? 'validate' : 'show';
 }
 
 
+
+if ($session->adminAccess === 1) { $session->touchAdmin(); }
 
 if(!file_exists($path)) {
 	ShowErrorPage::printError($LNG['page_doesnt_exist']);

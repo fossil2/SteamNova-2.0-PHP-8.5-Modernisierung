@@ -1,51 +1,32 @@
 {block name="title" prepend}{$LNG.siteTitleIndex}{/block}
 {block name="content"}
 
-<script type="text/javascript">
-function loginSubmit(activeRecaptcha,use_recaptcha_on_login){
-    var recaptchaResponse = false;
-
-    if (activeRecaptcha == 1 && use_recaptcha_on_login == 1) {
-        recaptchaResponse = grecaptcha.getResponse();
-    }
-
-    $.ajax({
-        type: "POST",
-        url: 'index.php?page=login&mode=validate&ajax=1',
-        data: {
-            userEmail: $("#userEmail").val(),
-            password: $("#password").val(),
-            g_recaptcha_response: recaptchaResponse,
-            csrfToken: $('#csrfToken').val(),
-            remember_me : $('#remember_me').is(':checked'),
-            universe : $('#universe option:selected').val(),
-            rememberedTokenValidator : $('#rememberedTokenValidator').val(),
-            rememberedTokenSelector : $('#rememberedTokenSelector').val(),
-            rememberedEmail : $('#rememberedEmail').val()
-        },
-        success: function(data) {
-            var dataParsed = jQuery.parseJSON(data);
-            $('.alert').remove();
-
-            if (dataParsed.status == 'fail') {
-                if (activeRecaptcha == 1 && use_recaptcha_on_login == 1) {
-                    grecaptcha.reset();
-                }
-
-                $.each(dataParsed, function(typeError, errorText) {
-                    if (typeError == 'status') return;
-                    $('#loginButton').before(
-                        "<span class='alert alert-danger fs-6 py-1 my-1'>"+ errorText +"</span>"
-                    );
-                });
-
-            } else if (dataParsed.status == 'redirect') {
-                location.href = "game.php";
-            }
-        }
+{literal}
+<script>
+$(function () {
+    var $form = $('#login'), $button = $('#loginButton'), $message = $('#loginMessages');
+    $form.on('submit', function (e) {
+        e.preventDefault();
+        if ($button.prop('disabled')) return;
+        $message.empty();
+        var captcha = $form.data('captcha') === 1;
+        var response = captcha && typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '';
+        $button.prop('disabled', true);
+        $.ajax({type: 'POST', url: 'index.php?page=login&mode=validate&ajax=1', dataType: 'json',
+            data: {userEmail: $('#userEmail').val(), password: $('#password').val(),
+                g_recaptcha_response: response, csrfToken: $('#csrfToken').val(), universe: $('#universe').val()},
+            success: function (data) {
+                if (data.status === 'redirect') { location.href = 'game.php'; return; }
+                $.each(data, function (key, value) { if (key !== 'status') $('<div>').text(value).appendTo($message); });
+                if (captcha && typeof grecaptcha !== 'undefined') grecaptcha.reset();
+            },
+            error: function () { $message.text($form.data('error')); },
+            complete: function () { $button.prop('disabled', false); }
+        });
     });
-}
+});
 </script>
+{/literal}
 
 
 <!-- ============================= -->
@@ -78,51 +59,37 @@ function loginSubmit(activeRecaptcha,use_recaptcha_on_login){
 
         <h2>{$LNG.loginHeader}</h2>
 
-        <form id="login" action="" method="post">
+        <form id="login" action="index.php?page=login&amp;mode=validate&amp;ajax=1" method="post" data-captcha="{if $recaptchaEnable && $use_recaptcha_on_login}1{else}0{/if}" data-error="{if $lang == 'de'}Anmeldung derzeit nicht möglich.{else}Login currently unavailable.{/if}">
 
-            <input type="hidden" id="csrfToken" name="csrfToken" value="{$csrfToken}">
-            <input type="hidden" id="rememberedEmail" name="rememberedEmail" value="{$rememberedEmail}">
-            <input type="hidden" id="rememberedTokenSelector" name="rememberedTokenSelector" value="{$rememberedTokenSelector}">
-            <input type="hidden" id="rememberedTokenValidator" name="rememberedTokenValidator" value="{$rememberedTokenValidator}">
+            <input type="hidden" id="csrfToken" name="csrfToken" value="{$csrfToken|escape:'html'}">
 
-            <select class="u700-input" name="uni" id="universe">
+            <select class="u700-input" name="universe" id="universe">
                 {foreach $universeSelect as $universeID => $currentUniverse}
-                    <option value="{$universeID}" {if $currentUniverse == $rememberedUniverseID}selected{/if}>
+                    <option value="{$universeID}" {if $universeID == $UNI}selected{/if}>
                         {$currentUniverse}
                     </option>
                 {/foreach}
             </select>
 
             <input class="u700-input" id="userEmail" type="text"
-                   name="userEmail" placeholder="{$LNG.login_email}"
-                   value="{if $rememberedEmail}{$rememberedEmail}{/if}">
+                   name="userEmail" placeholder="{$LNG.login_email}" autocomplete="username" required>
 
             <input class="u700-input" id="password" type="password"
-                   name="password" placeholder="{$LNG.loginPassword}"
-                   value="{if $rememberedPassword}password{/if}">
+                   name="password" placeholder="{$LNG.loginPassword}" autocomplete="current-password" required>
 
             {if $recaptchaEnable && $use_recaptcha_on_login}
                 <div class="g-recaptcha" data-sitekey="{$recaptchaPublicKey}"></div>
             {/if}
 
-            <label class="remember">
-                <input id="remember_me" type="checkbox" name="remember_me"
-                       {if $rememberedPassword}checked{/if}>
-                <span>Remember me</span>
-            </label>
+            <div id="loginMessages" role="alert" class="text-danger"></div>
 
             <button id="loginButton"
                     class="u700-btn u700-btn-full"
-                    type="button"
-                    onclick="loginSubmit('{$recaptchaEnable}','{$use_recaptcha_on_login}');">
+                    type="submit">
                 {$LNG.loginButton}
             </button>
 
         </form>
-
-        <a class="u700-btn-mini" href="index.php?page=lostPassword">
-            🔑 {$LNG.buttonLostPassword}
-        </a>
 
         <span class="u700-note">{$loginInfo}</span>
     </div>

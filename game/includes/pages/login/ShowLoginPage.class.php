@@ -15,222 +15,55 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 
 class ShowLoginPage extends AbstractLoginPage
 {
-	public static $requireModule = 0;
-
-	function __construct()
-	{
-		parent::__construct();
-	}
-
-	function generateRememberMeToken($universe){
-
-    $selector = bin2hex(random_bytes(16));
-    $validator = bin2hex(random_bytes(32));
-
-		return array(
-			'selector' => $selector,
-			'validator' => $validator,
-			'full' => $universe . ':' . $selector . ':' . $validator
-		);
-
-	}
-
-
-
-	function validate(){
-		global $config, $LNG;
-
-
-		$db = Database::get();
-
-		$userEmail = HTTP::_GP('userEmail', '', true);
-		$password = HTTP::_GP('password', '', true);
-
-		$csrfToken = HTTP::_GP('csrfToken','',true);
-		$remember_me = HTTP::_GP('remember_me', 'false');
-
-		$rememberedTokenValidator = HTTP::_GP('rememberedTokenValidator', '');
-		$rememberedTokenSelector = HTTP::_GP('rememberedTokenSelector', '');
-		$rememberedEmail = HTTP::_GP('rememberedEmail','');
-
-		$universe = HTTP::_GP('universe', Universe::current());
-
-		$error = array();
-
-
-        if (!isset($_COOKIE['csrfToken']) || $_COOKIE['csrfToken'] != $csrfToken) {
-          $error[] = "csrf attack";
-         }
-
-		if (empty($userEmail)) {
-			$error[] = $LNG['login_error_1'];
-		}
-
-		if (empty($password)) {
-			$error[] = $LNG['login_error_2'];
-		}
-
-		if (!empty($password) && !empty($userEmail)) {
-			$sql = "SELECT id, password FROM %%USERS%% WHERE email = :email AND universe = :universe;";
-
-
-
-			$loginData = $db->selectSingle($sql, array(
-				':email'	=> $userEmail,
-				':universe'	=> $universe,
-			));
-
-
-			if (!$loginData) {
-				// $error[] = $LNG['login_error_3'];
-				// Check with username
-				$sql = "SELECT id, password FROM %%USERS%% WHERE username = :email AND universe = :universe;";
-	
-				$loginData = $db->selectSingle($sql, array(
-					':email'	=> $userEmail,
-					':universe'	=> $universe,
-				));
-				if (!$loginData) {
-					$error[] = $LNG['login_error_3'];
-				}
-			}
-
-		}
-
-		if (empty($rememberedTokenValidator) || empty($rememberedTokenSelector) || $rememberedEmail != $userEmail || $password != 'password') { //verify with password
-
-			if (isset($loginData['password'])) {
-			    
-				if (!password_verify($password,$loginData['password'])) {
-					$error[] = $LNG['login_error_5'];
-				}
-			}
-
-
-
-
-		} else { //verify with token
-
-			//if user type a random password
-
-		
-
-			$sql = "SELECT * FROM %%REMEMBER_ME%% WHERE selector = :selector;";
-
-			$rememberedTokenInfo = $db->selectSingle($sql,array(
-				':selector' => $rememberedTokenSelector,
-			));
-
-
-			if (!$rememberedTokenInfo) {
-				$error[] = $LNG['login_error_3'];
-			}
-
-			if (isset($rememberedTokenInfo['hashed_validator'])) {
-				if (!password_verify($rememberedTokenValidator, $rememberedTokenInfo['hashed_validator'])) {
-					$error[] = $LNG['login_error_3'];
-				}
-
-
-
-				$sql = "SELECT email FROM %%USERS%% WHERE id = :userId;";
-
-				$userEmailCheck = $db->selectSingle($sql,array(
-					':userId' => $rememberedTokenInfo['user_id'],
-				),'email');
-
-
-
-				if (empty($userEmailCheck)) {
-					$error[] = $LNG['login_error_1'];
-				}
-
-				if ($userEmailCheck != $userEmail) {
-					$error[] = $LNG['login_error_3'];
-				}
-
-			}
-
-
-		}
-
-
-
-
-		if ($config->capaktiv === '1' && $config->use_recaptcha_on_login)
-		{
-      require('includes/libs/reCAPTCHA/src/autoload.php');
-
-      $recaptcha = new \ReCaptcha\ReCaptcha($config->capprivate);
-      $resp = $recaptcha->verify(HTTP::_GP('g_recaptcha_response', ''), Session::getClientIp());
-      if (!$resp->isSuccess())
-      {
-          $error[]	= $LNG['login_error_4'];
-      }
-		}
-
-
-
-		if (empty($error))
-		{
-			$session	= Session::create();
-			$session->userId		= (int) $loginData['id'];
-			$session->adminAccess	= 0;
-			$session->save();
-
-
-			if ($remember_me == 'true') {
-				$rememberMeToken = $this->generateRememberMeToken($universe);
-
-				//set a cookie
-				HTTP::sendCookie('remember_me',$rememberMeToken['full'], TIMESTAMP + 60 * 60 * 24 * 30);
-
-				//delete old remember me data
-
-				$sql = "DELETE FROM %%REMEMBER_ME%% WHERE `user_id` = :userId;";
-
-				$db->delete($sql,array(
-					':userId' => (int) $loginData['id']
-				));
-
-
-				//insert new remember data,
-
-				$sql = "INSERT INTO %%REMEMBER_ME%% (`selector`,`hashed_validator`, `expiration_date`, `user_id`,`universe`)
-				VALUES (:selector,:hashed_validator,:expiration_date,:user_id,:universe);";
-
-				$db->insert($sql,array(
-					':selector' => $rememberMeToken['selector'],
-					':hashed_validator' => password_hash($rememberMeToken['validator'], PASSWORD_DEFAULT),
-					':expiration_date' => TIMESTAMP + 60 * 60 * 24 * 30, //30 days
-					':user_id' => (int) $loginData['id'],
-					':universe' => $universe
-				));
-
-
-			}
-
-			if ($remember_me == "false") {
-				$sql = "DELETE FROM %%REMEMBER_ME%% WHERE user_id = :userId;";
-				$db->delete($sql,array(
-					':userId' => (int) $loginData['id']
-				));
-			}
-
-			$data = array();
-			$data['status'] = "redirect";
-			$this->sendJSON($data);
-		}
-		else
-		{
-			$error['status'] = "fail";
-			$this->sendJSON($error);
-		}
-
-	}
-
-
+    public static $requireModule = 0;
+    public function __construct() { parent::__construct(); }
+
+    public function validate(): void
+    {
+        global $LNG;
+        if (!CsrfService::checkPost('login')) {
+            $this->sendJSON(['status' => 'fail', AuthGate::text('csrf')]);
+        }
+        $identifier = $_POST['userEmail'] ?? null;
+        $password = PasswordService::readPost('password');
+        $universe = filter_var($_POST['universe'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!is_string($identifier) || strlen($identifier) > 254 || !preg_match('//u', $identifier)
+            || trim($identifier) === '' || $password === null || $universe === false || !Universe::exists($universe)) {
+            $this->sendJSON(['status' => 'fail', AuthGate::text('credentials')]);
+        }
+        $identifier = trim($identifier);
+        try {
+            if (!RateLimiter::allow('login', $universe . ':' . strtolower($identifier), Session::getClientIp())) {
+                $this->sendJSON(['status' => 'fail', AuthGate::text('limit')]);
+            }
+            $config = Config::get($universe);
+            if ($config->capaktiv && $config->use_recaptcha_on_login) {
+                require_once ROOT_PATH . 'includes/libs/reCAPTCHA/src/autoload.php';
+                $response = $_POST['g_recaptcha_response'] ?? '';
+                if (!is_string($response) || !(new \ReCaptcha\ReCaptcha($config->capprivate))->verify($response, Session::getClientIp())->isSuccess()) {
+                    $this->sendJSON(['status' => 'fail', $LNG['login_error_4']]);
+                }
+            }
+            // Fail closed on ambiguous identities; system accounts cannot log in.
+            $rows = Database::get()->select('SELECT id,password,id_planet,bana,authlevel,is_bot,is_alien_npc FROM %%USERS%%
+                WHERE universe = :uni AND (email = :email OR username = :name) LIMIT 2',
+                [':uni' => $universe, ':email' => $identifier, ':name' => $identifier]);
+            $row = count($rows) === 1 ? $rows[0] : null;
+            if (!$row || (int) $row['is_bot'] !== 0 || (int) $row['is_alien_npc'] !== 0 || (int) $row['bana'] !== 0
+                || !AuthGate::verifyPassword($password, $row['password'])
+                || (!$config->game_disable && (int) $row['authlevel'] === AUTH_USR)) {
+                $this->sendJSON(['status' => 'fail', AuthGate::text('credentials')]);
+            }
+            Session::load()->authenticate((int) $row['id'], (int) $row['id_planet']);
+            // No remember-me token accepted or issued during Test 2B.
+            $this->sendJSON(['status' => 'redirect']);
+        } catch (Throwable $e) {
+            error_log('[Auth login] ' . get_class($e));
+            $this->sendJSON(['status' => 'fail', AuthGate::text('server')]);
+        }
+    }
 }

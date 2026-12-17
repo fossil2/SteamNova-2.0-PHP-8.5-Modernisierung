@@ -62,8 +62,26 @@ class ShowRegisterPage extends AbstractLoginPage
 	function send()
 	{
 		global $LNG, $config;
+        require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+        if (!CsrfService::checkPost('register')) {
+            $this->sendJSON(['status'=>'fail', AuthGate::text('csrf')]);
+        }
+        try {
+            if (!RateLimiter::allow('register', '', Session::getClientIp())) {
+                $this->sendJSON(['status'=>'fail', AuthGate::text('limit')]);
+            }
+        } catch (Throwable $e) {
+            error_log('[Auth register] ' . get_class($e));
+            $this->sendJSON(['status'=>'fail', AuthGate::text('server')]);
+        }
+        // _GP is a legacy scalar reader. Reject arrays before it is called.
+        foreach (['userName','password','email','language','rules','secretQuestion','secretQuestionAnswer','referralID','g-recaptcha-response'] as $field) {
+            if (isset($_POST[$field]) && !is_string($_POST[$field])) {
+                $this->sendJSON(['status'=>'fail', AuthGate::text('credentials')]);
+            }
+        }
 
-		$data = array();
+        $data = array();
 
 		if($config->game_disable == 0 || $config->reg_closed == 1)
 		{
@@ -73,16 +91,15 @@ class ShowRegisterPage extends AbstractLoginPage
 			return;
 		}
 
-		$userName 		= HTTP::_GP('userName', '', UTF8_SUPPORT);
-		$password 		= HTTP::_GP('password', '', true);
-		$mailAddress 	= HTTP::_GP('email', '', true);
-		$language 		= HTTP::_GP('language', '');
-		$rulesChecked	= HTTP::_GP('rules', 'false');
-		$csrfToken = HTTP::_GP('csrfToken','',true);
+		$userName 		= AuthGate::legacyPost('userName', '', UTF8_SUPPORT);
+		$password 		= AuthGate::legacyPost('password', '', true);
+		$mailAddress 	= AuthGate::legacyPost('email', '', true);
+		$language 		= AuthGate::legacyPost('language', '');
+		$rulesChecked	= AuthGate::legacyPost('rules', 'false');
 
-		$user_secret_question_id = HTTP::_GP('secretQuestion', 0);
-		$user_secret_question_answer = HTTP::_GP('secretQuestionAnswer', '', true);
-		$referralID 	= HTTP::_GP('referralID', 0);
+		$user_secret_question_id = AuthGate::legacyPost('secretQuestion', 0);
+		$user_secret_question_answer = AuthGate::legacyPost('secretQuestionAnswer', '', true);
+		$referralID 	= AuthGate::legacyPost('referralID', 0);
 
 		$error 	= array();
 
@@ -124,11 +141,6 @@ class ShowRegisterPage extends AbstractLoginPage
 			$error[]	= $LNG['registerErrorRules'];
 		}
 
-		$csrfCookie = $_COOKIE['csrfToken'] ?? '';
-
-		if (!is_string($csrfToken) || !is_string($csrfCookie) || $csrfToken === '' || $csrfCookie === '' || !hash_equals($csrfCookie, $csrfToken)) {
-			$error[] = $LNG['registerErrorCSRF'] ?? 'Ungültige Anfrage. Bitte lade die Registrierungsseite neu.';
-		}
 
 		if (!empty($error)) {
 			$error['status'] = 'fail';
@@ -188,7 +200,7 @@ class ShowRegisterPage extends AbstractLoginPage
 			require('includes/libs/reCAPTCHA/src/autoload.php');
 
             $recaptcha = new \ReCaptcha\ReCaptcha($config->capprivate);
-            $resp = $recaptcha->verify(HTTP::_GP('g-recaptcha-response', ''), Session::getClientIp());
+            $resp = $recaptcha->verify(AuthGate::legacyPost('g-recaptcha-response', ''), Session::getClientIp());
             if (!$resp->isSuccess())
             {
                 $error[]	= $LNG['registerErrorCaptcha'];

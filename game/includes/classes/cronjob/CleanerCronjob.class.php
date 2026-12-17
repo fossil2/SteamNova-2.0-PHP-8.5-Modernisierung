@@ -66,6 +66,9 @@ class CleanerCronjob implements CronjobTask
 			':time' => TIMESTAMP - SESSION_LIFETIME
 		));
 
+        Database::get()->delete('DELETE FROM %%AUTH_RATE_LIMIT%% WHERE window_start < :time',
+            [':time' => TIMESTAMP - 86400]);
+
 		$sql = 'DELETE FROM %%FLEETS_EVENT%%
 				WHERE fleetID NOT IN (
 					SELECT fleet_id FROM %%FLEETS%%

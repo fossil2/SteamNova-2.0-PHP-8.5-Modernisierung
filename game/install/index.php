@@ -689,9 +689,9 @@ switch ($mode) {
 
                 list($userId, $planetId) = PlayerUtil::createPlayer(Universe::current(), $username, $hashPassword, $mail, $LNG->getLanguage(), 1, 1, 2, NULL, AUTH_ADM);
 
-                $session    = Session::create();
-                $session->userId        = $userId;
-                $session->adminAccess   = 1;
+                $session = Session::load();
+                $session->authenticate((int) $userId, (int) $planetId);
+                $session->elevateAdmin();
 
                 @unlink($enableInstallToolFile);
                 $template->show('ins_step8.tpl');

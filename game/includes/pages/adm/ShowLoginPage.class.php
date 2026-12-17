@@ -15,88 +15,50 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
-
-/**
- *
- */
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 class ShowLoginPage extends AbstractAdminPage
 {
-
-	function __construct()
-	{
-		global $USER;
-
-		if ($USER['authlevel'] == AUTH_USR)
-		{
-		  throw new PagePermissionException("Permission error!");
-		}
-
-		parent::__construct();
-		$this->setWindow('login');
-	}
-
-	function show(){
-		global $USER,$config;
-
-		$session	= Session::create();
-		if($session->adminAccess == 1)
-		{
-			$this->redirectTo('admin.php?page=overview');
-		}
-
-
-		$this->assign(array(
-			'bodyclass'	=> 'standalone',
-			'username'	=> $USER['username'],
-			'recaptchaEnable' => $config->capaktiv,
-			'use_recaptcha_on_admin_login' => $config->use_recaptcha_on_admin_login,
-			'recaptchaPublicKey' => $config->cappublic,
-		));
-
-		$this->display('page.login.default.tpl');
-
-	}
-
-
-	function validate(){
-		global $USER, $LNG, $config;
-
-		$error = array();
-
-		$enteredPassword = HTTP::_GP('password', '', true);
-
-		if (!password_verify($enteredPassword, $USER['password'])) {
-			$error[] = $LNG['adm_bad_password'];
-		}
-
-
-
-		if ($config->capaktiv && $config->use_recaptcha_on_admin_login)
-		{
-      require('includes/libs/reCAPTCHA/src/autoload.php');
-
-      $recaptcha = new \ReCaptcha\ReCaptcha($config->capprivate);
-      $resp = $recaptcha->verify(HTTP::_GP('g_recaptcha_response', ''), Session::getClientIp());
-      if (!$resp->isSuccess())
-      {
-          $error[]	= $LNG['adm_login_recaptcha_false'];
-      }
-		}
-
-		if (empty($error)) {
-
-			$session	= Session::create();
-			$session->adminAccess	= 1;
-
-			$data = array();
-			$data['status'] = "redirect";
-			$this->sendJSON($data);
-		}else {
-			$error['status'] = "fail";
-			$this->sendJSON($error);
-		}
-
-
-	}
-
+    public function __construct()
+    {
+        global $USER;
+        if ((int) $USER['authlevel'] === AUTH_USR) { throw new PagePermissionException('Permission error!'); }
+        parent::__construct();
+        $this->setWindow('login');
+    }
+    public function show(): void
+    {
+        global $USER, $config;
+        if (Session::load()->adminAccess === 1) { $this->redirectTo('admin.php?page=overview'); }
+        $this->assign([
+            'bodyclass' => 'standalone', 'username' => $USER['username'],
+            'recaptchaEnable' => $config->capaktiv, 'use_recaptcha_on_admin_login' => $config->use_recaptcha_on_admin_login,
+            'recaptchaPublicKey' => $config->cappublic, 'csrfToken' => CsrfService::issue('admin'),
+        ]);
+        $this->display('page.login.default.tpl');
+    }
+    public function validate(): void
+    {
+        global $USER, $LNG, $config;
+        if (!CsrfService::checkPost('admin')) { $this->sendJSON(['status'=>'fail', AuthGate::text('csrf')]); }
+        try {
+            if (!RateLimiter::allow('admin', (string) $USER['id'], Session::getClientIp())) {
+                $this->sendJSON(['status'=>'fail', AuthGate::text('limit')]);
+            }
+            if ($config->capaktiv && $config->use_recaptcha_on_admin_login) {
+                require_once ROOT_PATH . 'includes/libs/reCAPTCHA/src/autoload.php';
+                $response = $_POST['g_recaptcha_response'] ?? '';
+                if (!is_string($response) || !(new \ReCaptcha\ReCaptcha($config->capprivate))->verify($response, Session::getClientIp())->isSuccess()) {
+                    $this->sendJSON(['status'=>'fail', $LNG['adm_login_recaptcha_false']]);
+                }
+            }
+            if (!AuthGate::verifyPassword(PasswordService::readPost('password'), $USER['password'])) {
+                $this->sendJSON(['status'=>'fail', AuthGate::text('credentials')]);
+            }
+            Session::load()->elevateAdmin();
+            $this->sendJSON(['status'=>'redirect']);
+        } catch (Throwable $e) {
+            error_log('[Auth admin] ' . get_class($e));
+            $this->sendJSON(['status'=>'fail', AuthGate::text('server')]);
+        }
+    }
 }

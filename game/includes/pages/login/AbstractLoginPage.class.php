@@ -37,17 +37,11 @@ abstract class AbstractLoginPage
 		}
 	}
 
-	protected function generateCSRFToken(){
-
-		//generate token
-		$csrfToken = md5(uniqid(mt_rand(), true));
-
-		//write in to session
-
-		HTTP::sendCookie('csrfToken', $csrfToken, TIMESTAMP + 3600);
-
-		return  $csrfToken;
-	}
+    protected function generateCSRFToken()
+    {
+        require_once ROOT_PATH . 'includes/classes/security/CsrfService.class.php';
+        return CsrfService::issue('register');
+    }
 
 	protected function getUniverseSelector()
 	{
@@ -98,11 +92,11 @@ abstract class AbstractLoginPage
 	protected function getPageData() {
 		global $LNG, $config;
 
-		foreach(Universe::availableUniverses() as $uniId)
-		{
-			$config = Config::get($uniId);
-			$universeSelect[$uniId]	= $config->uni_name.($config->game_disable == 0 ? $LNG['uni_closed'] : '');
-		}
+		$universeSelect = [];
+        foreach (Universe::availableUniverses() as $uniId) {
+            $uniConfig = Config::get($uniId);
+            $universeSelect[$uniId] = $uniConfig->uni_name . ($uniConfig->game_disable == 0 ? $LNG['uni_closed'] : '');
+        }
 
     $this->tplObj->assign_vars(array(
 			'recaptchaEnable'		=> $config->capaktiv,

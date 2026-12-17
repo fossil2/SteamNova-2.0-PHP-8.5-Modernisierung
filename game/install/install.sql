@@ -944,12 +944,22 @@ CREATE TABLE `%PREFIX%records` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%session` (
-  `sessionID` varchar(32) NOT NULL,
+  `sessionID` varchar(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `userID` int(10) unsigned NOT NULL,
   `userIP` varchar(40) NOT NULL,
   `lastonline` int(11) NOT NULL,
   `created` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`sessionID`)
+  PRIMARY KEY (`sessionID`),
+  KEY `userID` (`userID`),
+  KEY `lastonline` (`lastonline`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `%PREFIX%auth_rate_limit` (
+  `bucket_key` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `window_start` bigint unsigned NOT NULL,
+  `attempts` int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`bucket_key`),
+  KEY `window_start` (`window_start`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%shortcuts` (
