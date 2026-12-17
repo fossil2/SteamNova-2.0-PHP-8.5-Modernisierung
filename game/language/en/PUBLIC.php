@@ -130,6 +130,9 @@ $LNG['registerSecretQuestionArray'] = array(
 $LNG['registerSecretQuestionError_1'] = "You selected a wrong secret question !";
 $LNG['registerSecretQuestionError_2'] = "Answer of secret question cannot be empty !";
 $LNG['registerSecretQuestionError_3'] = "Answer of secret question cannot be longer than 64 characters !";
+$LNG['registerErrorMailSend'] = 'The activation email could not be sent. Please try again later or contact the administrator.';
+$LNG['registerErrorServer'] = 'A technical error occurred during registration. Please try again later.';
+$LNG['registerErrorCSRF'] = 'Invalid request. Please reload the registration page.';
 
 /*
 

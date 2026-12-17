@@ -85,10 +85,11 @@ $LNG['registerCaptchaDesc']			= 'Bitte gebe die untenstehenden Zeichen ohne Leer
 $LNG['registerCaptchaReload']		= 'Captcha neuladen.';
 $LNG['registerRules']				= 'Regeln';
 $LNG['registerRulesDesc']			= 'Ich bin mit den %s einverstanden.';
-
+$LNG['registerErrorMailSend'] = 'Die Aktivierungs-E-Mail konnte nicht versendet werden. Bitte versuche es später erneut oder kontaktiere den Administrator.';
+$LNG['registerErrorServer'] = 'Bei der Registrierung ist ein technischer Fehler aufgetreten. Bitte versuche es später erneut.';
+$LNG['registerErrorCSRF'] = 'Ungültige Anfrage. Bitte lade die Registrierungsseite neu.';
 $LNG['registerBack']				= 'Zurück';
 $LNG['registerNext']				= 'Weiter';
-
 $LNG['registerErrorUniClosed']		= 'Die Registrierung ist in diesem Universum geschlossen. Das tut uns Leid!';
 $LNG['registerErrorUsernameEmpty']	= 'Du hast keinen Nicknamen eingeben!';
 $LNG['registerErrorUsernameChar']	= 'Im Nickname sind nur Zahlen, Buchstaben, Leerzeichen, _, -, . erlaubt!';
@@ -101,18 +102,13 @@ $LNG['registerErrorMailSame']		= 'Sie haben 2 unterschiedliche E-Mail-Adressen a
 $LNG['registerErrorMailExist']		= 'Die E-Mail-Adresse ist bereits registriert!';
 $LNG['registerErrorRules']			= 'Du musst die Regeln akzeptieren!';
 $LNG['registerErrorCaptcha']		= 'Der Sicherheitscode ist falsch!';
-
 $LNG['registerMailVertifyTitle']	= 'Aktivierung der Registrierung auf der Website: %s';
 $LNG['registerMailVertifyError']	= 'Fehler beim Versenden der Mail: %s';
-
 $LNG['registerMailCompleteTitle']	= 'Willkommen bei %s!';
-
-$LNG['registerSendComplete']		= 'Vielen Dank für die Registration. Du erhälst in Kürze eine E-Mail mit weiteren Informationen.';
-
+$LNG['registerSendComplete'] = 'Vielen Dank für deine Registrierung. Du erhältst in Kürze eine E-Mail mit weiteren Informationen. Bitte überprüfe auch deinen Spam-Ordner.';
 $LNG['registerWelcomePMSenderName']	= 'Administrator';
 $LNG['registerWelcomePMSubject']	= 'Willkommen';
 $LNG['registerWelcomePMText']		= 'Willkommen bei %s! Baue zuerst ein Solarkraftwerk, denn Energie wird für die spätere Rohstoffproduktion benötigt. Um diese zu bauen, klicke links im Menu auf "Gebäude". Danach baue das 4. Gebäude von oben. Da du nun Energie hast, kannst du anfangen Minen zu bauen. Gehe dazu wieder im Menü auf Gebäude und baue eine Metallmine, danach wieder eine Kristallmine. Um Schiffe bauen zu können musst du zuerst eine Raumschiffswerft gebaut haben. Was dafür benötigt wird findest du links im Menüpunkt Technologie.Schau unter Anomalie Nutze Bonus und Tutorial. Das Team wünscht dir viel Spaß beim Erkunden des Universums!';
-
 $LNG['registerSecretQuestionText'] = "Bitte wählen Sie eine Geheimfrage aus";
 $LNG['registerSecretQuestionAnswerText'] = "Beantworten Sie Ihre geheime Frage";
 $LNG['registerSecretQuestionArray'] = array(

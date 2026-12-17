@@ -15,7 +15,10 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
-if ($USER['authlevel'] != AUTH_ADM || $_GET['sid'] != session_id())
+if (($USER['authlevel'] ?? null) != AUTH_ADM
+    || !is_string($_GET['sid'] ?? null)
+    || session_id() === ''
+    || !hash_equals(session_id(), $_GET['sid']))
 {
 	throw new Exception("Permission error!");
 }
@@ -25,7 +28,7 @@ function ShowUniversePage() {
 	$template	= new template();
 
 	$action		= HTTP::_GP('action', '');
-	$universe	= HTTP::_GP('uniID', 0);
+	$universe	= (int) HTTP::_GP('uniID', 0);
 
 	switch($action)
 	{
@@ -69,10 +72,9 @@ function ShowUniversePage() {
 				LEFT JOIN ".TICKETS_ANSWER." ON ".TICKETS.".ticketID = ".TICKETS_ANSWER.".ticketID
 				WHERE universe = ".$universe.";");
 				$GLOBALS['DATABASE']->query("DELETE FROM ".TOPKB." WHERE universe = ".$universe.";");
-				$GLOBALS['DATABASE']->query("DELETE FROM ".USERS.", ".USERS_ACS.", ".USERS_AUTH.", ".TOPKB_USERS.", ".SESSION.", ".SHORTCUTS.", ".RECORDS."
+				$GLOBALS['DATABASE']->query("DELETE FROM ".USERS.", ".USERS_ACS.", ".TOPKB_USERS.", ".SESSION.", ".SHORTCUTS.", ".RECORDS."
 				USING ".USERS."
 				LEFT JOIN ".USERS_ACS." ON ".USERS.".id = ".USERS_ACS.".userID
-				LEFT JOIN ".USERS_AUTH." ON ".USERS.".id = ".USERS_AUTH.".id
 				LEFT JOIN ".TOPKB_USERS." ON ".USERS.".id = ".TOPKB_USERS.".uid
 				LEFT JOIN ".SESSION." ON ".USERS.".id = ".SESSION.".userID
 				LEFT JOIN ".SHORTCUTS." ON ".USERS.".id = ".SHORTCUTS.".ownerID
@@ -88,7 +90,7 @@ function ShowUniversePage() {
 				if(count(Universe::availableUniverses()) == 2)
 				{
 					// Hack The Session
-					setcookie(session_name(), session_id(), SESSION_LIFETIME, HTTP_BASE, NULL, HTTPS, true);
+					setcookie(session_name(), session_id(), SESSION_LIFETIME, HTTP_BASE, '', HTTPS, true);
 					HTTP::redirectTo("../admin.php?reload=r");
 				}
 			}
@@ -118,7 +120,7 @@ function ShowUniversePage() {
 			curl_exec($ch);
 			$httpCode	= curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-			curl_close($ch);
+			unset($ch);
 			if($httpCode != 302)
 			{
 				$template = new template();
@@ -160,7 +162,7 @@ function ShowUniversePage() {
 			if($universeCount === 1)
 			{
 				// Hack The Session
-				setcookie(session_name(), session_id(), SESSION_LIFETIME, HTTP_ROOT.'uni'.$USER['universe'].'/', NULL, HTTPS, true);
+				setcookie(session_name(), session_id(), SESSION_LIFETIME, HTTP_ROOT.'uni'.$USER['universe'].'/', '', HTTPS, true);
 				HTTP::redirectTo("uni".$USER['universe']."/admin.php?reload=r");
 			}
 		break;
@@ -168,7 +170,7 @@ function ShowUniversePage() {
 
 	$uniList	= array();
 
-	$uniResult	= $GLOBALS['DATABASE']->query("SELECT uni, users_amount, game_disable, energySpeed, halt_speed, resource_multiplier, fleet_speed, game_speed, uni_name, COUNT(DISTINCT inac.id) as inactive, COUNT(planet.id) as planet
+	$uniResult	= $GLOBALS['DATABASE']->query("SELECT uni, users_amount, game_disable, energySpeed, halt_speed, resource_multiplier, fleet_speed, game_speed, uni_name, COUNT(DISTINCT inac.id) as inactive, COUNT(DISTINCT planet.id) as planet
 	FROM ".CONFIG." conf
 	LEFT JOIN ".USERS." as inac ON uni = inac.universe AND inac.onlinetime < ".(TIMESTAMP - INACTIVE)."
 	LEFT JOIN ".PLANETS." as planet ON uni = planet.universe

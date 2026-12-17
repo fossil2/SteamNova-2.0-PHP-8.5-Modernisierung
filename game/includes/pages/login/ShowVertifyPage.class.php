@@ -47,6 +47,7 @@ class ShowVertifyPage extends AbstractLoginPage
 		if(empty($userData))
 		{
 			$this->printMessage($LNG['vertifyNoUserFound']);
+			return null;
 		}
 
 		$config	= Config::get();
@@ -96,19 +97,6 @@ class ShowVertifyPage extends AbstractLoginPage
 			));
 		}
 
-		if(!empty($userData['externalAuthUID']))
-		{
-			$sql ="INSERT INTO %%USERS_AUTH%% SET
-			`id`		= :userID,
-			`account`	= :externalAuthUID,
-			`mode`		= :externalAuthMethod;";
-			$db->insert($sql, array(
-				':userID'				=> $userID,
-				':externalAuthUID'		=> $userData['externalAuthUID'],
-				':externalAuthMethod'	=> $userData['externalAuthMethod']
-			));
-		}
-
 		$senderName = $LNG['registerWelcomePMSenderName'];
 		$subject 	= $LNG['registerWelcomePMSubject'];
 		$message 	= sprintf($LNG['registerWelcomePMText'], $config->game_name, $userData['universe']);
@@ -125,6 +113,9 @@ class ShowVertifyPage extends AbstractLoginPage
 	function show()
 	{
 		$userData	= $this->_activeUser();
+		if ($userData === null) {
+			return;
+		}
 
 		$session	= Session::create();
 		$session->userId		= (int) $userData['userID'];
@@ -138,6 +129,9 @@ class ShowVertifyPage extends AbstractLoginPage
 	{
 		global $LNG;
 		$userData	= $this->_activeUser();
+		if ($userData === null) {
+			return;
+		}
 		$this->sendJSON(sprintf($LNG['vertifyAdminMessage'], $userData['userName']));
 	}
 }

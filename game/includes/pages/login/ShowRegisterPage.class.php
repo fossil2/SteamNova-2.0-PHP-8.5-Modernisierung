@@ -29,42 +29,7 @@ class ShowRegisterPage extends AbstractLoginPage
 		$referralData	= array('id' => 0, 'name' => '');
 		$accountName	= "";
 
-		$externalAuth	= HTTP::_GP('externalAuth', array());
-		$referralID 	= HTTP::_GP('referralID', 0);
-
-
-
-		if(!isset($externalAuth['account'], $externalAuth['method']))
-		{
-			$externalAuth['account']	= 0;
-			$externalAuth['method']		= '';
-		}
-		else
-		{
-			$externalAuth['method']		= strtolower(str_replace(array('_', '\\', '/', '.', "\0"), '', $externalAuth['method']));
-		}
-
-		if(!empty($externalAuth['account']) && file_exists('includes/extauth/'.$externalAuth['method'].'.class.php'))
-		{
-			$path	= 'includes/extauth/'.$externalAuth['method'].'.class.php';
-			require($path);
-			$methodClass	= ucwords($externalAuth['method']).'Auth';
-			/** @var $authObj externalAuth */
-			$authObj		= new $methodClass;
-
-			if(!$authObj->isActiveMode())
-			{
-				$this->redirectTo('index.php?code=5');
-			}
-
-			if(!$authObj->isValid())
-			{
-				$this->redirectTo('index.php?code=4');
-			}
-
-			$accountData	= $authObj->getAccountData();
-			$accountName	= $accountData['name'];
-		}
+		$referralID = HTTP::_GP('referralID', 0);
 
 		if($config->ref_active == 1 && !empty($referralID))
 		{
@@ -86,7 +51,6 @@ class ShowRegisterPage extends AbstractLoginPage
 			'use_recaptcha_on_register' => $config->use_recaptcha_on_register,
 			'referralData'		=> $referralData,
 			'accountName'		=> $accountName,
-			'externalAuth'		=> $externalAuth,
 			'registerPasswordDesc'	=> sprintf($LNG['registerPasswordDesc'], 6),
 			'registerRulesDesc'	=> sprintf($LNG['registerRulesDesc'], '<a href="index.php?page=rules">'.$LNG['menu_rules'].'</a>'),
 			'csrfToken' => $this->generateCSRFToken(),
@@ -106,6 +70,7 @@ class ShowRegisterPage extends AbstractLoginPage
 			$data['status'] = "fail";
 			$data[] = $LNG['registerErrorUniClosed'];
 			$this->sendJSON($data);
+			return;
 		}
 
 		$userName 		= HTTP::_GP('userName', '', UTF8_SUPPORT);
@@ -118,19 +83,6 @@ class ShowRegisterPage extends AbstractLoginPage
 		$user_secret_question_id = HTTP::_GP('secretQuestion', 0);
 		$user_secret_question_answer = HTTP::_GP('secretQuestionAnswer', '', true);
 		$referralID 	= HTTP::_GP('referralID', 0);
-
-		// NOTE: This should be corrected and tested (externalAuth)
-		$externalAuth	= HTTP::_GP('externalAuth', array());
-		if(!isset($externalAuth['account'], $externalAuth['method']))
-		{
-			$externalAuthUID	= 0;
-			$externalAuthMethod	= '';
-		}
-		else
-		{
-			$externalAuthUID	= $externalAuth['account'];
-			$externalAuthMethod	= strtolower(str_replace(array('_', '\\', '/', '.', "\0"), '', $externalAuth['method']));
-		}
 
 		$error 	= array();
 
@@ -174,9 +126,15 @@ class ShowRegisterPage extends AbstractLoginPage
 
 		$csrfCookie = $_COOKIE['csrfToken'] ?? '';
 
-        if (empty($csrfToken) || empty($csrfCookie) || !hash_equals($csrfCookie, $csrfToken)) {
-            $error[] = $LNG['registerErrorCSRF'] ?? 'Ungültige Anfrage. Bitte lade die Registrierungsseite neu.';
-        }
+		if (!is_string($csrfToken) || !is_string($csrfCookie) || $csrfToken === '' || $csrfCookie === '' || !hash_equals($csrfCookie, $csrfToken)) {
+			$error[] = $LNG['registerErrorCSRF'] ?? 'Ungültige Anfrage. Bitte lade die Registrierungsseite neu.';
+		}
+
+		if (!empty($error)) {
+			$error['status'] = 'fail';
+			$this->sendJSON($error);
+			return;
+		}
 
 		$db = Database::get();
 
@@ -225,7 +183,7 @@ class ShowRegisterPage extends AbstractLoginPage
 			$error[]	= $LNG['registerErrorMailExist'];
 		}
 
-		if ($config->capaktiv === '1' && $config->use_recaptcha_on_register)
+		if ((int) $config->capaktiv === 1 && $config->use_recaptcha_on_register)
 		{
 			require('includes/libs/reCAPTCHA/src/autoload.php');
 
@@ -240,21 +198,7 @@ class ShowRegisterPage extends AbstractLoginPage
 		if (!empty($error)) {
 			$error['status'] = "fail";
 			$this->sendJSON($error);
-		}
-
-		$path	= 'includes/extauth/'.$externalAuthMethod.'.class.php';
-
-		if(!empty($externalAuth['account']) && file_exists($path))
-		{
-			require($path);
-
-			$methodClass		= ucwords($externalAuthMethod).'Auth';
-			/** @var $authObj externalAuth */
-			$authObj			= new $methodClass;
-			$externalAuthUID	= 0;
-			if($authObj->isActiveMode() && $authObj->isValid()) {
-				$externalAuthUID	= $authObj->getAccount();
-			}
+			return;
 		}
 
 		if($config->ref_active == 1 && !empty($referralID))
@@ -275,7 +219,7 @@ class ShowRegisterPage extends AbstractLoginPage
 			$referralID	= 0;
 		}
 
-		$validationKey	= md5(uniqid('2m'));
+		$validationKey	= bin2hex(random_bytes(16));
 
 		$sql = "INSERT INTO %%USERS_VALID%% SET
 				`userName` = :userName,
@@ -287,8 +231,6 @@ class ShowRegisterPage extends AbstractLoginPage
 				`language` = :language,
 				`universe` = :universe,
 				`referralID` = :referralID,
-				`externalAuthUID` = :externalAuthUID,
-				`externalAuthMethod` = :externalAuthMethod,
 				`user_secret_question_id` = :user_secret_question_id,
 				`user_secret_question_answer` = :user_secret_question_answer;";
 
@@ -303,8 +245,6 @@ class ShowRegisterPage extends AbstractLoginPage
 			':language'				=> $language,
 			':universe'				=> Universe::current(),
 			':referralID'			=> $referralID,
-			':externalAuthUID'		=> $externalAuthUID,
-			':externalAuthMethod'	=> $externalAuthMethod,
 			':user_secret_question_id' => $user_secret_question_id,
 			':user_secret_question_answer' => $user_secret_question_answer,
 		));
@@ -312,7 +252,7 @@ class ShowRegisterPage extends AbstractLoginPage
 		$validationID	= $db->lastInsertId();
 		$verifyURL	= 'index.php?page=vertify&i='.$validationID.'&k='.$validationKey;
 
-		if($config->user_valid == 0 || !empty($externalAuthUID))
+		if($config->user_valid == 0)
 		{
 			$data['status'] = "redirect";
 			$data['url'] = $verifyURL;
@@ -330,18 +270,68 @@ class ShowRegisterPage extends AbstractLoginPage
 				'{GAMEMAIL}',
 			), array(
 				$userName,
-				$password,
+				'********', // Never send the actual password by email.
 				$config->game_name.' - '.$config->uni_name,
 				HTTP_PATH.$verifyURL,
 				$config->smtp_sendmail,
 			), $MailRAW);
 
-			$subject	= sprintf($LNG['registerMailVertifyTitle'], $config->game_name);
-			Mail::send($mailAddress, $userName, $subject, $MailContent);
 
-			$data['status'] = "success";
-			$data['successMessage'] = $LNG['registerSendComplete'];
-			$this->sendJSON($data);
+$subject = sprintf(
+    $LNG['registerMailVertifyTitle'],
+    $config->game_name
+);
+
+try {
+    Mail::send($mailAddress, $userName, $subject, $MailContent);
+} catch (\Throwable $e) {
+
+    // Protokollierung ohne vertrauliche Benutzerdaten
+    error_log(sprintf(
+        '[Registration] Mail delivery failed: %s in %s:%d',
+        get_class($e),
+        basename($e->getFile()),
+        $e->getLine()
+    ));
+
+    // Fehlgeschlagene Registrierung zurücksetzen
+    try {
+      $db->delete(
+      "DELETE FROM %%USERS_VALID%%
+       WHERE validationID = :validationID
+       AND validationKey = :validationKey
+       AND universe = :universe;",
+       [
+        ':validationID' => $validationID,
+        ':validationKey' => $validationKey,
+        ':universe' => Universe::current(),
+       ]
+    );
+    } catch (\Throwable $cleanupError) {
+
+        error_log(sprintf(
+            '[Registration] Cleanup failed: %s in %s:%d',
+            get_class($cleanupError),
+            basename($cleanupError->getFile()),
+            $cleanupError->getLine()
+        ));
+
+        $data['status'] = 'fail';
+        $data[] = $LNG['registerErrorServer'];
+        $this->sendJSON($data);
+        return;
+    }
+
+    $data['status'] = 'fail';
+    $data[] = $LNG['registerErrorMailSend'];
+    $this->sendJSON($data);
+    return;
+ }
+
+    $data['status'] = 'success';
+    $data['successMessage'] = $LNG['registerSendComplete'];
+    $this->sendJSON($data);
+
 		}
 	}
 }

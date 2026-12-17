@@ -55,7 +55,6 @@ $dbTableNames	= array(
 	'TOPKB_USERS'		=> DB_PREFIX.'users_to_topkb',
 	'USERS'				=> DB_PREFIX.'users',
 	'USERS_ACS'			=> DB_PREFIX.'users_to_acs',
-	'USERS_AUTH'		=> DB_PREFIX.'users_to_extauth',
 	'USERS_VALID'	 	=> DB_PREFIX.'users_valid',
 	'USER_POINTS'       => DB_PREFIX.'user_points',
 	'ALLIANCE_POINTS'   => DB_PREFIX.'alliance_points',
