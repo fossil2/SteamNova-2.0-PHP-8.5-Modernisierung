@@ -166,16 +166,12 @@ $LNG['mu_vaild_users']				    = 'Oyuncu aktiviteleri';
 $LNG['mu_news']					        = 'Haberler';
 $LNG['mu_multiip_page']					= 'Multi IPs';
 $LNG['mu_clear_cache']					= 'Bellegi Temizle';
-$LNG['mu_vertify']				     	= 'Oyun Indexini Kontrol et';
 $LNG['mu_cronjob']					= 'Zamanlanmis Gorevler';
 $LNG['mu_logs']						= 'Admin Log';
 $LNG['mu_giveaway']					= 'Genel Hediye/Evrene Dagit';
 $LNG['mu_disclamer']				= 'Iletisim Ayarlari';
 $LNG['mu_dump']						= 'Veritabani Yedekle';
 
-$LNG['vt_error']					= 'Hasfile dosyasi yok! - Guncelle!';
-$LNG['vt_fail']						= 'Degisen Dosyalar';
-$LNG['vt_info']						= 'Bu listedeki dosyalar guncellenmis ve orijinalinden farki olan dosyalardir.<br>Eger siz bir degisiklik yapmadiysaniz mutlaka orijinali ile degistirin.';
 
 //###########################################################//
 //---------------  Evren ve Server Parametreleri	------------------------//
@@ -470,19 +466,6 @@ $LNG['cs_no_view']							= 'Adminleri listeleme';
 
 //----------------------------------------------------------------------------//
 // Oyun Indexi
-$LNG['vt_head']						= 'Oyun dosyalari kontrolu';
-$LNG['vt_filephp']					= 'PHP Dosyalari';
-$LNG['vt_filetpl']					= 'Sablon Dosyalari';
-$LNG['vt_filecss']					= 'CSS dosyalari';
-$LNG['vt_filejs']					= 'Java Script dosyalari';
-$LNG['vt_fileimg']					= 'Resim Dosyalari';
-$LNG['vt_filehtaccess']				= 'HTACESS Dosyasi';
-$LNG['vt_all']						= 'Butun Dosyalar';
-$LNG['vt_fileok']					= 'Dosyalar Tamam';
-$LNG['vt_filefail']					= 'Degismis Dosyalar';
-$LNG['vt_filenew']					= 'Yeni Dosya';
-$LNG['vt_fileerror']				= 'Hata';
-$LNG['vt_loadfile']					= 'Dosya listesi yukleniyor';
 
 //----------------------------------------------------------------------------//
 //Zamanlanmis Gorevler
@@ -491,7 +474,6 @@ $LNG['cronName_statistic']		= 'Istatistikler';
 $LNG['cronName_daily']			= 'Gunluk Gorevler';
 $LNG['cronName_cleaner']			= 'Eski Veriyi Sil';
 $LNG['cronName_inactive']		= 'Inaktifleri Sil';
-$LNG['cronName_tracking']		= 'Global Server Istatistik Guncellemesi';
 $LNG['cronName_databasedump']	= 'Database backup';
 
 $LNG['cronjob_id']					= 'ID';

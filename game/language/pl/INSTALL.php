@@ -104,7 +104,7 @@ $LNG['step4_desc']				= 'Kreator instalacji utworzy teraz konto administratora, 
 $LNG['step4_admin_name']		= 'Nazwa konta administratora:';
 $LNG['step4_admin_name_desc']	= 'Nazwa musi mieć od 3 do 20 znaków.';
 $LNG['step4_admin_pass']		= 'Hasło:';
-$LNG['step4_admin_pass_desc']	= 'Minimalna długość hasła to 6 a maksymalnie 30 znaków.';
+$LNG['step4_admin_pass_desc']	= 'Minimalna długość hasła to 15 a maksymalnie 128 znaków.';
 $LNG['step4_admin_mail']		= 'Adres kontaktowy email:';
 
 $LNG['step6_head']				= 'Gratualcje!';

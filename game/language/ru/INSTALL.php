@@ -106,7 +106,7 @@ $LNG['step4_desc']            = 'Для создания учетной запи
 $LNG['step4_admin_name']      = 'Логин:';
 $LNG['step4_admin_name_desc'] = 'От 3 до 20 символов.';
 $LNG['step4_admin_pass']      = 'Пароль:';
-$LNG['step4_admin_pass_desc'] = 'От 6 до 30 символов.';
+$LNG['step4_admin_pass_desc'] = 'От 15 до 128 символов.';
 $LNG['step4_admin_mail']      = 'Адрес электронной почты:';
 
 $LNG['step6_head']            = 'Поздравляем!';

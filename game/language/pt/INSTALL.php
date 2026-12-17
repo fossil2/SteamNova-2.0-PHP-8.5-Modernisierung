@@ -110,7 +110,7 @@ $LNG['step4_desc']				= 'O assistente de instalação vai agora criar uma conta 
 $LNG['step4_admin_name']		= 'Nome de Usário de Administrador:';
 $LNG['step4_admin_name_desc']	= 'Escreva o nome de usário com o comprimento de 3 a 20 caracteres';
 $LNG['step4_admin_pass']		= 'Password de Administrador:';
-$LNG['step4_admin_pass_desc']	= 'Escreva uma password com o comprimento de 6 a 30 caracteres';
+$LNG['step4_admin_pass_desc']	= 'Escreva uma password com o comprimento de 15 a 128 caracteres';
 $LNG['step4_admin_mail']		= 'E-mail de contato:';
 
 $LNG['step6_head']				= 'Instalação concluida!';

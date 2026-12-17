@@ -10,6 +10,10 @@ function registerSubmit() {
     const $button = $('#registerButton');
     const $messages = $('#registerMessages');
 
+    if (window.SteamNovaPasswords && !window.SteamNovaPasswords.validate($form[0])) {
+        return;
+    }
+
     const serverError = $form.attr('data-error-message');
     const captchaEnabled = $form.attr('data-recaptcha-enabled') === '1';
 
@@ -157,6 +161,7 @@ function registerSubmit() {
 
 <!-- ========================================= -->
 <!-- STEAMNOVA 2.0 REGISTER - U700 DESIGN       -->
+<script src="scripts/base/password-feedback.js?v=2d1" defer></script>
 <!-- FIX 015 - Sichere Registrierung          -->
 <!-- ========================================= -->
 
@@ -229,14 +234,14 @@ function registerSubmit() {
                    type="password"
                    name="password"
                    class="u700-input"
-                   autocomplete="new-password">
+                   autocomplete="new-password" data-password-reveal required>
 
             <small class="u700-note">
                 {$registerPasswordDesc}
             </small>
 
             <label for="password2">{$LNG.registerPassword} (2x)</label>
-            <input id="password2" type="password" name="password2" class="u700-input" autocomplete="new-password" required>
+            <input id="password2" type="password" name="password2" class="u700-input" autocomplete="new-password" data-password-confirm="password" data-password-reveal required>
 
             <!-- E-Mail -->
             <label for="email">

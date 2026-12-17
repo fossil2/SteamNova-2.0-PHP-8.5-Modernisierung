@@ -679,9 +679,18 @@ switch ($mode) {
                 require 'includes/config.php';
                 require 'includes/vars.php';
 
-                if (!CsrfService::checkPost('install-admin') || !PlayerUtil::isNameValid($username) || !PlayerUtil::isMailValid($mail) || strlen($mail) > 64 || PasswordService::validateNew($password) !== null || $password !== $password2) {
+                $validCsrf = CsrfService::checkPost('install-admin');
+                $passwordError = PasswordService::validateNew($password);
+                if (!$validCsrf || !PlayerUtil::isNameValid($username) || !PlayerUtil::isMailValid($mail) || strlen($mail) > 64 || $passwordError !== null || $password !== $password2) {
+                    $de = $LNG->getLanguage() === 'de';
+                    $message = $de ? 'Ungültige Eingabe. Bitte Angaben prüfen.' : 'Invalid input. Please check your entries.';
+                    if ($validCsrf && $passwordError !== null) {
+                        $message = $de ? 'Das Passwort muss 15 bis 128 Zeichen lang sein.' : 'The password must contain 15 to 128 characters.';
+                    } elseif ($validCsrf && $password !== $password2) {
+                        $message = $de ? 'Die Passwörter stimmen nicht überein.' : 'The passwords do not match.';
+                    }
                     $template->assign(array(
-                        'message'   => $LNG->getLanguage() === 'de' ? 'Ungültige Eingabe. Passwort: 15–128 Zeichen, zweimal identisch.' : 'Invalid input. Password: 15–128 characters, enter twice.',
+                        'message'   => $message,
                         'username'  => $username,
                         'mail'      => $mail,
                     ));

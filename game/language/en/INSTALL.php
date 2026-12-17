@@ -109,7 +109,7 @@ $LNG['step4_desc']				= 'The installation wizard will now create an administrato
 $LNG['step4_admin_name']		= 'Use name of Administrator:';
 $LNG['step4_admin_name_desc']	= 'Type the name to use with the length of 3 to 20 characters';
 $LNG['step4_admin_pass']		= 'Password of Administrator:';
-$LNG['step4_admin_pass_desc']	= 'Type a password with a length of 6 to 30 characters';
+$LNG['step4_admin_pass_desc']	= 'Type a password with a length of 15 to 128 characters';
 $LNG['step4_admin_mail']		= 'Contact E-mail:';
 
 $LNG['step6_head']				= 'Installation completed!';

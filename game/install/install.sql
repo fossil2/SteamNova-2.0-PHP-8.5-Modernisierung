@@ -1431,11 +1431,10 @@ INSERT INTO `%PREFIX%cronjobs` (`cronjobID`, `name`, `isActive`, `min`, `hours`,
 (NULL, 'inactive', 1, '30', '1', '*', '*', '0,3,6', 'InactiveMailCronjob', 0, NULL),
 (NULL, 'databasedump', 1, '30', '1', '*', '*', '1', 'DumpCronjob', 0, NULL),
 (NULL,'Asteroids', 1, '*', '*', '*', '*', '*', 'AsteroidsCronjob', 1532144700, NULL),
-(NULL, 'tracking', 1, FLOOR(RAND() * 60), FLOOR(RAND() * 24), '*', '*', '0', 'TrackingCronjob', 0, NULL),
-(NULL, 'fleet_engine', 1, '*', '2', '*', '*', '*', 'cron_fleet_engine', 0, NULL),
-(NULL, 'aiboteconomy', 1, '*/5', '*', '*', '*', '*', 'cron_bot_economy', 0, NULL),
-(NULL, 'aibotactions', 1, '*/5', '*', '*', '*', '*', 'cron_bot_actions', 0, NULL),
-(NULL, 'aialien', 0, '*/5', '*', '*', '*', '*', 'cron_ai_alien', 0, NULL);
+(9, 'fleet_engine', 1, '*', '2', '*', '*', '*', 'cron_fleet_engine', 0, NULL),
+(10, 'aiboteconomy', 1, '*/5', '*', '*', '*', '*', 'cron_bot_economy', 0, NULL),
+(11, 'aibotactions', 1, '*/5', '*', '*', '*', '*', 'cron_bot_actions', 0, NULL),
+(12, 'aialien', 0, '*/5', '*', '*', '*', '*', 'cron_ai_alien', 0, NULL);
 
 
 

@@ -32,16 +32,16 @@
 	<tr>
 	    <td>{$LNG.op_old_pass}</td>
 	    <td>
-				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="password" size="20" type="password" autocomplete="current-password">
+				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="password" size="20" type="password" autocomplete="current-password" data-password-reveal>
 			</td>
 	</tr>
 	<tr>
 	    <td>{$LNG.op_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword" size="20" maxlength="128" type="password" autocomplete="new-password"></td>
+	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" id="settings-new-password" name="newpassword" size="20" type="password" autocomplete="new-password" data-password-reveal></td>
 	</tr>
 	<tr>
 	    <td>{$LNG.op_repeat_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="newpassword2" size="20" maxlength="128" type="password" autocomplete="new-password" class="autocomplete"></td>
+	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" id="settings-new-password-repeat" name="newpassword2" size="20" type="password" autocomplete="new-password" data-password-confirm="settings-new-password" data-password-optional data-password-reveal></td>
 	</tr>
 	<tr>
 	    <td><a title="{$LNG.op_email_adress_descrip}">{$LNG.op_email_adress}</a></td>
@@ -166,4 +166,5 @@
 		</tbody>
 	</table>
 	</form>
+<script src="scripts/base/password-feedback.js?v=2d1" defer></script>
 {/block}

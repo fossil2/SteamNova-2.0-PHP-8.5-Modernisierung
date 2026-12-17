@@ -644,7 +644,6 @@ $LNG['mu_vaild_users']                                  = 'Actividad de Usuarios
 $LNG['mu_news']						= 'Noticias';
 $LNG['mu_multiip_page']					= 'Multi IP';
 $LNG['mu_clear_cache']                                  = 'Limpiar Cache';
-$LNG['mu_vertify'] 					= 'Verificar el contenido del juego';
 $LNG['mu_cronjob']					= 'Trabajos Cron';
 $LNG['mu_logs'] 					= 'Registro de Acciones';
 $LNG['mu_giveaway']					= 'Regalos';
@@ -654,22 +653,6 @@ $LNG['mu_asteroids']                = 'Mod asteróide';
 
 
 
-$LNG['vt_error'] 					= 'Hashfile no está disponible! - Realizar una actualización';
-$LNG['vt_fail'] 					= 'Los archivos modificados';
-$LNG['vt_info'] 					= 'Esta lista contiene los archivos que han sido modificados y no coincidir con el original.<br> Si usted no ha cambiado el juego en sí se debe reemplazar los archivos con los originales';
-$LNG['vt_head']						= 'Revisar los Archivos del Juego';
-$LNG['vt_filephp']					= 'Archivos-PHP';
-$LNG['vt_filetpl']					= 'Archivos-Template';
-$LNG['vt_filecss']					= 'Archivos-Style';
-$LNG['vt_filejs']					= 'Archivos-Javascript';
-$LNG['vt_fileimg']					= 'Archivos-Imagen';
-$LNG['vt_filehtaccess']					= 'Archivos-htaccess';
-$LNG['vt_all']						= 'Comprobar todos los Archivos';
-$LNG['vt_fileok']					= 'Archivos OK';
-$LNG['vt_filefail']					= 'Archivos Modificados ';
-$LNG['vt_filenew']					= 'Archivos Nuevos';
-$LNG['vt_fileerror']					= 'Error';
-$LNG['vt_loadfile']					= 'Cargar Lista de Archivos';
 
 //###########################################################//
 
@@ -1203,7 +1186,6 @@ $LNG['cronName_statistic']		= 'Estadisticas';
 $LNG['cronName_daily']			= 'Tareas Diarias';
 $LNG['cronName_cleaner']			= 'Eliminar Archivos Antiguos';
 $LNG['cronName_inactive']		= 'Eliminar Inactivos';
-$LNG['cronName_tracking']		= 'Enviar Estadísticas globales del servidor.';
 $LNG['cronName_databasedump']	= 'Copia de Seguridad-Base de Datos';
 
 

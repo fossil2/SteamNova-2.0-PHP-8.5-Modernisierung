@@ -111,7 +111,7 @@ $LNG['step4_desc']				= 'Kurulum sihirbazi şimdi sizin için admin hesabı yara
 $LNG['step4_admin_name']		= 'Admin-kullanıcı adı:';
 $LNG['step4_admin_name_desc']	= '3-20 karakter arası kullanıcı adı giriniz.';
 $LNG['step4_admin_pass']		= 'Admin şifresi:';
-$LNG['step4_admin_pass_desc']	= '6-30 karakter arasi şifre giriniz';
+$LNG['step4_admin_pass_desc']	= '15-128 karakter arasi şifre giriniz';
 $LNG['step4_admin_mail']		= 'E-mail adresi:';
 
 $LNG['step6_head']				= 'Kurulum başaru ile tamamlandı!';

@@ -78,11 +78,6 @@ $(document).ready(function(){
       <a class="d-flex w-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=stats" >{$LNG.mu_stats_options}</a>
     </li>
     {/if}
-		{if allowedTo('ShowVertifyPage')}
-    <li class="d-flex {if $currentPage == 'vertify'}menu-active{/if}">
-      <a class="d-flexw-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=vertify" >{$LNG.mu_vertify}</a>
-    </li>
-    {/if}
 		{if allowedTo('ShowCronjobPage')}
     <li class="d-flex {if $currentPage == 'cronjob'}menu-active{/if}">
       <a class="d-flex w-100 h-100 p-1  text-decoration-none text-white fs-6" href="?page=cronjob" >{$LNG.mu_cronjob}</a>

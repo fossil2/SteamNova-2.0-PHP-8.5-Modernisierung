@@ -104,7 +104,7 @@ $LNG['step4_desc']				= 'Der Installationsassistent erstellt nun ein Administrat
 $LNG['step4_admin_name']		= 'Benutzername des Administrators:';
 $LNG['step4_admin_name_desc']	= 'Bitte gib einen Benutzernamen mit einer Länge von 3 bis 20 Zeichen ein.';
 $LNG['step4_admin_pass']		= 'Administrator-Passwort:';
-$LNG['step4_admin_pass_desc']	= 'Bitte gib ein Passwort mit einer Länge von 6 bis 30 Zeichen ein.';
+$LNG['step4_admin_pass_desc']	= 'Bitte gib ein Passwort mit einer Länge von 15 bis 128 Zeichen ein.';
 $LNG['step4_admin_mail']		= 'Kontakt-E-Mail-Adresse:';
 
 $LNG['step6_head']				= 'Herzlichen Glückwunsch!';

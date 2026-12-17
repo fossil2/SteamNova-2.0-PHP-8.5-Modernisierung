@@ -597,29 +597,12 @@ $LNG['mu_vaild_users']                 = 'Активация игроков';
 $LNG['mu_news']                        = 'Новости';
 $LNG['mu_multiip_page']                = 'Мультиаккаунты';
 $LNG['mu_clear_cache']				   = 'Очистить кэш';
-$LNG['mu_vertify']                     = 'Сверить хэши файлов';
 $LNG['mu_cronjob']                     = 'Планировщик задач';
 $LNG['mu_logs']                        = 'Логи';
 $LNG['mu_giveaway']                    = 'Подарки';
 $LNG['mu_disclaimer']                  = 'Контакты';
 $LNG['mu_dump']                        = 'Резервное копирование БД';
 
-$LNG['vt_error']                       = 'Хэш файл не доступен. Выполните обновление.';
-$LNG['vt_fail']                        = 'Измененные файлы';
-$LNG['vt_info']                        = 'Это список файлов, которые содержат изменения и не соответствуют оригиналу.<br>Если Вы не меняли содержимое файлов, рекомендуется заменить файлы оригинальными.';
-$LNG['vt_head']                        = 'Проверка файлов игры';
-$LNG['vt_filephp']                     = 'Файлы PHP';
-$LNG['vt_filetpl']                     = 'Файлы шаблона';
-$LNG['vt_filecss']                     = 'Файлы CSS';
-$LNG['vt_filejs']                      = 'Файлы Javascript';
-$LNG['vt_fileimg']                     = 'Файлы изображений';
-$LNG['vt_filehtaccess']                = 'Файлы htaccess';
-$LNG['vt_all']                         = 'Проверить все файлы';
-$LNG['vt_fileok']                      = 'Файлы без изменений';
-$LNG['vt_filefail']                    = 'Файлы с изменениями';
-$LNG['vt_filenew']                     = 'Новые файлы';
-$LNG['vt_fileerror']                   = 'Ошибка';
-$LNG['vt_loadfile']                    = 'Загрузить список файлов';
 
 // Кэш
 $LNG['cc_cache_clear']				   = 'Кэш очищен.';
@@ -1151,7 +1134,6 @@ $LNG['cronName_statistic']          = 'Статистика';
 $LNG['cronName_daily']              = 'Ежедневные задачи';
 $LNG['cronName_cleaner']            = 'Удаление старых файлов';
 $LNG['cronName_inactive']           = 'Удаление неактивных игроков';
-$LNG['cronName_tracking']           = 'Отправление статистики Глобальному серверу';
 $LNG['cronName_databasedump']       = 'Резервное копирование БД';
 
 $LNG['cronjob_id']                     = 'ID';

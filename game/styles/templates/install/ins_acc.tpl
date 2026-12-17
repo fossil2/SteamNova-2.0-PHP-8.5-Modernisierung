@@ -13,10 +13,10 @@
 			</tr>
 			<tr>
 				<td class="transparent left"><p>{$LNG.step4_admin_pass}</p><p class="desc">{$LNG.step4_admin_pass_desc}</p></td>
-				<td class="transparent"><input type="password" name="password" value="" autocomplete="new-password" size="30" minlength="15" required>
+				<td class="transparent"><input type="password" id="install-password" name="password" value="" autocomplete="new-password" size="30" data-password-reveal required>
                 <small>15–128</small></td>
 			</tr>
-			<tr><td class="transparent left">{$LNG.step4_admin_pass} (2x)</td><td class="transparent"><input type="password" name="password2" autocomplete="new-password" size="30" minlength="15" required></td></tr>
+			<tr><td class="transparent left">{$LNG.step4_admin_pass} (2x)</td><td class="transparent"><input type="password" id="install-password-repeat" name="password2" autocomplete="new-password" size="30" data-password-confirm="install-password" data-password-reveal required></td></tr>
 			<tr>
 				<td class="transparent left"><p>{$LNG.step4_admin_mail}</p></td>
 				<td class="transparent"><input type="text" name="email" value="{$mail|default:''|escape:'htmlall'}" size="30"></td>
@@ -28,4 +28,5 @@
 		</form>
 	</td>
 </tr>
+<script src="../scripts/base/password-feedback.js?v=2d1" defer></script>
 {include file="ins_footer.tpl"}

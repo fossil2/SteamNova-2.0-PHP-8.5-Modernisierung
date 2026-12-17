@@ -42,7 +42,7 @@ class HTTPRequest
 			));
 
 			$this->content	= curl_exec($this->ch);
-			curl_close($this->ch);
+			$this->ch = null;
 		}
 	}
 
