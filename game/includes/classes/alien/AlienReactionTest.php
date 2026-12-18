@@ -178,6 +178,52 @@ final class AlienReactionTest
                 'none' => 'alien_reaction_none',
             ];
             $body = sprintf($text('alien_reaction_test'), $coord, $level, $text($messages[$outcome]));
+            if ($outcome === 'counterattack') {
+                try {
+                    // The reaction switch and the launch permission are independent.
+                    // Queue even in simulation-only mode; the cron/launcher decides
+                    // whether an actual fleet may start. Never start a fleet here.
+                    $config = $db->selectSingle(
+                        'SELECT alien_attacks_enabled FROM %%ALIEN_SETTINGS%% WHERE universe = :universe',
+                        [':universe' => $universe]
+                    );
+                    if (!is_array($config) || (int)($config['alien_attacks_enabled'] ?? 0) !== 1) {
+                        $body .= ' ' . $text('alien_counterattack_disabled');
+                    } else {
+                        require_once ROOT_PATH . 'includes/classes/alien/AlienCounterAttack.php';
+                        require_once ROOT_PATH . 'includes/classes/alien/AlienCounterAttackQueue.php';
+                        $simulation = AlienCounterAttack::simulate(
+                            $db, $universe, $attackerId, $startPlanetId, $level, (int)$event['id']
+                        );
+                        if (!is_array($simulation) || empty($simulation['fleet'])
+                            || ($simulation['simulation'] ?? null) !== true
+                            || ($simulation['fleet_start_allowed'] ?? null) !== false
+                            || empty($simulation['preflight']['event_active'])
+                            || empty($simulation['preflight']['target_verified'])) {
+                            $body .= ' ' . $text('alien_counterattack_not_scheduled');
+                            error_log('[ALIEN COUNTERATTACK REACTION] Invalid simulation or preflight; event='
+                                . (int)$event['id'] . ' target=' . $startPlanetId);
+                        } else {
+                            $queued = AlienCounterAttackQueue::enqueue(
+                                $db, $universe, (int)$event['id'], $reportId,
+                                $attackerId, $startPlanetId, $level, $simulation
+                            );
+                            if ($queued !== null) {
+                                // Pass the initial simulation to freeze the announced type.
+                                $body .= ' ' . sprintf($text('alien_counterattack_queued'),
+                                    $english ? $simulation['type_en'] : $simulation['type_de']);
+                            } else {
+                                $body .= ' ' . $text('alien_counterattack_not_scheduled');
+                            }
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // A failed optional counterattack must not interrupt combat or
+                    // retry the already reserved reaction and risk double launches.
+                    error_log('[ALIEN COUNTERATTACK REACTION] ' . $e->getMessage());
+                    $body .= ' ' . $text('alien_counterattack_not_scheduled');
+                }
+            }
             // Bei "Keine Reaktion" einen der acht Sprueche des Alien-Rates senden.
             if ($outcome === 'none') {
                 $title = $text('alien_none_title');

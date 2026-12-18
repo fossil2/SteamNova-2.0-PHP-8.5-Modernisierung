@@ -46,6 +46,9 @@ $LNG['alien_energy_sabotage_session_missing'] = 'Admin-Sitzung nicht verfügbar 
 // Spielnachrichten: Reaktionsauswahl (TEST-Hinweise bleiben vorläufig)
 $LNG['alien_reaction_title'] = 'ALIEN-INVASION – Nachricht des Alien-Rates';
 $LNG['alien_reaction_counterattack'] = 'Der Hohe Alien-Rat wurde über euren Angriff informiert. Unsere Kommandanten prüfen mögliche Vergeltungsmaßnahmen. Seid wachsam, Erdlinge! Eure Aktionen bleiben nicht unbeantwortet.';
+$LNG['alien_counterattack_queued'] = 'Gegenangriff eingeplant: %s. Ob eine echte Flotte startet, richtet sich nach den Servereinstellungen.';
+$LNG['alien_counterattack_disabled'] = 'Gegenangriffe sind derzeit deaktiviert.';
+$LNG['alien_counterattack_not_scheduled'] = 'Es konnte kein Gegenangriff eingeplant werden.';
 $LNG['alien_reaction_sabotage'] = 'Eine mögliche Energiesabotage wurde ausgewählt.';
 $LNG['alien_reaction_bonus'] = 'Ein möglicher zeitweiliger Produktionsbonus wurde ausgewählt.';
 $LNG['alien_reaction_resources'] = 'Ein möglicher Rohstofffund wurde ausgewählt.';

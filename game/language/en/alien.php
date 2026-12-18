@@ -59,6 +59,9 @@ $LNG['alien_energy_sabotage_session_missing'] = 'Admin session unavailable – s
 // Player messages: Alien reactions
 $LNG['alien_reaction_title'] = 'ALIEN INVASION – Message from the Alien Council';
 $LNG['alien_reaction_counterattack'] = 'The High Alien Council has been informed of your attack. Our commanders are considering possible retaliation. Stay alert, Earthlings! Your actions will not go unanswered.';
+$LNG['alien_counterattack_queued'] = 'Counterattack queued: %s. Whether an actual fleet launches depends on the server settings.';
+$LNG['alien_counterattack_disabled'] = 'Counterattacks are currently disabled.';
+$LNG['alien_counterattack_not_scheduled'] = 'No counterattack could be scheduled.';
 $LNG['alien_reaction_sabotage'] = 'Possible energy sabotage was selected.';
 $LNG['alien_reaction_bonus'] = 'A possible temporary production bonus was selected.';
 $LNG['alien_reaction_resources'] = 'A possible resource discovery was selected.';
