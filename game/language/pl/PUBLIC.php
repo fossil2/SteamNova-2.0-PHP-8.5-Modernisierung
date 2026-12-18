@@ -120,27 +120,6 @@ $LNG['vertifyNoUserFound']			= 'Niepoprawne zapytanie!';
 $LNG['vertifyAdminMessage']			= 'Użytkownik "%s" został aktywowany!';
 
 
-//lostpassword
-$LNG['passwordInfo']				= 'Jeśli zapomniałeś hasła, musisz podać nazwę użytkownika i adres e-mail, użyty podczas rejestracji lub aktywny w profilu.';
-$LNG['passwordUsername']			= 'Nazwa użytkownika';
-$LNG['passwordMail']				= 'e-mail';
-$LNG['passwordCaptcha']				= 'Kod';
-$LNG['passwordSubmit']				= 'Wyślij';
-$LNG['passwordErrorUsernameEmpty']	= 'Nie podałeś nazwy użytkownika!';
-$LNG['passwordErrorMailEmpty']		= 'Nie podałeś adresu e-mail!';
-$LNG['passwordErrorUnknown']		= 'Nie można znaleźć użytkownika o takim adresie e-mail lub nazwie użytkownika.';
-$LNG['passwordErrorOnePerDay']		= 'W ciągu ostatnich 24h zostało zmienione hasło użytkownika. Pamiętaj, że hasło możesz zmienić raz na dobę';
-
-$LNG['passwordValidMailTitle']		= 'Przypomnienie hasła dla strony: %s';
-$LNG['passwordValidMailSend']		= 'Otrzymasz maila z informacjami, co dalej.';
-
-$LNG['passwordValidInValid']		= 'Niepoprawne zapytanie!';
-$LNG['passwordChangedMailSend']		= 'Wkrótce otrzymasz e-maila z nowym hasłem.';
-$LNG['passwordChangedMailTitle']	= 'Nowe hasło: %s';
-
-$LNG['passwordBack']				= 'Wróć';
-$LNG['passwordNext']				= 'Dalej';
-
 //case default
 $LNG['login_error_1'] = "E-mail nie został wprowadzony!";
 $LNG['login_error_2'] = "Hasło nie zostało wprowadzone!";

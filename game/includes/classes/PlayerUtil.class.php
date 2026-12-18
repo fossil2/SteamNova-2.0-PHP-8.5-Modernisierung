@@ -498,6 +498,11 @@ class PlayerUtil
 			':userId'	=> $userId
 		));
 
+        // Revoke authorizations for the deleted identity.
+        $db->delete('DELETE FROM %%SESSION%% WHERE userID=:id', [':id'=>$userId]);
+        $db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id=:id', [':id'=>$userId]);
+        $db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID=:id', [':id'=>$userId]);
+
 		$sql	= 'DELETE FROM %%USER_POINTS%% WHERE id_owner = :userId;';
 		$db->delete($sql, array(
 			':userId'	=> $userId,

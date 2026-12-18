@@ -14,6 +14,7 @@ $(function () {
         $button.prop('disabled', true);
         $.ajax({type: 'POST', url: 'index.php?page=login&mode=validate&ajax=1', dataType: 'json',
             data: {userEmail: $('#userEmail').val(), password: $('#password').val(),
+                remember: $('#rememberPlayer').is(':checked') ? '1' : '0',
                 g_recaptcha_response: response, csrfToken: $('#csrfToken').val(), universe: $('#universe').val()},
             success: function (data) {
                 if (data.status === 'redirect') { location.href = 'game.php'; return; }
@@ -81,6 +82,9 @@ $(function () {
                 <div class="g-recaptcha" data-sitekey="{$recaptchaPublicKey}"></div>
             {/if}
 
+            {if $rememberEnabled}
+                <label><input id="rememberPlayer" type="checkbox" name="remember" value="1"> {if $lang == 'de'}Angemeldet bleiben (30 Tage, nur Spieler){else}Remember me (30 days, players only){/if}</label>
+            {/if}
             <div id="loginMessages" role="alert" class="text-danger"></div>
 
             <button id="loginButton"
@@ -91,6 +95,7 @@ $(function () {
 
         </form>
 
+        {if $mailEnable}<a href="index.php?page=lostPassword&amp;uni={$UNI|escape:'html'}">{if $lang == 'de'}Passwort vergessen?{else}Forgot password?{/if}</a>{/if}
         <span class="u700-note">{$loginInfo}</span>
     </div>
 

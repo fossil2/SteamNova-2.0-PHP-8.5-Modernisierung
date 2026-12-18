@@ -12,6 +12,9 @@ final class RateLimiter
             'login' => [50, 10],
             'admin' => [30, 5],
             'register' => [10, 10],
+            'recovery_request' => [15, 3],
+            'recovery_redeem' => [20, 5],
+            'remember' => [100, 10],
             default => throw new InvalidArgumentException('Unknown attempt scope.'),
         };
         $keys = [hash('sha256', $scope . ':ip:' . $ip) => $ipLimit];

@@ -116,27 +116,6 @@ $LNG['vertifyNoUserFound']			= 'Ungültiger Anfrage!';
 $LNG['vertifyAdminMessage']			= 'Der Username "%s" wurder aktiviert!';
 
 
-//lostpassword
-$LNG['passwordInfo']				= 'Wenn du dein Kennwort vergessen hast, musst du den Benutzernamen und die E-Mail-Adresse angeben, die du in deinem Profil hinterlegt hast. Wenn du die Daten nicht mehr weißt, wende dich an den Gameadministrator.';
-$LNG['passwordUsername']			= 'Benutzernamen';
-$LNG['passwordMail']				= 'E-Mail';
-$LNG['passwordCaptcha']				= 'Sicherheitscode';
-$LNG['passwordSubmit']				= 'Absenden';
-$LNG['passwordErrorUsernameEmpty']	= 'Du hast keinen Benuternamen angegeben!';
-$LNG['passwordErrorMailEmpty']		= 'Du hast keine E-Mail-Adresse angegeben!';
-$LNG['passwordErrorUnknown']		= 'Es könnte kein Benutzterkonto mit den Daten gefunden werden.';
-$LNG['passwordErrorOnePerDay']		= 'Das Kennwort für dieses Benutzerkonto wurde in den letzten 24 Stunden bereits einmal angefordert. Aus Sicherheitsgründen kann das Kennwort eines Benutzers nur einmal pro Tag angefordert werden. Sie können das Kennwort für dieses Benutzerkonto in 24 Stunde(n) erneut anfordern. ';
-
-$LNG['passwordValidMailTitle']		= 'Kennwort vergessen auf der Website: %s';
-$LNG['passwordValidMailSend']		= 'Du erhälst in Kürze eine E-Mail mit weiteren Informationen.';
-
-$LNG['passwordValidInValid']		= 'Ungültiger Anfrage!';
-$LNG['passwordChangedMailSend']		= 'Du erhälst in Kürze eine E-Mail mit deinem neuen Kennwort.';
-$LNG['passwordChangedMailTitle']	= 'Neues Kennwort auf der Website: %s';
-
-$LNG['passwordBack']				= 'Zurück';
-$LNG['passwordNext']				= 'Weiter';
-
 //case default
 $LNG['login_error_1'] = "E-Mail wurde nicht eingegeben!";
 $LNG['login_error_2'] = "Passwort wurde nicht eingegeben!";

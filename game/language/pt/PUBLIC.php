@@ -117,27 +117,6 @@ $LNG['vertifyNoUserFound']			= 'Invalid Request!';
 $LNG['vertifyAdminMessage']			= 'The username "%s" has enabled!';
 
 
-//lostpassword
-$LNG['passwordInfo']				= 'If you have forgotten your password, you must specify the user name and the E-Mail address that you have entered in your account.';
-$LNG['passwordUsername']			= 'Username';
-$LNG['passwordMail']				= 'E-Mail';
-$LNG['passwordCaptcha']				= 'Security code';
-$LNG['passwordSubmit']				= 'Submit';
-$LNG['passwordErrorUsernameEmpty']	= 'You have no specified the Username!';
-$LNG['passwordErrorMailEmpty']		= 'You have specified an unknown email address!';
-$LNG['passwordErrorUnknown']		= 'It could not be found with the account data.';
-$LNG['passwordErrorOnePerDay']		= 'Password for this user account in the last 24 hours previously requested. You can only request the password for this user account in  next 24 hours. ';
-
-$LNG['passwordValidMailTitle']		= 'Forgot my password on the website: %s';
-$LNG['passwordValidMailSend']		= 'You will receive an email shortly with further information.';
-
-$LNG['passwordValidInValid']		= 'Invalid Request!';
-$LNG['passwordChangedMailSend']		= 'You will receive an email shortly with your new password.';
-$LNG['passwordChangedMailTitle']	= 'New password on the website: %s';
-
-$LNG['passwordBack']				= 'Back';
-$LNG['passwordNext']				= 'Next';
-
 //case default
 $LNG['login_error_1'] = "E-mail não inserido!";
 $LNG['login_error_2'] = "Senha não digitada!";

@@ -6,16 +6,16 @@ error_reporting(E_ALL);
 set_error_handler(static function ($n,$m,$f,$l) { throw new ErrorException($m,0,$n,$f,$l); });
 $path = sys_get_temp_dir() . '/steamnova-session-test-' . bin2hex(random_bytes(8));
 mkdir($path,0700); mkdir($path.'/sessions',0700);
-define('CACHE_PATH',$path.'/'); define('SESSION_LIFETIME',7200); define('MODE','LOGIN'); define('HTTP_ROOT','/'); define('HTTPS',false); define('PREVENT_MULTISESSIONS',false);
+define('AUTH_USR',0); define('CACHE_PATH',$path.'/'); define('SESSION_LIFETIME',7200); define('MODE','LOGIN'); define('HTTP_ROOT','/'); define('HTTPS',false); define('PREVENT_MULTISESSIONS',false);
 class Database {
     private static ?self $db=null;
-    public array $rows=[];
+    public array $rows=[], $account=[];
     private int $affected=0;
     public static function get():self {return self::$db ??=new self();}
     public function transaction(callable $fn):mixed { $old=$this->rows; try{return $fn($this);}catch(Throwable $e){$this->rows=$old;throw $e;} }
     public function insert($sql,$p):bool { $this->rows[$p[':id']]=['uid'=>$p[':uid'],'created'=>$p[':created'],'seen'=>$p[':seen']]; return true; }
     public function delete($sql,$p):bool { unset($this->rows[$p[':id']]);return true; }
-    public function selectSingle($sql,$p,$field=false):mixed { $r=$this->rows[$p[':id']]??null; return $r && $r['uid']===$p[':uid'] && $r['created']>$p[':created'] && $r['seen']>$p[':seen'] ? ['sessionID'=>$p[':id']] : false; }
+    public function selectSingle($sql,$p,$field=false):mixed { if(str_contains($sql,'%%USERS%%')){return $p[':uid']===42 && $p[':uni']===1 ? $this->account : false;} $r=$this->rows[$p[':id']]??null; return $r && $r['uid']===$p[':uid'] && $r['created']>$p[':created'] && $r['seen']>$p[':seen'] ? ['sessionID'=>$p[':id']] : false; }
     public function update($sql,$p):bool { $this->affected=0; if(isset($p[':new'],$this->rows[$p[':old']])){$this->rows[$p[':new']]=$this->rows[$p[':old']];unset($this->rows[$p[':old']]);$this->affected=1;} elseif(isset($p[':id'],$this->rows[$p[':id']])){$this->rows[$p[':id']]['seen']=$p[':seen'];$this->affected=1;} return true; }
     public function rowCount():int{return $this->affected;}
 }
@@ -37,7 +37,15 @@ try {
     $_SERVER['REQUEST_METHOD']='POST'; $_POST=['csrfToken'=>[$t]]; ok(!CsrfService::checkPost('login'),'Array rejected');
     $_POST=['csrfToken'=>$t]; $_SESSION['csrf_v2']['login']['expires']=time()-1; ok(!CsrfService::checkPost('login'),'Expired CSRF rejected');
     $s->save(); ok(Database::get()->rows===[],'Guest has no DB authorization');
-    $s->authenticate(42,8); $id=session_id();
+    $hash=PasswordService::hashNew('A long session password!');
+    Database::get()->account=['password'=>$hash,'authlevel'=>0,'is_bot'=>0,'is_alien_npc'=>0,'bana'=>0];
+    try { $s->authenticate(42,8,'stale hash',1,true); throw new LogicException('Expected stale authentication failure'); }
+    catch(RuntimeException $e){ok($e->getMessage()==='Account changed before session registration.' && Database::get()->rows===[],'Stale password cannot create session');}
+    Database::get()->account['authlevel']=3;
+    try { $s->authenticate(42,8,$hash,1,true); throw new LogicException('Expected role rejection'); }
+    catch(RuntimeException $e){ok($e->getMessage()==='Account changed before session registration.' && Database::get()->rows===[],'Remember restoration cannot authorize privileged account');}
+    Database::get()->account['authlevel']=0;
+    $s->authenticate(42,8,$hash,1,true); $id=session_id();
     ok($id!==$guest && $s->isValidSession() && $s->userId===42 && $s->planetId===8,'Login rotates ID and binds account');
     ok(!isset($_SESSION['csrf_v2']) && $s->adminAccess===0,'Login clears guest CSRF and admin rights');
     $s->elevateAdmin(); $adminId=session_id();

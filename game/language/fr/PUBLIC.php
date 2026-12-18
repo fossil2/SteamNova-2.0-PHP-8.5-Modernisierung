@@ -102,27 +102,6 @@ $LNG['registerWelcomePMText']		= 'Bienvenue sur %s! D\'abord vous devez construi
 $LNG['vertifyNoUserFound']			= 'Requête invalide!';
 $LNG['vertifyAdminMessage']			= 'Le login "%s" est actif!';
 
-//lostpassword
-$LNG['passwordInfo']				= 'Si vous avez oublié votre mot de passe, vous devez spécifier le login et l\'adresse e-Mail que vous avez renseigné lors de la création de votre compte.';
-$LNG['passwordUsername']			= 'login';
-$LNG['passwordMail']				= 'E-Mail';
-$LNG['passwordCaptcha']				= 'Code de sécurité';
-$LNG['passwordSubmit']				= 'Envoyer';
-$LNG['passwordErrorUsernameEmpty']	= 'Vous n\'avez pas spécifié le login!';
-$LNG['passwordErrorMailEmpty']		= 'Vous avez spécifié une adresse électronique inconnue!';
-$LNG['passwordErrorUnknown']		= 'Votre compte n\'a pas pu être trouvé avec les donnéces fournies (veuillez contrôller les champs renseignécs).';
-$LNG['passwordErrorOnePerDay']		= 'Le mot de passe de ce compte a été demandé 24 heures avant. Vous ne pouvez donc pas demander de mot de passe pour ce compte pendant les prochaines 24 heures.';
-
-$LNG['passwordValidMailTitle']		= 'J\'ai oublié mon mot de passe: %s';
-$LNG['passwordValidMailSend']		= 'Vous recevrez sous peu un e-mail contenant des informations complémentaires.';
-
-$LNG['passwordValidInValid']		= 'Requête invalide!';
-$LNG['passwordChangedMailSend']		= 'Vous recevrez sous peu un e-mail contenant votre mot de passe.';
-$LNG['passwordChangedMailTitle']	= 'Votre nouveau mot de passe: %s';
-
-$LNG['passwordBack']				= 'Retour';
-$LNG['passwordNext']				= 'Suivant';
-
 //case default
 
 $LNG['login_error_1'] = "E-mail non saisi !";

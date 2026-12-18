@@ -28,7 +28,9 @@ class ShowLogoutPage extends AbstractGamePage
 
 	function show()
 	{
-		Session::load()->delete();
+		require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
+		try { RememberService::forgetBrowser(); }
+		finally { Session::load()->delete(); }
 		// $this->display('page.logout.default.tpl');
 		header('Location: ./index.php');
 		exit();

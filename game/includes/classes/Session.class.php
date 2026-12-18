@@ -95,7 +95,7 @@ class Session
         $this->data[$name] = $value;
     }
 
-    public function authenticate(int $userId, int $planetId = 0): void
+    public function authenticate(int $userId, int $planetId = 0, #[SensitiveParameter] ?string $expectedHash = null, ?int $universe = null, bool $ordinaryOnly = false): void
     {
         if ($userId <= 0 || session_status() !== PHP_SESSION_ACTIVE || $this->deleted) {
             throw new LogicException('Cannot authenticate session.');
@@ -105,7 +105,13 @@ class Session
         $this->data = [];
         if (!session_regenerate_id(true)) { throw new RuntimeException('Cannot rotate session.'); }
         $now = time();
-        Database::get()->transaction(function ($db) use ($old, $userId, $now): void {
+        Database::get()->transaction(function ($db) use ($old, $userId, $now, $expectedHash, $universe, $ordinaryOnly): void {
+            if ($expectedHash !== null) {
+                $row = $db->selectSingle('SELECT password,authlevel,is_bot,is_alien_npc,bana FROM %%USERS%% WHERE id=:uid AND universe=:uni FOR UPDATE', [':uid'=>$userId,':uni'=>$universe]);
+                if (!$row || !hash_equals($expectedHash,$row['password']) || (int)$row['is_bot']!==0 || (int)$row['is_alien_npc']!==0 || (int)$row['bana']!==0 || ($ordinaryOnly && (int)$row['authlevel']!==AUTH_USR)) {
+                    throw new RuntimeException('Account changed before session registration.');
+                }
+            }
             $db->delete('DELETE FROM %%SESSION%% WHERE sessionID = :id', [':id' => $old]);
             if (PREVENT_MULTISESSIONS) {
                 $db->delete('DELETE FROM %%SESSION%% WHERE userID = :uid', [':uid' => $userId]);

@@ -16,6 +16,7 @@
  */
 
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
 
 class ShowLoginPage extends AbstractLoginPage
 {
@@ -58,8 +59,14 @@ class ShowLoginPage extends AbstractLoginPage
                 || (!$config->game_disable && (int) $row['authlevel'] === AUTH_USR)) {
                 $this->sendJSON(['status' => 'fail', AuthGate::text('credentials')]);
             }
-            Session::load()->authenticate((int) $row['id'], (int) $row['id_planet']);
-            // No remember-me token accepted or issued during Test 2B.
+            RememberService::forgetBrowser();
+            Session::load()->authenticate((int) $row['id'], (int) $row['id_planet'], $row['password'], $universe);
+            if (RememberService::enabled() && ($_POST['remember'] ?? null) === '1' && (int)$row['authlevel'] === AUTH_USR) {
+                try {
+                    $authorization = RememberService::issue((int)$row['id'], $universe, $row['password']);
+                    if ($authorization !== null) { RememberService::setCookie($authorization); }
+                } catch (Throwable $e) { error_log('[Remember issue] '.get_class($e)); }
+            }
             $this->sendJSON(['status' => 'redirect']);
         } catch (Throwable $e) {
             error_log('[Auth login] ' . get_class($e));

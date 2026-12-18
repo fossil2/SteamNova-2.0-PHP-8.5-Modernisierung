@@ -124,27 +124,6 @@ $LNG['vertifyNoUserFound']			= 'Hata!';
 $LNG['vertifyAdminMessage']			= 'Kullanici adi "%s" aktif!';
 
 
-//lostpassword
-$LNG['passwordInfo']				= 'Eger sifreni unuttuysan, kullanici adi ve kayitli email adresini saglamalisin.';
-$LNG['passwordUsername']			= 'Kullanici Adi';
-$LNG['passwordMail']				= 'E-Mail';
-$LNG['passwordCaptcha']				= 'Guvenlik Kodu';
-$LNG['passwordSubmit']				= 'Gonder';
-$LNG['passwordErrorUsernameEmpty']	= 'Kullanici adi girmediniz!';
-$LNG['passwordErrorMailEmpty']		= 'Yanlis e-mail adresi girdiniz!';
-$LNG['passwordErrorUnknown']		= 'Girdiginiz bilgiler veri tabaninda mevcut degil.';
-$LNG['passwordErrorOnePerDay']		= 'Bu hesap icin sifre son 24 saat icinde talep edildi. Tekrar sifre talep icin 24 saat beklemeniz gerekmekte ';
-
-$LNG['passwordValidMailTitle']		= 'Sifremi unuttum : %s';
-$LNG['passwordValidMailSend']		= 'Email gonderildi.';
-
-$LNG['passwordValidInValid']		= 'Hatali Islem!';
-$LNG['passwordChangedMailSend']		= 'Yeni sifrenizi mail adresinize gonderdik.';
-$LNG['passwordChangedMailTitle']	= ' %s evrenindeki yeni sifreniz :';
-
-$LNG['passwordBack']				= 'Geri';
-$LNG['passwordNext']				= 'Ileri';
-
 //case default
 $LNG['login_error_1'] = "E-Posta girilmedi!";
 $LNG['login_error_2'] = "Şifre girilmedi!";

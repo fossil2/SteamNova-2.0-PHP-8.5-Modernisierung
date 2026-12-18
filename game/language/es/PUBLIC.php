@@ -115,27 +115,6 @@ $LNG['vertifyNoUserFound']			= 'Solicitud no válida!';
 $LNG['vertifyAdminMessage']			= 'El Usuario "%s" ha sido activado!';
 
 
-//lostpassword
-$LNG['passwordInfo']				= 'Si ha olvidado su contraseña, debe especificar el nombre de usuario y la dirección de E-Mail que consta en su cuenta.';
-$LNG['passwordUsername']			= 'Usuario';
-$LNG['passwordMail']				= 'E-Mail';
-$LNG['passwordCaptcha']				= 'Codigo de Seguridad';
-$LNG['passwordSubmit']				= 'Enviar';
-$LNG['passwordErrorUsernameEmpty']	= 'No has especificado el nombre de usuario!';
-$LNG['passwordErrorMailEmpty']		= 'Ha introducido una dirección de e-mail desconocida!';
-$LNG['passwordErrorUnknown']		= 'No se pudo encontrar con los datos de la cuenta.';
-$LNG['passwordErrorOnePerDay']		= 'Contraseña para esta cuenta de usuario solicitada en las últimas 24. Sólo se puede solicitar la contraseña para esta cuenta de usuario cada 24 horas. ';
-
-$LNG['passwordValidMailTitle']		= 'Olvidó su contraseña en el juego: %s';
-$LNG['passwordValidMailSend']		= 'Recibirás un correo electrónico en breve con información adicional.';
-
-$LNG['passwordValidInValid']		= 'Solicitud no valida!';
-$LNG['passwordChangedMailSend']		= 'Recibirás un correo electrónico en breve con tu nueva contraseña.';
-$LNG['passwordChangedMailTitle']	= 'Nueva contraseña en el juego: %s';
-
-$LNG['passwordBack']				= 'Anterior';
-$LNG['passwordNext']				= 'Siguiente';
-
 //case default
 
 $LNG['login_error_1'] = "¡No se ha introducido el correo electrónico!";
