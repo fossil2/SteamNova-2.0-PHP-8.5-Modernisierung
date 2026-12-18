@@ -1312,3 +1312,8 @@ $LNG['du_select_all_tables']		= 'Todas las Tablas';
 $LNG['du_choose_tables']			= 'Elegir Tablas';
 $LNG['du_success']					= 'Copia de seguridad creada con éxito! Archivo: %s';
 $LNG['du_not_tables_selected']		= 'No Ha seleccionado tablas para hacer las copias de Seguridad!';
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Gestión de bots';
+$LNG['bot_admin_create'] = 'Crear bots';
+$LNG['bot_admin_overview'] = 'Vista general de bots IA';

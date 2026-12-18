@@ -1349,4 +1349,9 @@ $LNG['du_choose_tables']			= 'Sélectionner les tables';
 $LNG['du_success']					= 'Backup creer avec succes! Fichier: %s';
 $LNG['du_not_tables_selected']		= 'Vous n\'avez pas séléctioner de tables pour le backup!';
 
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Gestion des bots';
+$LNG['bot_admin_create'] = 'Créer des bots';
+$LNG['bot_admin_overview'] = 'Vue d’ensemble des bots IA';
 ?>

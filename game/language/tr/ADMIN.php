@@ -1302,3 +1302,8 @@ $LNG['up_chmod_error']					= "Dosyayi degistirme yetkisi yok : \n\n";
 $LNG['up_need_curl']					= 'Hata: CURL girilmemis.<br> Augame guncellemeleri icin cURL girmelisiniz';
 $LNG['up_no_xml_ext']					= 'Hata: XML Parser girilmemis.<br>Augame server otomatik bakim icin XML Parser girmelisiniz.';
 $LNG['up_offline']						= 'Sunucuyla baglanti kurulamadi';
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Bot yönetimi';
+$LNG['bot_admin_create'] = 'Bot oluştur';
+$LNG['bot_admin_overview'] = 'Yapay zekâ botlarına genel bakış';

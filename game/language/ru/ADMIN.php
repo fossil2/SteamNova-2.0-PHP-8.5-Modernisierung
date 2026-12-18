@@ -1258,3 +1258,8 @@ $LNG['du_select_all_tables']           = 'Все таблицы';
 $LNG['du_choose_tables']               = 'Выбрать таблицы';
 $LNG['du_success']                     = 'Резервное копирование завершено. Название файла: %s';
 $LNG['du_not_tables_selected']         = 'Не выбрана ни одна таблица.';
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Управление ботами';
+$LNG['bot_admin_create'] = 'Создать ботов';
+$LNG['bot_admin_overview'] = 'Обзор ИИ-ботов';

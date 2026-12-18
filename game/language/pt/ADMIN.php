@@ -1315,3 +1315,8 @@ $LNG['du_select_all_tables']		= 'Todas as tabelas';
 $LNG['du_choose_tables']			= 'Selecionar tabelas';
 $LNG['du_success']					= 'Backup criado com sucesso! Ficheiros: %s';
 $LNG['du_not_tables_selected']		= 'Não selecionaste tabelas para fazer backup!';
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Gestão de bots';
+$LNG['bot_admin_create'] = 'Criar bots';
+$LNG['bot_admin_overview'] = 'Visão geral dos bots de IA';

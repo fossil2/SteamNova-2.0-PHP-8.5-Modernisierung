@@ -107,18 +107,17 @@ $(document).ready(function(){
            href="?page=alienPlanets">{$LNG.mu_alien_planets}</a>
       </li>
      {/if}
+    {* One Bot entry. Keep the existing permission keys for both areas. *}
     {if allowedTo('ShowBostPage')}
-			<li class="d-flex {if $currentPage == 'bots'}menu-active{/if}">
-				<a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=bots" >{$LNG.mu_bots}</a>
-			</li>
-		{/if} 
-		
-		 {if allowedTo('ShowEditbotsPage')}
-    <li class="d-flex {if $currentPage == 'Bot-Aktionen'}menu-active{/if}">
-      <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=botsTasks" >Bot-Aktionen</a>
-    </li>             
-  {/if} 
-		
+      <li class="d-flex {if $currentPage == 'bots' || $currentPage == 'botsTasks'}menu-active{/if}">
+        <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=bots">{$LNG.mu_bots|escape:'html'}</a>
+      </li>
+    {elseif allowedTo('ShowEditbotsPage')}
+      <li class="d-flex {if $currentPage == 'botsTasks'}menu-active{/if}">
+        <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=botsTasks&amp;mode=aiinfo">{$LNG.mu_bots|escape:'html'}</a>
+      </li>
+    {/if}
+
     {if allowedTo('ShowModAsteroidPage')}
       <li class="d-flex {if $currentPage == 'ModAsteroid'}menu-active{/if}">
         <a class="d-flex w-100 h-100 p-1 text-decoration-none text-white fs-6" href="?page=ModAsteroid" >{$LNG.mu_asteroids}</a>

@@ -1338,3 +1338,8 @@ $LNG['du_success']					= 'Utworzono kopię pomyślnie! Dane: %s';
 $LNG['du_not_tables_selected']		= 'Nie wybrałeś tabel!';
 // Translated into Polish by Sirgomo . All rights reversed (C) 2012
 // Edited by TheRavikin. All rights resteemed (C) 2018
+
+// Bot administration navigation
+$LNG['mu_bots'] = 'Zarządzanie botami';
+$LNG['bot_admin_create'] = 'Utwórz boty';
+$LNG['bot_admin_overview'] = 'Przegląd botów AI';
