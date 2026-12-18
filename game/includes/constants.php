@@ -51,7 +51,6 @@ if(!defined('CACHE_PATH')) {
 
 define('DISCORD_URL'				, 'https://discord.gg/4hZesFNSM2');
 
-define('COMBAT_ENGINE'				, 'xnova');
 
 // For Fatal Errors!
 define('DEFAULT_LANG'				, 'de');
