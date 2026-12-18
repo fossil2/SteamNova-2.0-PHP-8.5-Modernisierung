@@ -713,101 +713,90 @@ class ShowAccountsPage extends AbstractAdminPage
 
 	}
 
-	function personal(){
-
-		global $LNG;
-
-		$this->assign(array(
-			'Selector'				=> array(''	=> $LNG['select_option'], 'yes' => $LNG['one_is_no_1'], 'no' => $LNG['one_is_no_0']),
-		));
-
-		$this->assign([
-            'accountCsrf' => CsrfService::issue('admin-account'),
+    public function personal(): void
+    {
+        $this->assign([
+            'adminPasswordCsrf' => CsrfService::issue('admin-password-change'),
             'adminEmailCsrf' => CsrfService::issue('admin-email-change'),
             'adminNameCsrf' => CsrfService::issue('admin-name-change'),
         ]);
         $this->display('page.accounts.personal.tpl');
+    }
 
-	}
+    /** Retire the old mixed password/vacation form; cached requests cannot mutate accounts. */
+    public function personalSend(): void
+    {
+        global $LNG;
+        $this->printMessage($LNG['ad_account_change_separate']);
+    }
 
-	function personalSend(){
-        if (!CsrfService::checkPost('admin-account')) { $this->printMessage(AuthGate::text('csrf')); }
+    public function passwordSend(): void
+    {
+        global $USER, $LNG;
 
-		global $LNG, $USER;
-
-		$id			= HTTP::_GP('id', 0);
-
-		if ($id == 0) {
-			$this->printMessage('Wrong user ID');
-		}
-
-        if (($_POST['username'] ?? '') !== '') {
-            $this->printMessage($LNG['ad_name_change_separate']);
+        if (!CsrfService::checkPost('admin-password-change')) {
+            $this->printMessage(AuthGate::text('csrf'));
             return;
         }
-		$password = PasswordService::readPost('password');
-        if (($_POST['email'] ?? '') !== '' || ($_POST['email_2'] ?? '') !== '') {
-            $this->printMessage($LNG['ad_email_change_separate']);
+
+        $target = $_POST['id'] ?? null;
+        $id = is_string($target) && ctype_digit($target)
+            ? filter_var($target, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+        if ($id === false) {
+            $this->printMessage($LNG['ad_password_change_denied']);
             return;
         }
-		$vacation	= HTTP::_GP('vacation', '');
 
-		if (empty($password) && empty($vacation)) {
-			$this->printMessage('Form is empty !');
-		}
+        $uni = (int) Universe::getEmulated();
+        $new = PasswordService::readPost('adminNewPassword');
+        $repeat = PasswordService::readPost('adminRepeatPassword');
 
+        try {
+            if (!RateLimiter::allow('admin_password_change', (string) $USER['id'], Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'));
+                return;
+            }
+            if (PasswordService::validateNew($new) !== null) {
+                $this->printMessage($LNG['ad_password_change_policy']);
+                return;
+            }
+            if ($new !== $repeat) {
+                $this->printMessage($LNG['ad_password_change_mismatch']);
+                return;
+            }
 
-		$db = Database::get();
-
-		$sql = "SELECT `username`,`email`,`email_2`,`password`,`urlaubs_modus`,`urlaubs_until`,`universe`,`authlevel`
-		FROM %%USERS%% WHERE `id` = :userId AND `universe` = :universe;";
-
-		$userInfo = $db->selectSingle($sql,array(
-			':userId' => $id, ':universe' => Universe::getEmulated()
-		));
-
-		if (!$userInfo) {
-			$this->printMessage('user could not be found !');
-		}
-
-		$after = array();
-
-		$PersonalQuery    =    "UPDATE %%USERS%% SET ";
-
-        if (($_POST['password'] ?? '') !== '') {
-            if ($id == ROOT_USER || ((int)$USER['id'] !== ROOT_USER && (int)$USER['authlevel'] <= (int)$userInfo['authlevel']) || PasswordService::validateNew($password)!==null) { $this->printMessage(AuthGate::passwordPolicy()); }
-            AccountPasswordService::replace((int)$id,(int)Universe::getEmulated(),$password,$userInfo['password']);
-            $after['password'] = 'CHANGED';
+            $result = AccountPasswordService::adminReplace(
+                (int) $USER['id'], $id, $uni, PasswordService::readPost('adminPassword'),
+                $new, session_id()
+            );
+        } catch (Throwable $e) {
+            error_log('[Admin password change] ' . get_class($e));
+            $this->printMessage($LNG['ad_password_change_error']);
+            return;
         }
 
-		$userInfo['password'] = '';
+        if ($result !== 'changed') {
+            $this->printMessage($LNG['ad_password_change_denied']);
+            return;
+        }
 
-		$Answer		= 0;
-		$TimeAns	= 0;
+        try {
+            // Record the action, never the password or its hash.
+            $log = new Log(1);
+            $log->target = $id;
+            $log->universe = $uni;
+            $log->old = ['password' => ''];
+            $log->new = ['password' => 'CHANGED'];
+            $log->save();
+        } catch (Throwable $e) {
+            error_log('[Admin password audit] ' . get_class($e));
+            $this->printMessage($LNG['ad_password_change_audit_error']);
+            return;
+        }
 
-		if ($vacation == 'yes') {
-			$Answer		= 1;
-			$after['urlaubs_modus'] = 1;
-			$TimeAns    = TIMESTAMP + $_POST['d'] * 86400 + $_POST['h'] * 3600 + $_POST['m'] * 60 + $_POST['s'];
-			$after['urlaubs_until'] = $TimeAns;
-		}
-
-		$PersonalQuery    .=  "`urlaubs_modus` = :Answer, `urlaubs_until` = :TimeAns ";
-		$PersonalQuery    .= "WHERE `id` = :id AND `universe` = :universe";
-
-        $params=[':Answer'=>$Answer,':TimeAns'=>$TimeAns,':id'=>$id,':universe'=>Universe::getEmulated()];
-        $db->update($PersonalQuery,$params);
-
-		$LOG = new Log(1);
-		$LOG->target = $id;
-		$LOG->universe = $userInfo['universe'];
-		$LOG->old = $userInfo;
-		$LOG->new = $after;
-		$LOG->save();
-
-		$this->printMessage($LNG['ad_personal_succes']);
-
-	}
+        $this->printMessage($LNG['ad_password_change_done']);
+    }
 
     public function nameSend(): void
     {

@@ -49,13 +49,6 @@
 	{if $changedate_advert}<td>&nbsp;</td>{/if}
 </tr>
 <tr>
-	<th colspan="3">{$LNG.bo_vacaations}</th>
-</tr>
-<tr>
-	<td>{$LNG.bo_vacation_mode}</td>
-	<td colspan="2"><input name="vacat" type="checkbox"{if $vacation} checked = "checked"{/if}></td>
-</tr>
-<tr>
 	<td colspan="3">
 	<input type="submit" value="{$LNG.button_submit}" name="bannow" />
 </tr>

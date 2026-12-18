@@ -85,7 +85,7 @@ class ShowBannedPage extends AbstractAdminPage
 
 		$Name	= HTTP::_GP('ban_name', '', true);
 
-		$sql = "SELECT b.theme, b.longer, u.id, u.urlaubs_modus, u.banaday FROM %%USERS%% as u
+		$sql = "SELECT b.theme, b.longer, u.id, u.banaday FROM %%USERS%% as u
 		LEFT JOIN %%BANNED%% as b ON u.`username` = b.`who` WHERE u.`username` = :Name AND u.`universe` = :universe;";
 
 
@@ -151,7 +151,7 @@ class ShowBannedPage extends AbstractAdminPage
 
 		$db = Database::get();
 
-		$sql = "SELECT u.username,u.urlaubs_modus,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
+		$sql = "SELECT u.username,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
 		LEFT JOIN %%BANNED%% as b ON b.id = u.id
 		WHERE u.id = :targetUserID AND u.universe = :universe;";
 
@@ -212,12 +212,11 @@ class ShowBannedPage extends AbstractAdminPage
 
 		}
 
-		$SQL = "UPDATE %%USERS%% SET `bana` = '1',`banaday` = :BannedUntil, urlaubs_modus = :urlaubs_modus
+		$SQL = "UPDATE %%USERS%% SET `bana` = '1',`banaday` = :BannedUntil
 						WHERE `username` = :Name AND `universe` = :universe;";
 
 		$db->update($SQL,array(
 			':BannedUntil' => $BannedUntil,
-			':urlaubs_modus' => isset($_POST['vacat']) ? '1': '0',
 			':Name' => $targetUserInfo['username'],
 			':universe' => Universe::getEmulated()
 		));
@@ -235,7 +234,7 @@ class ShowBannedPage extends AbstractAdminPage
 
 		$db = Database::get();
 
-		$sql = "SELECT u.username,u.urlaubs_modus,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
+		$sql = "SELECT u.username,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
 		LEFT JOIN %%BANNED%% as b ON b.id = u.id
 		WHERE u.id = :targetUserID AND u.universe = :universe;";
 
@@ -274,8 +273,6 @@ class ShowBannedPage extends AbstractAdminPage
 		}
 
 
-		$vacation	= ($targetUserInfo['urlaubs_modus'] == 1) ? true : false;
-
 		$this->assign(array(
 			'target_id' => $targetUserInfo['user_id'],
 			'name'				=> $targetUserInfo['username'],
@@ -284,7 +281,6 @@ class ShowBannedPage extends AbstractAdminPage
 			'reas'				=> $reas,
 			'changedate_advert'	=> $changedate_advert,
 			'timesus'			=> $timesus,
-			'vacation'			=> $vacation,
 		));
 
 		$this->display('page.banned.detail.tpl');

@@ -625,6 +625,17 @@ $LNG['ad_personal_title'] = 'Uye Duzenle';
 $LNG['ad_personal_name'] = 'Isim';
 $LNG['ad_personal_email'] = 'Email';
 $LNG['ad_personal_email2'] = 'Email (tekrar)';
+$LNG['ad_account_change_separate'] = 'Bu form artık kullanılamıyor. Hesap düzenleyicisini yeniden aç. Tatil modunu yalnızca oyuncu değiştirebilir.';
+$LNG['ad_password_change_title'] = 'Yönetici olarak oyuncu parolasını değiştir';
+$LNG['ad_password_change_note'] = 'Yalnızca hesap desteği içindir. Oyuncunun tüm oturumları ve bekleyen doğrulama kodları iptal edilir. Tatil modu değişmez.';
+$LNG['ad_password_change_repeat'] = 'Yeni parolayı tekrarla';
+$LNG['ad_password_change_denied'] = 'İstek reddedildi. Yönetici parolanı, izinleri ve hedef hesabı kontrol et.';
+$LNG['ad_password_change_policy'] = 'Yeni parola parola gereksinimlerini karşılamıyor.';
+$LNG['ad_password_change_mismatch'] = 'Yeni parolalar eşleşmiyor.';
+$LNG['ad_password_change_error'] = 'Parola değişikliği tamamlanamadı.';
+$LNG['ad_password_change_audit_error'] = 'Parola değiştirildi, ancak yönetici günlüğüne kayıt başarısız oldu. Hata günlüğünü kontrol et.';
+$LNG['ad_password_change_done'] = 'Parola değiştirildi ve oturumlar iptal edildi.';
+
 $LNG['ad_name_change_title'] = 'Yönetici olarak oyuncu adını değiştir';
 $LNG['ad_name_change_note'] = 'Oyuncunun oturumları ve bekleyen kodları iptal edilir. Değişiklik kaydedilir.';
 $LNG['ad_name_change_denied'] = 'İstek reddedildi. Yönetici şifresini, adı, yetkileri ve hedef hesabı kontrol et.';

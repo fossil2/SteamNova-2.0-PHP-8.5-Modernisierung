@@ -186,6 +186,17 @@ $LNG['ad_personal_title']		= 'Dane personalne';
 $LNG['ad_personal_name']		= 'Nazwa';
 $LNG['ad_personal_email']		= 'E-mail';
 $LNG['ad_personal_email2']		= 'Powtórz e-mail';
+$LNG['ad_account_change_separate'] = 'Ten formularz nie jest już dostępny. Otwórz ponownie edytor konta. Tylko gracz może zmienić tryb urlopowy.';
+$LNG['ad_password_change_title'] = 'Zmień hasło gracza jako administrator';
+$LNG['ad_password_change_note'] = 'Tylko w celu pomocy z kontem. Wszystkie sesje i oczekujące kody weryfikacyjne gracza zostaną unieważnione. Tryb urlopowy pozostaje bez zmian.';
+$LNG['ad_password_change_repeat'] = 'Powtórz nowe hasło';
+$LNG['ad_password_change_denied'] = 'Żądanie odrzucone. Sprawdź hasło administratora, uprawnienia i konto docelowe.';
+$LNG['ad_password_change_policy'] = 'Nowe hasło nie spełnia wymagań.';
+$LNG['ad_password_change_mismatch'] = 'Nowe hasła nie są identyczne.';
+$LNG['ad_password_change_error'] = 'Nie udało się zmienić hasła.';
+$LNG['ad_password_change_audit_error'] = 'Hasło zmieniono, ale zapis w dzienniku administratora nie powiódł się. Sprawdź dziennik błędów.';
+$LNG['ad_password_change_done'] = 'Hasło zmienione, sesje unieważnione.';
+
 $LNG['ad_name_change_title'] = 'Zmień nazwę jako administrator';
 $LNG['ad_name_change_note'] = 'Sesje i oczekujące kody gracza zostaną unieważnione. Zmiana jest rejestrowana.';
 $LNG['ad_name_change_denied'] = 'Odrzucono. Sprawdź hasło administratora, nazwę, uprawnienia i konto docelowe.';

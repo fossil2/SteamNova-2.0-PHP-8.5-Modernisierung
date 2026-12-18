@@ -199,6 +199,17 @@ $LNG['ad_personal_title']		= 'Persnoalizar Dados Pessoais';
 $LNG['ad_personal_name']		= 'Username';
 $LNG['ad_personal_email']		= 'E-mail';
 $LNG['ad_personal_email2']		= 'E-mail (Inserir novamente)';
+$LNG['ad_account_change_separate'] = 'Este formulário já não está disponível. Abre novamente o editor de contas. Apenas o jogador pode alterar o modo de férias.';
+$LNG['ad_password_change_title'] = 'Alterar a palavra-passe do jogador como administrador';
+$LNG['ad_password_change_note'] = 'Apenas para assistência de contas. Todas as sessões e códigos de verificação pendentes do jogador serão revogados. O modo de férias permanece inalterado.';
+$LNG['ad_password_change_repeat'] = 'Repetir a nova palavra-passe';
+$LNG['ad_password_change_denied'] = 'Pedido recusado. Verifica a palavra-passe de administrador, as permissões e a conta de destino.';
+$LNG['ad_password_change_policy'] = 'A nova palavra-passe não cumpre os requisitos.';
+$LNG['ad_password_change_mismatch'] = 'As novas palavras-passe não coincidem.';
+$LNG['ad_password_change_error'] = 'Não foi possível concluir a alteração da palavra-passe.';
+$LNG['ad_password_change_audit_error'] = 'Palavra-passe alterada, mas falhou o registo administrativo. Consulta o registo de erros.';
+$LNG['ad_password_change_done'] = 'Palavra-passe alterada e sessões revogadas.';
+
 $LNG['ad_name_change_title'] = 'Alterar nome como administrador';
 $LNG['ad_name_change_note'] = 'As sessões e códigos pendentes do jogador são revogados. A alteração é registada.';
 $LNG['ad_name_change_denied'] = 'Pedido recusado. Verifica a palavra-passe de administrador, o nome, as permissões e a conta.';

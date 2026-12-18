@@ -316,6 +316,17 @@ $LNG['ad_personal_title'] = 'Edit Personal Data';
 $LNG['ad_personal_name'] = 'Username';
 $LNG['ad_personal_email'] = 'Email';
 $LNG['ad_personal_email2'] = 'Email (re-enter)';
+$LNG['ad_account_change_separate'] = 'This form is no longer available. Open the account editor again. Only the player can change vacation mode.';
+$LNG['ad_password_change_title'] = 'Change player password as administrator';
+$LNG['ad_password_change_note'] = 'For account support only. All player sessions and pending verification codes will be revoked. Vacation mode remains unchanged.';
+$LNG['ad_password_change_repeat'] = 'Repeat new password';
+$LNG['ad_password_change_denied'] = 'Request denied. Check your administrator password, permissions and target account.';
+$LNG['ad_password_change_policy'] = 'The new password does not meet the password requirements.';
+$LNG['ad_password_change_mismatch'] = 'The new passwords do not match.';
+$LNG['ad_password_change_error'] = 'The password change could not be completed.';
+$LNG['ad_password_change_audit_error'] = 'Password changed, but the admin log entry failed. Check the error log.';
+$LNG['ad_password_change_done'] = 'Password changed and sessions revoked.';
+
 $LNG['ad_name_change_title'] = 'Change player name as administrator';
 $LNG['ad_name_change_note'] = 'All player sessions and pending confirmation codes are revoked. The name change is logged.';
 $LNG['ad_name_change_denied'] = 'Request denied. Check admin password, name, permissions and target account.';

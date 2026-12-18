@@ -172,6 +172,17 @@ $LNG['ad_personal_title']				= 'Editer Données personelles';
 $LNG['ad_personal_name']				= 'Nom';
 $LNG['ad_personal_email']				= 'Addresse Email';
 $LNG['ad_personal_email2']				= 'Adresse Email permanente';
+$LNG['ad_account_change_separate'] = 'Ce formulaire n’est plus disponible. Ouvre de nouveau l’éditeur de comptes. Seul le joueur peut modifier le mode vacances.';
+$LNG['ad_password_change_title'] = 'Modifier le mot de passe du joueur en tant qu’administrateur';
+$LNG['ad_password_change_note'] = 'Uniquement pour l’assistance aux comptes. Toutes les sessions et tous les codes de vérification en attente du joueur seront révoqués. Le mode vacances reste inchangé.';
+$LNG['ad_password_change_repeat'] = 'Répéter le nouveau mot de passe';
+$LNG['ad_password_change_denied'] = 'Demande refusée. Vérifie ton mot de passe administrateur, tes permissions et le compte cible.';
+$LNG['ad_password_change_policy'] = 'Le nouveau mot de passe ne respecte pas les exigences.';
+$LNG['ad_password_change_mismatch'] = 'Les nouveaux mots de passe ne correspondent pas.';
+$LNG['ad_password_change_error'] = 'La modification du mot de passe a échoué.';
+$LNG['ad_password_change_audit_error'] = 'Mot de passe modifié, mais la journalisation administrative a échoué. Consulte le journal des erreurs.';
+$LNG['ad_password_change_done'] = 'Mot de passe modifié et sessions révoquées.';
+
 $LNG['ad_name_change_title'] = 'Modifier le nom en tant qu’administrateur';
 $LNG['ad_name_change_note'] = 'Les sessions et codes en attente du joueur sont révoqués. La modification est journalisée.';
 $LNG['ad_name_change_denied'] = 'Demande refusée. Vérifie le mot de passe administrateur, le nom, les droits et le compte cible.';

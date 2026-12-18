@@ -281,6 +281,17 @@ $LNG['ad_personal_title'] = 'Persönliche Daten bearbeiten';
 $LNG['ad_personal_name'] = 'Name';
 $LNG['ad_personal_email'] = 'E-mail';
 $LNG['ad_personal_email2'] = 'E-mail wiederholen';
+$LNG['ad_account_change_separate'] = 'Dieses Formular ist nicht mehr verfügbar. Öffne Editor-Account erneut. Der Urlaubsmodus wird nur vom Spieler geändert.';
+$LNG['ad_password_change_title'] = 'Spielerpasswort administrativ ändern';
+$LNG['ad_password_change_note'] = 'Nur zur Kontohilfe. Alle Sitzungen und offenen Bestätigungscodes des Spielers werden widerrufen. Der Urlaubsmodus bleibt unverändert.';
+$LNG['ad_password_change_repeat'] = 'Neues Passwort wiederholen';
+$LNG['ad_password_change_denied'] = 'Anfrage abgelehnt. Prüfe Adminpasswort, Berechtigung und Zielkonto.';
+$LNG['ad_password_change_policy'] = 'Das neue Passwort erfüllt die Passwortanforderungen nicht.';
+$LNG['ad_password_change_mismatch'] = 'Die neuen Passwörter stimmen nicht überein.';
+$LNG['ad_password_change_error'] = 'Die Passwortänderung konnte nicht abgeschlossen werden.';
+$LNG['ad_password_change_audit_error'] = 'Passwort geändert, aber der Eintrag im Admin-Log ist fehlgeschlagen. Prüfe das Fehlerprotokoll.';
+$LNG['ad_password_change_done'] = 'Passwort geändert und Sitzungen widerrufen.';
+
 $LNG['ad_name_change_title'] = 'Spielername administrativ ändern';
 $LNG['ad_name_change_note'] = 'Alle Sitzungen und offenen Bestätigungscodes des Spielers werden widerrufen. Die Namensänderung wird protokolliert.';
 $LNG['ad_name_change_denied'] = 'Anfrage abgelehnt. Prüfe Adminpasswort, Namen, Berechtigung und Zielkonto.';

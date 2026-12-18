@@ -184,6 +184,17 @@ $LNG['ad_personal_title']		= 'Editar datos personales';
 $LNG['ad_personal_name']		= 'Nombre';
 $LNG['ad_personal_email']		= 'Correo electrónico';
 $LNG['ad_personal_email2']		= 'E-mail Permanente';
+$LNG['ad_account_change_separate'] = 'Este formulario ya no está disponible. Abre de nuevo el editor de cuentas. Solo el jugador puede cambiar el modo vacaciones.';
+$LNG['ad_password_change_title'] = 'Cambiar contraseña del jugador como administrador';
+$LNG['ad_password_change_note'] = 'Solo para asistencia de cuentas. Se revocarán todas las sesiones y códigos de verificación pendientes del jugador. El modo vacaciones no cambia.';
+$LNG['ad_password_change_repeat'] = 'Repetir la nueva contraseña';
+$LNG['ad_password_change_denied'] = 'Solicitud denegada. Comprueba tu contraseña de administrador, los permisos y la cuenta de destino.';
+$LNG['ad_password_change_policy'] = 'La nueva contraseña no cumple los requisitos.';
+$LNG['ad_password_change_mismatch'] = 'Las nuevas contraseñas no coinciden.';
+$LNG['ad_password_change_error'] = 'No se pudo completar el cambio de contraseña.';
+$LNG['ad_password_change_audit_error'] = 'Contraseña cambiada, pero falló el registro administrativo. Consulta el registro de errores.';
+$LNG['ad_password_change_done'] = 'Contraseña cambiada y sesiones revocadas.';
+
 $LNG['ad_name_change_title'] = 'Cambiar nombre como administrador';
 $LNG['ad_name_change_note'] = 'Se revocan las sesiones y los códigos pendientes del jugador. El cambio queda registrado.';
 $LNG['ad_name_change_denied'] = 'Solicitud rechazada. Comprueba contraseña de administrador, nombre, permisos y cuenta.';

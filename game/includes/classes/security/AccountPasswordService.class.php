@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/PasswordService.class.php';
+require_once __DIR__ . '/AdminAccountGuard.class.php';
 
 final class AccountPasswordService
 {
@@ -86,5 +87,29 @@ final class AccountPasswordService
             self::replaceLocked($db, $id, $uni, PasswordService::hashNew($new));
             return ['status' => 'changed'];
         })['status'];
+    }
+
+    /** Administrative support reset; only the target's credential and authorizations change. */
+    public static function adminReplace(
+        int $actorId,
+        int $targetId,
+        int $uni,
+        #[SensitiveParameter] mixed $adminPassword,
+        #[SensitiveParameter] mixed $new,
+        #[SensitiveParameter] string $sid
+    ): string {
+        if (PasswordService::validateNew($new) !== null) {
+            return 'invalid';
+        }
+        return Database::get()->transaction(
+            static function (Database $db) use ($actorId, $targetId, $uni, $adminPassword, $new, $sid): array {
+                if (!AdminAccountGuard::target($db, $actorId, $targetId, $uni, $adminPassword, $sid)) {
+                    return ['status' => 'denied'];
+                }
+
+                self::replaceLocked($db, $targetId, $uni, PasswordService::hashNew($new));
+                return ['status' => 'changed'];
+            }
+        )['status'];
     }
 }
