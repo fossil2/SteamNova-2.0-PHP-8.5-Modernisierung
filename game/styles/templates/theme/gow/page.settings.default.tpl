@@ -19,16 +19,7 @@
 		<tr>
 			<th class="text-center" colspan="2">{$LNG.op_user_data}</th>
 		</tr>
-		<tr>
-			<td width="50%">{$LNG.op_username}</td>
-	    <td width="50%" style="height:22px;">
-				{if $changeNickTime < 0}
-				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="username" size="20" value="{$username}" type="text">
-				{else}
-				{$username}
-				{/if}
-			</td>
-	</tr>
+
 	<tr>
 	    <td>{$LNG.op_old_pass}</td>
 	    <td>
@@ -154,6 +145,7 @@
 		</tbody>
 	</table>
 	</form>
+{include file="partial.settings.nameChange.tpl"}
 {include file="partial.settings.emailChange.tpl"}
 {include file="partial.settings.accountDeletion.tpl"}
 <script src="scripts/base/password-feedback.js?v=2d1" defer></script>

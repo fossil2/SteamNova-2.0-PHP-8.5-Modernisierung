@@ -14,10 +14,7 @@
 	<td>{$LNG.input_id_user}</td>
 	<td><input name="id" type="text"></td>
 </tr>
-<tr>
-	<td>{$LNG.ad_personal_name}</td>
-	<td><input name="username" type="text"></td>
-</tr>
+
 <tr>
 	<td>{$LNG.ad_personal_pass}</td>
 	<td><input name="password" type="password"  autocomplete="new-password"></td>
@@ -42,6 +39,27 @@
 	<td colspan="3"><input type="submit" value="{$LNG.button_submit}"></td>
 </tr>
 </table>
+</form>
+
+<form action="?page=accounts&amp;mode=nameSend" method="post" autocomplete="off">
+    <input type="hidden" name="csrfToken" value="{$adminNameCsrf|escape:'html'}">
+    <table class="table table-dark table-striped table-sm fs-12 w-50 my-5 mx-auto">
+        <tr><th colspan="2">{$LNG.ad_name_change_title|escape:'html'}</th></tr>
+        <tr><td colspan="2">{$LNG.ad_name_change_note|escape:'html'}</td></tr>
+        <tr>
+            <td><label for="admin-name-id">{$LNG.input_id_user|escape:'html'}</label></td>
+            <td><input id="admin-name-id" name="id" type="number" min="1" required></td>
+        </tr>
+        <tr>
+            <td><label for="admin-new-name">{$LNG.ad_personal_name|escape:'html'}</label></td>
+            <td><input id="admin-new-name" name="adminNewUsername" type="text" maxlength="32" required></td>
+        </tr>
+        <tr>
+            <td><label for="admin-name-password">{$LNG.ad_email_change_password|escape:'html'}</label></td>
+            <td><input id="admin-name-password" name="adminNamePassword" type="password" autocomplete="current-password" required></td>
+        </tr>
+        <tr><td colspan="2"><button class="btn btn-warning w-100" type="submit">{$LNG.ad_name_change_title|escape:'html'}</button></td></tr>
+    </table>
 </form>
 
 <form action="?page=accounts&amp;mode=emailSend" method="post" autocomplete="off">

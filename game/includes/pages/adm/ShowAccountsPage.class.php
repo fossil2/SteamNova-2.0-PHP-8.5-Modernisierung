@@ -24,6 +24,7 @@
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/NameChangeService.class.php';
 
 class ShowAccountsPage extends AbstractAdminPage
 {
@@ -723,6 +724,7 @@ class ShowAccountsPage extends AbstractAdminPage
 		$this->assign([
             'accountCsrf' => CsrfService::issue('admin-account'),
             'adminEmailCsrf' => CsrfService::issue('admin-email-change'),
+            'adminNameCsrf' => CsrfService::issue('admin-name-change'),
         ]);
         $this->display('page.accounts.personal.tpl');
 
@@ -739,7 +741,10 @@ class ShowAccountsPage extends AbstractAdminPage
 			$this->printMessage('Wrong user ID');
 		}
 
-		$username	= HTTP::_GP('username', '', UTF8_SUPPORT);
+        if (($_POST['username'] ?? '') !== '') {
+            $this->printMessage($LNG['ad_name_change_separate']);
+            return;
+        }
 		$password = PasswordService::readPost('password');
         if (($_POST['email'] ?? '') !== '' || ($_POST['email_2'] ?? '') !== '') {
             $this->printMessage($LNG['ad_email_change_separate']);
@@ -747,7 +752,7 @@ class ShowAccountsPage extends AbstractAdminPage
         }
 		$vacation	= HTTP::_GP('vacation', '');
 
-		if (empty($username) && empty($password) && empty($vacation)) {
+		if (empty($password) && empty($vacation)) {
 			$this->printMessage('Form is empty !');
 		}
 
@@ -768,11 +773,6 @@ class ShowAccountsPage extends AbstractAdminPage
 		$after = array();
 
 		$PersonalQuery    =    "UPDATE %%USERS%% SET ";
-
-		if(!empty($username) && $id != ROOT_USER) {
-			$PersonalQuery    .= "`username` = :username, ";
-			$after['username'] = $username;
-		}
 
         if (($_POST['password'] ?? '') !== '') {
             if ($id == ROOT_USER || ((int)$USER['id'] !== ROOT_USER && (int)$USER['authlevel'] <= (int)$userInfo['authlevel']) || PasswordService::validateNew($password)!==null) { $this->printMessage(AuthGate::passwordPolicy()); }
@@ -796,9 +796,6 @@ class ShowAccountsPage extends AbstractAdminPage
 		$PersonalQuery    .= "WHERE `id` = :id AND `universe` = :universe";
 
         $params=[':Answer'=>$Answer,':TimeAns'=>$TimeAns,':id'=>$id,':universe'=>Universe::getEmulated()];
-        if (isset($after['username'])) {
-            $params[':username'] = $username;
-        }
         $db->update($PersonalQuery,$params);
 
 		$LOG = new Log(1);
@@ -811,6 +808,66 @@ class ShowAccountsPage extends AbstractAdminPage
 		$this->printMessage($LNG['ad_personal_succes']);
 
 	}
+
+    public function nameSend(): void
+    {
+        global $USER, $LNG;
+
+        if (!CsrfService::checkPost('admin-name-change')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
+
+        $target = $_POST['id'] ?? null;
+        $id = is_string($target) && ctype_digit($target)
+            ? filter_var($target, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : false;
+        if ($id === false) {
+            $this->printMessage($LNG['ad_name_change_denied']);
+            return;
+        }
+        $uni = (int) Universe::getEmulated();
+
+        try {
+            if (!RateLimiter::allow('admin_name_change', (string) $USER['id'], Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'));
+                return;
+            }
+            $result = NameChangeService::change(
+                (int) $USER['id'], $id, $uni, $_POST['adminNewUsername'] ?? null,
+                PasswordService::readPost('adminNamePassword'), session_id(), true
+            );
+        } catch (Throwable $e) {
+            error_log('[Admin name change] ' . get_class($e));
+            $this->printMessage($LNG['ad_name_change_error']);
+            return;
+        }
+
+        if ($result['status'] === 'changed') {
+            try {
+                $log = new Log(1);
+                $log->target = $id;
+                $log->universe = $uni;
+                $log->old = ['username' => $result['old_name']];
+                $log->new = ['username' => $result['new_name']];
+                $log->save();
+            } catch (Throwable $e) {
+                error_log('[Admin name audit] ' . get_class($e));
+                $this->printMessage($LNG['ad_name_change_audit_error']);
+                return;
+            }
+            $this->printMessage($LNG['ad_name_change_done']);
+            return;
+        }
+
+        $message = match ($result['status']) {
+            'denied', 'invalid' => 'ad_name_change_denied',
+            'unavailable' => 'ad_name_change_unavailable',
+            'unchanged' => 'ad_name_change_unchanged',
+            default => 'ad_name_change_error',
+        };
+        $this->printMessage($LNG[$message]);
+    }
 
     public function emailSend(): void
     {

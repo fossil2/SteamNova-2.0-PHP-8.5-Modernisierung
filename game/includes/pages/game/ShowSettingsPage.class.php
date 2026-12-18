@@ -20,6 +20,7 @@ require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class
 require_once ROOT_PATH . 'includes/classes/security/AccountDeletionService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/NameChangeService.class.php';
 
 class ShowSettingsPage extends AbstractGamePage
 {
@@ -96,7 +97,8 @@ class ShowSettingsPage extends AbstractGamePage
 					),
 				'adminProtection'	=> $USER['authattack'],
 				'userAuthlevel'		=> $USER['authlevel'],
-				'changeNickTime'	=> ($USER['uctime'] + USERNAME_CHANGETIME) - TIMESTAMP,
+				'nameChangeAllowed' => (int) $USER['uctime'] + USERNAME_CHANGETIME <= TIMESTAMP,
+                'nameChangeCsrf' => CsrfService::issue('name-change'),
 				'username'			=> $USER['username'],
 				'userLang'			=> $USER['lang'],
 				'theme'				=> $USER['dpath'],
@@ -161,13 +163,69 @@ class ShowSettingsPage extends AbstractGamePage
 	public function send()
 	{
 		global $USER;
-        if (!CsrfService::checkPost('settings')) { $this->printMessage(AuthGate::text('csrf')); }
+        if (!CsrfService::checkPost('settings')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
 		if($USER['urlaubs_modus'] == 1) {
 			$this->sendVacation();
 		} else {
 			$this->sendDefault();
 		}
 	}
+
+    public function nameChange(): void
+    {
+        global $USER, $LNG;
+
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        if (!CsrfService::checkPost('name-change')) {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
+
+        $id = (int) $USER['id'];
+        $uni = (int) $USER['universe'];
+        try {
+            if (!RateLimiter::allow('name_change', $uni . ':' . $id, Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'), $back);
+                return;
+            }
+            $result = NameChangeService::change(
+                $id, $id, $uni, $_POST['newUsername'] ?? null,
+                PasswordService::readPost('nameChangePassword'), session_id()
+            );
+        } catch (Throwable $e) {
+            error_log('[Name change] ' . get_class($e));
+            $this->printMessage(AuthGate::text('server'), $back);
+            return;
+        }
+
+        if ($result['status'] === 'changed') {
+            try {
+                RememberService::forgetBrowser();
+            } catch (Throwable $e) {
+                error_log('[Name change remember cleanup] ' . get_class($e));
+            }
+            try {
+                Session::load()->delete();
+            } catch (Throwable $e) {
+                error_log('[Name change session cleanup] ' . get_class($e));
+            }
+            $this->printMessage($LNG['op_name_change_done'], [['label' => $LNG['sys_forward'], 'url' => 'index.php']]);
+            return;
+        }
+
+        $message = match ($result['status']) {
+            'denied' => 'op_name_change_denied',
+            'invalid' => 'op_user_name_no_alphanumeric',
+            'cooldown' => 'op_change_name_pro_week',
+            'unavailable' => 'op_name_change_unavailable',
+            'unchanged' => 'op_name_change_unchanged',
+            default => 'op_name_change_denied',
+        };
+        $this->printMessage($LNG[$message], $back);
+    }
 
     public function accountDeletion(): void
     {
@@ -397,7 +455,11 @@ class ShowSettingsPage extends AbstractGamePage
 
 		$adminprotection	= HTTP::_GP('adminprotection', 0);
 
-		$username			= HTTP::_GP('username', $USER['username'], UTF8_SUPPORT);
+        // A stale settings form must not silently change the account name.
+        if (array_key_exists('username', $_POST) && $_POST['username'] !== $USER['username']) {
+            $this->printMessage($LNG['op_name_change_separate'], [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']]);
+            return;
+        }
 		$password			= PasswordService::readPost('password');
 
 		$newpassword		= PasswordService::readPost('newpassword');
@@ -470,52 +532,6 @@ class ShowSettingsPage extends AbstractGamePage
 		}
 
 		$db = Database::get();
-
-		if (!empty($username) && $USER['username'] != $username)
-		{
-			if (!PlayerUtil::isNameValid($username))
-			{
-				$this->printMessage($LNG['op_user_name_no_alphanumeric'], array(array(
-					'label'	=> $LNG['sys_back'],
-					'url'	=> 'game.php?page=settings'
-				)));
-			}
-			elseif($USER['uctime'] >= TIMESTAMP - USERNAME_CHANGETIME)
-			{
-				$this->printMessage($LNG['op_change_name_pro_week'], array(array(
-					'label'	=> $LNG['sys_back'],
-					'url'	=> 'game.php?page=settings'
-				)));
-			}
-			else
-			{
-				$sql = "SELECT
-					(SELECT COUNT(*) FROM %%USERS%% WHERE universe = :universe AND username = :username) +
-					(SELECT COUNT(*) FROM %%USERS_VALID%% WHERE universe = :universe AND username = :username)
-				AS count";
-				$Count = $db->selectSingle($sql, array(
-					':universe'	=> Universe::current(),
-					':username'	=> $username
-				), 'count');
-
-				if (!empty($Count)) {
-					$this->printMessage(sprintf($LNG['op_change_name_exist'], $username), array(array(
-						'label'	=> $LNG['sys_back'],
-						'url'	=> 'game.php?page=settings'
-					)));
-				} else {
-					$sql = "UPDATE %%USERS%% SET username = :username, uctime = :timestamp WHERE id = :userID;";
-					$db->update($sql, array(
-						':username'	=> $username,
-						':userID'	=> $USER['id'],
-						':timestamp'=> TIMESTAMP
-					));
-
-					Session::load()->delete();
-				}
-			}
-		}
-
 
 		if ($vacation == 1)
 		{
