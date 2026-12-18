@@ -50,7 +50,9 @@
         <p style="font-size:11px; color:#8ea4b9; margin:10px 0 0;">{$LNG.alien_admin_ui_der_normale_gegenangriff_schalter_unten_regelt_die_reak|escape:'html'}</p>
     </div>
 
+    {if $alienSettingsSaveCsrf != '' && $alienSettingsResetCsrf != ''}
     <form action="?page=alienPlanets&amp;mode=send" method="post">
+        <input type="hidden" name="csrfToken" value="{$alienSettingsSaveCsrf|escape:'html'}">
         <table class="table table-dark table-sm fs-12" style="width:100%; border-color:#00345c;">
             <tbody>
                 <tr><td><label for="event_duration_days">{$LNG.alien_admin_duration}</label></td><td><input class="form-control form-control-sm bg-dark text-white" type="number" min="1" max="30" required id="event_duration_days" name="event_duration_days" value="{$alienSettings.event_duration_days}"></td></tr>
@@ -65,8 +67,10 @@
     </form>
 
     <form action="?page=alienPlanets&amp;mode=resetDefaults" method="post" class="mt-3" onsubmit="return confirm('{$LNG.alien_admin_reset_confirm|escape:'javascript'}');">
+        <input type="hidden" name="csrfToken" value="{$alienSettingsResetCsrf|escape:'html'}">
         <button type="submit" class="btn btn-outline-warning btn-sm">{$LNG.alien_admin_reset}</button>
     </form>
+    {/if}
     <p class="mt-3" style="color:#a9bfd1;">{$LNG.alien_admin_note}</p>
 
     <h4 style="color:#ffd600; margin-top:25px;">{$LNG.alien_admin_ui_rohstoff_standards_je_alien_stufe|escape:'html'}</h4>

@@ -17,6 +17,8 @@
 /**
  * ADDON MOD AlienPlanet
  **/
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+
 class ShowAlienPlanetsPage extends AbstractAdminPage
 {
     private const DEFAULTS = [
@@ -324,6 +326,8 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
             'alienNpcId' => $alienNpcId,
             'alienSessionActive' => $alienSessionActive,
             'alienTestCsrf' => $alienTestCsrf,
+            'alienSettingsSaveCsrf' => $alienSessionActive ? CsrfService::issue('alien-settings-save') : '',
+            'alienSettingsResetCsrf' => $alienSessionActive ? CsrfService::issue('alien-settings-reset') : '',
             'alienPreview' => $alienPreview,
             'alienPreviewStatus' => $alienPreviewStatus,
             'alienPreviewPlanetId' => $previewPlanetId,
@@ -1274,6 +1278,10 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
     {
         global $LNG;
         $this->requirePost();
+        if (!allowedTo('ShowAlienPlanetsPage') || !CsrfService::checkPost('alien-settings-save')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
 
         $new = [];
         foreach (self::LIMITS as $key => [$min, $max]) {
@@ -1290,10 +1298,15 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
             $new[$key] = $value;
         }
 
-        $new['alien_attacks_enabled'] = isset($_POST['alien_attacks_enabled']) ? 1 : 0;
-        $new['sabotage_enabled'] = isset($_POST['sabotage_enabled']) ? 1 : 0;
-        // Legacy-DB-Spalte bleibt erhalten, hat aber keine Ranglistenwirkung.
-        $new['sabotage_top_rank'] = self::DEFAULTS['sabotage_top_rank'];
+        foreach (['alien_attacks_enabled', 'sabotage_enabled'] as $key) {
+            $raw = $_POST[$key] ?? '0';
+            if (!is_string($raw) || !in_array($raw, ['0', '1'], true)) {
+                $this->printMessage($LNG['alien_admin_invalid'] ?? 'Ungueltige Eingabe.');
+                return;
+            }
+            $new[$key] = (int)$raw;
+        }
+        // Hidden legacy columns receive defaults only for newly created settings rows.
         $this->saveSettings($new);
         $this->successMessage();
     }
@@ -1301,7 +1314,11 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
     public function resetDefaults(): void
     {
         $this->requirePost();
-        $this->saveSettings(self::DEFAULTS);
+        if (!allowedTo('ShowAlienPlanetsPage') || !CsrfService::checkPost('alien-settings-reset')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
+        $this->saveSettings(self::DEFAULTS, true);
         $this->successMessage();
     }
 
@@ -1340,17 +1357,29 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
         }
     }
 
-    private function saveSettings(array $settings): void
+    private function saveSettings(array $settings, bool $resetLegacy = false): void
     {
         $universe = (int) Universe::getEmulated();
+        // These fields are intentionally absent from the normal settings form.
+        // Supply them for INSERT, but never overwrite an existing hidden value on normal save.
+        $settings += [
+            'players_per_planet' => self::DEFAULTS['players_per_planet'],
+            'sabotage_top_rank' => self::DEFAULTS['sabotage_top_rank'],
+        ];
         $params = [':universe' => $universe];
         foreach (self::DEFAULTS as $key => $default) {
-            $params[':' . $key] = (int) $settings[$key];
+            if (!isset($settings[$key]) || !is_int($settings[$key])) {
+                throw new LogicException('Incomplete Alien settings: ' . $key);
+            }
+            $params[':' . $key] = $settings[$key];
         }
         $params[':now'] = time();
+        $legacyUpdate = $resetLegacy
+            ? ', players_per_planet = VALUES(players_per_planet), sabotage_top_rank = VALUES(sabotage_top_rank)'
+            : '';
 
         // Vorhandene Zeile aktualisieren oder je Universum neu anlegen.
-        Database::get()->insert(
+        if (!Database::get()->insert(
             'INSERT INTO %%ALIEN_SETTINGS%%
                 (universe, event_duration_days, players_per_planet, max_player_attacks,
                  alien_attacks_enabled, sabotage_enabled, sabotage_duration_hours,
@@ -1361,16 +1390,16 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
                  :sabotage_production_loss, :sabotage_top_rank, :now, :now_updated)
              ON DUPLICATE KEY UPDATE
                 event_duration_days = VALUES(event_duration_days),
-                players_per_planet = VALUES(players_per_planet),
                 max_player_attacks = VALUES(max_player_attacks),
                 alien_attacks_enabled = VALUES(alien_attacks_enabled),
                 sabotage_enabled = VALUES(sabotage_enabled),
                 sabotage_duration_hours = VALUES(sabotage_duration_hours),
                 sabotage_production_loss = VALUES(sabotage_production_loss),
-                sabotage_top_rank = VALUES(sabotage_top_rank),
-                updated_at = VALUES(updated_at)',
+                updated_at = VALUES(updated_at)' . $legacyUpdate,
             $params + [':now_updated' => $params[':now']]
-        );
+        )) {
+            throw new RuntimeException('Alien settings save failed.');
+        }
     }
 
     private function successMessage(): void
