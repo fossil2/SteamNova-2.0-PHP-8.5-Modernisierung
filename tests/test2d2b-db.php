@@ -12,8 +12,8 @@ define('AUTH_USR',0);
 $db=Database::get(); $pdo=$db->getHandle();
 function ok(bool $pass,string $label): void { if (!$pass) { throw new RuntimeException('FAIL: '.$label); } echo 'OK: '.$label."\n"; }
 ok($pdo->query('SELECT DATABASE()')->fetchColumn()==='steamnova_test2c','Local test database selected');
-ok((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')===16,'Database version 16');
-ok((int)$db->selectSingle("SELECT COUNT(*) AS n FROM %%CONFIG%% WHERE VERSION <> '2.0.0-test2d2b'",[],'n')===0,'Game version updated');
+ok((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')>=16,'Database version >= 16');
+ok((int)$db->selectSingle('SELECT COUNT(*) AS n FROM %%CONFIG%% WHERE VERSION <> :version',[':version'=>trim(file_get_contents('install/VERSION'))],'n')===0,'Game version updated');
 // Initializes all universe IDs for RememberService. Run against an open local universe 1.
 ok((bool)Config::get(1)->game_disable,'Local universe open');
 $tag=bin2hex(random_bytes(6));$name='AuthTest'.$tag;$mail=$tag.'@example.test';$pw='Local test password '.$tag;$next='New local password '.$tag;$hash=PasswordService::hashNew($pw);

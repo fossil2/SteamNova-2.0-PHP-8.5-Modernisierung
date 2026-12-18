@@ -30,7 +30,7 @@ function ok(bool $pass, string $label): void
 }
 
 ok($pdo->query('SELECT DATABASE()')->fetchColumn() === 'steamnova_test2c', 'Local test database selected');
-ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') === 16, 'Database version 16');
+ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') >= 16, 'Database version >= 16');
 ok((bool) Config::get(1)->game_disable, 'Local universe open');
 
 $tag = bin2hex(random_bytes(6));

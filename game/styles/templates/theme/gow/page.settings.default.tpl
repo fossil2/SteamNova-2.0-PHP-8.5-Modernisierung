@@ -43,14 +43,6 @@
 	    <td>{$LNG.op_repeat_new_pass}</td>
 	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" id="settings-new-password-repeat" name="newpassword2" size="20" type="password" autocomplete="new-password" data-password-confirm="settings-new-password" data-password-optional data-password-reveal></td>
 	</tr>
-	<tr>
-	    <td><a title="{$LNG.op_email_adress_descrip}">{$LNG.op_email_adress}</a></td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="email" maxlength="64" size="20" value="{$email}" type="text"></td>
-	</tr>
-	<tr>
-	    <td style="height:22px;">{$LNG.op_permanent_email_adress}</td>
-	    <td>{$permaEmail}</td>
-		</tr>
 		<tr>
 			<th class="text-center" colspan="2">{$LNG.op_general_settings}</th>
 		</tr>
@@ -162,6 +154,7 @@
 		</tbody>
 	</table>
 	</form>
+{include file="partial.settings.emailChange.tpl"}
 {include file="partial.settings.accountDeletion.tpl"}
 <script src="scripts/base/password-feedback.js?v=2d1" defer></script>
 {/block}

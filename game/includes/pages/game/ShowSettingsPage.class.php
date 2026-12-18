@@ -19,6 +19,7 @@ require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/AccountDeletionService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
 
 class ShowSettingsPage extends AbstractGamePage
 {
@@ -45,6 +46,26 @@ class ShowSettingsPage extends AbstractGamePage
                     $LNG['php_tdformat'], $deletionStamp + $deletionDays * 86400, $USER['timezone']
                 ))
                 : sprintf($LNG['op_account_delete_delay'], $deletionDays),
+        ]);
+
+        $emailAllowed = EmailChangeService::eligible($USER);
+        $emailPending = $emailAllowed
+            ? EmailChangeService::pending((int) $USER['id'], (int) $USER['universe'])
+            : null;
+        $mailActive = (int) Config::get((int) $USER['universe'])->mail_active === 1;
+        $this->assign([
+            'emailChangeAllowed' => $emailAllowed,
+            'emailChangeMailActive' => $mailActive,
+            'emailChangeCurrent' => $USER['email_2'],
+            'emailChangeLegacy' => $USER['email'] !== $USER['email_2'],
+            'emailChangePending' => $emailPending !== null,
+            'emailChangeNew' => $emailPending['new_email'] ?? '',
+            'emailChangeExpires' => $emailPending !== null
+                ? _date($LNG['php_tdformat'], (int) $emailPending['expires_at'], $USER['timezone'])
+                : '',
+            'emailChangeRequestCsrf' => $emailAllowed && $mailActive ? CsrfService::issue('email-change-request') : '',
+            'emailChangeConfirmCsrf' => $emailPending !== null ? CsrfService::issue('email-change-confirm') : '',
+            'emailChangeCancelCsrf' => $emailPending !== null ? CsrfService::issue('email-change-cancel') : '',
         ]);
 
 		if($USER['urlaubs_modus'] == 1)
@@ -77,8 +98,6 @@ class ShowSettingsPage extends AbstractGamePage
 				'userAuthlevel'		=> $USER['authlevel'],
 				'changeNickTime'	=> ($USER['uctime'] + USERNAME_CHANGETIME) - TIMESTAMP,
 				'username'			=> $USER['username'],
-				'email'				=> $USER['email'],
-				'permaEmail'		=> $USER['email_2'],
 				'userLang'			=> $USER['lang'],
 				'theme'				=> $USER['dpath'],
 				'planetSort'		=> $USER['planet_sort'],
@@ -215,6 +234,122 @@ class ShowSettingsPage extends AbstractGamePage
         $this->printMessage($message, [['label' => $LNG['sys_forward'], 'url' => 'index.php']]);
     }
 
+    public function emailChange(): void
+    {
+        global $USER, $LNG;
+
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        $action = $_POST['emailChangeAction'] ?? null;
+        if (!in_array($action, ['request', 'confirm', 'cancel'], true)
+            || !CsrfService::checkPost('email-change-' . $action)) {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
+
+        $id = (int) $USER['id'];
+        $uni = (int) $USER['universe'];
+        $password = PasswordService::readPost('emailChangePassword');
+        $scope = 'email_change_' . $action;
+
+        try {
+            if (!RateLimiter::allow($scope, $uni . ':' . $id, Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'), $back);
+                return;
+            }
+
+            if ($action === 'request') {
+                if ((int) Config::get($uni)->mail_active !== 1) {
+                    $this->printMessage($LNG['op_email_change_mail_disabled'], $back);
+                    return;
+                }
+
+                $request = EmailChangeService::request(
+                    $id, $uni, $_POST['emailChangeAddress'] ?? null, $password, session_id()
+                );
+                $status = $request['status'];
+
+                if ($status === 'pending') {
+                    try {
+                        require_once ROOT_PATH . 'includes/classes/Mail.class.php';
+
+                        Mail::send(
+                            $request['old_email'],
+                            $request['name'],
+                            $LNG['op_email_change_mail_old_subject'],
+                            sprintf($LNG['op_email_change_mail_old_body'], $request['new_email'], $uni)
+                                . "\n\n" . $request['old_code']
+                        );
+
+                        Mail::send(
+                            $request['new_email'],
+                            $request['name'],
+                            $LNG['op_email_change_mail_new_subject'],
+                            sprintf($LNG['op_email_change_mail_new_body'], $uni)
+                                . "\n\n" . $request['new_code']
+                        );
+                    } catch (Throwable $e) {
+                        try {
+                            EmailChangeService::cancelFailedDelivery($id, $uni, $request['request_id']);
+                        } catch (Throwable $cleanupError) {
+                            error_log('[Email change delivery cleanup] ' . get_class($cleanupError));
+                        }
+
+                        error_log('[Email change delivery] ' . get_class($e));
+                        $status = 'mail_error';
+                    }
+                }
+            } elseif ($action === 'confirm') {
+                $status = EmailChangeService::confirm(
+                    $id,
+                    $uni,
+                    $_POST['emailChangeOldCode'] ?? null,
+                    $_POST['emailChangeNewCode'] ?? null,
+                    $password,
+                    session_id()
+                );
+            } else {
+                $status = EmailChangeService::cancel($id, $uni, $password, session_id());
+            }
+        } catch (Throwable $e) {
+            error_log('[Email change] ' . get_class($e));
+            $this->printMessage($LNG['op_email_change_error'], $back);
+            return;
+        }
+
+        if ($status === 'confirmed') {
+            // The database transaction has already revoked every authorization.
+            try {
+                RememberService::forgetBrowser();
+            } catch (Throwable $e) {
+                error_log('[Email change remember cleanup] ' . get_class($e));
+            }
+            try {
+                Session::load()->delete();
+            } catch (Throwable $e) {
+                error_log('[Email change session cleanup] ' . get_class($e));
+            }
+
+            $this->printMessage(
+                $LNG['op_email_change_confirmed'],
+                [['label' => $LNG['sys_forward'], 'url' => 'index.php']]
+            );
+            return;
+        }
+
+        $message = match ($status) {
+            'pending' => 'op_email_change_sent',
+            'cancelled' => 'op_email_change_cancelled',
+            'denied' => 'op_email_change_denied',
+            'invalid' => 'op_email_change_invalid',
+            'unchanged' => 'op_email_change_unchanged',
+            'unavailable' => 'op_email_change_unavailable',
+            'mail_error' => 'op_email_change_delivery_error',
+            default => 'op_email_change_error',
+        };
+
+        $this->printMessage($LNG[$message], $back);
+    }
+
 	private function sendVacation()
 	{
 		global $USER, $LNG, $PLANET;
@@ -267,8 +402,6 @@ class ShowSettingsPage extends AbstractGamePage
 
 		$newpassword		= PasswordService::readPost('newpassword');
 		$newpassword2		= PasswordService::readPost('newpassword2');
-
-		$email				= HTTP::_GP('email', $USER['email']);
         // Password changes are a separate operation: never report success for a failed change.
         if (($_POST['newpassword'] ?? '') !== '' || ($_POST['newpassword2'] ?? '') !== '') {
             $back=[['label'=>$LNG['sys_back'],'url'=>'game.php?page=settings']];
@@ -379,50 +512,6 @@ class ShowSettingsPage extends AbstractGamePage
 					));
 
 					Session::load()->delete();
-				}
-			}
-		}
-
-
-		if (!empty($email) && $email != $USER['email'])
-		{
-			if (!PasswordService::verify($password, $USER['password'])) {
-				$this->printMessage($LNG['op_need_pass_mail'], array(array(
-					'label'	=> $LNG['sys_back'],
-					'url'	=> 'game.php?page=settings'
-				)));
-			}
-			elseif(!ValidateAddress($email))
-			{
-				$this->printMessage($LNG['op_not_vaild_mail'], array(array(
-					'label'	=> $LNG['sys_back'],
-					'url'	=> 'game.php?page=settings'
-				)));
-			}
-			else
-			{
-				$sql = "SELECT
-							(SELECT COUNT(*) FROM %%USERS%% WHERE id != :userID AND universe = :universe AND (email = :email OR email_2 = :email)) +
-							(SELECT COUNT(*) FROM %%USERS_VALID%% WHERE universe = :universe AND email = :email)
-						as count";
-				$Count = $db->selectSingle($sql, array(
-					':universe'	=> Universe::current(),
-					':userID'	=> $USER['id'],
-					':email'	=> $email
-				), 'count');
-
-				if (!empty($Count)) {
-					$this->printMessage(sprintf($LNG['op_change_mail_exist'], $email), array(array(
-						'label'	=> $LNG['sys_back'],
-						'url'	=> 'game.php?page=settings'
-					)));
-				} else {
-					$sql	= "UPDATE %%USERS%% SET email = :email, setmail = :time WHERE id = :userID;";
-					$db->update($sql, array(
-						':email'	=> $email,
-						':time'		=> (TIMESTAMP + 604800),
-						':userID'	=> $USER['id']
-					));
 				}
 			}
 		}

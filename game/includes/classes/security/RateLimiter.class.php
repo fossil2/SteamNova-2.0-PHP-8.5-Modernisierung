@@ -16,6 +16,10 @@ final class RateLimiter
             'recovery_redeem' => [20, 5],
             'remember' => [100, 10],
             'account_delete' => [30, 5],
+            'email_change_request' => [15, 3],
+            'email_change_confirm' => [20, 5],
+            'email_change_cancel' => [30, 5],
+            'admin_email_change' => [20, 5],
             default => throw new InvalidArgumentException('Unknown attempt scope.'),
         };
         $keys = [hash('sha256', $scope . ':ip:' . $ip) => $ipLimit];

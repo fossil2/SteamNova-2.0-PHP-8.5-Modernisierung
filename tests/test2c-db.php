@@ -7,7 +7,7 @@ require 'includes/classes/Database.class.php';
 $db=Database::get();$pdo=$db->getHandle();
 function ok(bool $pass,string $label):void{if(!$pass){throw new RuntimeException('FAIL: '.$label);}echo 'OK: '.$label."\n";}
 ok(in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['steamnova_test2c','steamnova_test1'],true),'Local test database selected');
-ok((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')===14,'Database version 14');
+ok((int)$db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%',[],'dbVersion')>=14,'Database version >= 14');
 $prefix=$db->getDbTableNames();$map=array_combine($prefix['keys'],$prefix['names']);$users=$map['%%USERS%%'];$pending=$map['%%USERS_VALID%%'];$config=$map['%%CONFIG%%'];
 $q=$pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN (?,?,?) AND COLUMN_NAME IN (\'user_secret_question_id\',\'user_secret_question_answer\',\'recover_password_with_secret_question\',\'password_recover_type\')');$q->execute([$users,$pending,$config]);ok((int)$q->fetchColumn()===0,'Old security-question columns removed');
 $q=$pdo->prepare('SELECT CHARACTER_MAXIMUM_LENGTH,COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=\'validationKey\'');$q->execute([$pending]);$r=$q->fetch(PDO::FETCH_ASSOC);ok($r && (int)$r['CHARACTER_MAXIMUM_LENGTH']===64 && $r['COLLATION_NAME']==='ascii_bin','Activation digest width and binary comparison');

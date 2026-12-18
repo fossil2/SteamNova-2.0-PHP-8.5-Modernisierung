@@ -15,6 +15,7 @@ final class AccountPasswordService
             $db->delete('DELETE FROM %%SESSION%% WHERE userID=:id',[':id'=>$id]);
             $db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id=:id',[':id'=>$id]);
             $db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID=:id',[':id'=>$id]);
+            $db->delete('DELETE FROM %%EMAIL_CHANGE%% WHERE user_id=:id',[':id'=>$id]);
         });
     }
 }

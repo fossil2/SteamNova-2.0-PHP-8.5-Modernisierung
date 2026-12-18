@@ -73,7 +73,8 @@ final class AccountDeletionService
                 // Revoke existing authorizations atomically, on actual state changes only.
                 if (!$db->delete('DELETE FROM %%SESSION%% WHERE userID = :id', [':id' => $id])
                     || !$db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id = :id', [':id' => $id])
-                    || !$db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID = :id', [':id' => $id])) {
+                    || !$db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID = :id', [':id' => $id])
+                    || !$db->delete('DELETE FROM %%EMAIL_CHANGE%% WHERE user_id = :id', [':id' => $id])) {
                     throw new RuntimeException('Account deletion authorization revocation failed.');
                 }
 

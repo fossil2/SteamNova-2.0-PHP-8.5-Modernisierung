@@ -23,14 +23,6 @@
 	<td><input name="password" type="password"  autocomplete="new-password"></td>
 </tr>
 <tr>
-	<td>{$LNG.ad_personal_email}</td>
-	<td><input name="email" type="text"></td>
-</tr>
-<tr>
-	<td>{$LNG.ad_personal_email2}</td>
-	<td><input name="email_2" type="text"></td>
-</tr>
-<tr>
 	<td>{$LNG.ad_personal_vacat}</td>
 	<td>{html_options name=vacation options=$Selector}</td>
 </tr>
@@ -50,6 +42,27 @@
 	<td colspan="3"><input type="submit" value="{$LNG.button_submit}"></td>
 </tr>
 </table>
+</form>
+
+<form action="?page=accounts&amp;mode=emailSend" method="post" autocomplete="off">
+    <input type="hidden" name="csrfToken" value="{$adminEmailCsrf|escape:'html'}">
+    <table class="table table-dark table-striped table-sm fs-12 w-50 my-5 mx-auto">
+        <tr><th colspan="2">{$LNG.ad_email_change_title|escape:'html'}</th></tr>
+        <tr><td colspan="2">{$LNG.ad_email_change_note|escape:'html'}</td></tr>
+        <tr>
+            <td><label for="admin-email-id">{$LNG.input_id_user|escape:'html'}</label></td>
+            <td><input id="admin-email-id" name="id" type="number" min="1" required></td>
+        </tr>
+        <tr>
+            <td><label for="admin-email-address">{$LNG.ad_personal_email|escape:'html'}</label></td>
+            <td><input id="admin-email-address" name="adminEmailAddress" type="email" maxlength="64" required></td>
+        </tr>
+        <tr>
+            <td><label for="admin-email-password">{$LNG.ad_email_change_password|escape:'html'}</label></td>
+            <td><input id="admin-email-password" name="adminEmailPassword" type="password" autocomplete="current-password" required></td>
+        </tr>
+        <tr><td colspan="2"><button class="btn btn-warning w-100" type="submit">{$LNG.ad_email_change_title|escape:'html'}</button></td></tr>
+    </table>
 </form>
 
 {/block}

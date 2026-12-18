@@ -10,7 +10,7 @@ function ok(bool $pass, string $label): void {
     echo 'OK: ' . $label . "\n";
 }
 ok($pdo->query('SELECT DATABASE()')->fetchColumn() === 'steamnova_test2c', 'Local Test 2C database selected');
-ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') === 15, 'Database version 15');
+ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') >= 15, 'Database version >= 15');
 ok((int) $db->selectSingle("SELECT COUNT(*) AS n FROM %%CRONJOBS%% WHERE class='TrackingCronjob'", [], 'n') === 0, 'Tracking cronjob absent');
 $jobs = $db->select('SELECT cronjobID, name, class FROM %%CRONJOBS%% ORDER BY cronjobID');
 $classes = array_column($jobs, 'class');
@@ -20,5 +20,5 @@ foreach (['ReferralCronjob','StatisticCronjob','DailyCronjob','CleanerCronjob','
 ok(!is_file('includes/classes/cronjob/TrackingCronjob.class.php'), 'Tracking PHP file absent');
 ok(!is_file('includes/pages/adm/ShowVertifyPage.class.php'), 'Old upstream comparison absent');
 ok(is_file('includes/pages/login/ShowVerifyPage.class.php'), 'New account activation retained');
-ok((int)$db->selectSingle("SELECT COUNT(*) AS n FROM %%CONFIG%% WHERE VERSION <> '2.0.0-test2d1'", [], 'n') === 0, 'Game version updated');
+ok((int)$db->selectSingle("SELECT COUNT(*) AS n FROM %%CONFIG%% WHERE VERSION <> :version", [':version' => trim(file_get_contents('install/VERSION'))], 'n') === 0, 'Game version updated');
 echo "TEST 2D1 DATABASE PASSED\n";

@@ -15,5 +15,6 @@
 		</tr>
 	</table>
 </form>
+{include file="partial.settings.emailChange.tpl"}
 {include file="partial.settings.accountDeletion.tpl"}
 {/block}

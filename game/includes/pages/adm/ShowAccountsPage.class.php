@@ -23,6 +23,7 @@
  */
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
 
 class ShowAccountsPage extends AbstractAdminPage
 {
@@ -719,7 +720,10 @@ class ShowAccountsPage extends AbstractAdminPage
 			'Selector'				=> array(''	=> $LNG['select_option'], 'yes' => $LNG['one_is_no_1'], 'no' => $LNG['one_is_no_0']),
 		));
 
-		$this->assign(['accountCsrf'=>CsrfService::issue('admin-account')]);
+		$this->assign([
+            'accountCsrf' => CsrfService::issue('admin-account'),
+            'adminEmailCsrf' => CsrfService::issue('admin-email-change'),
+        ]);
         $this->display('page.accounts.personal.tpl');
 
 	}
@@ -737,11 +741,13 @@ class ShowAccountsPage extends AbstractAdminPage
 
 		$username	= HTTP::_GP('username', '', UTF8_SUPPORT);
 		$password = PasswordService::readPost('password');
-		$email		= HTTP::_GP('email', '');
-		$email_2	= HTTP::_GP('email_2', '');
+        if (($_POST['email'] ?? '') !== '' || ($_POST['email_2'] ?? '') !== '') {
+            $this->printMessage($LNG['ad_email_change_separate']);
+            return;
+        }
 		$vacation	= HTTP::_GP('vacation', '');
 
-		if (empty($username) && empty($password) && empty($email) && empty($email_2) && empty($vacation)) {
+		if (empty($username) && empty($password) && empty($vacation)) {
 			$this->printMessage('Form is empty !');
 		}
 
@@ -768,16 +774,6 @@ class ShowAccountsPage extends AbstractAdminPage
 			$after['username'] = $username;
 		}
 
-		if(!empty($email) && $id != ROOT_USER) {
-			$PersonalQuery    .= "`email` = :email, ";
-			$after['email'] = $email;
-		}
-
-		if(!empty($email_2) && $id != ROOT_USER) {
-			$PersonalQuery    .= "`email_2` = :email_2, ";
-			$after['email_2'] = $email_2;
-		}
-
         if (($_POST['password'] ?? '') !== '') {
             if ($id == ROOT_USER || ((int)$USER['id'] !== ROOT_USER && (int)$USER['authlevel'] <= (int)$userInfo['authlevel']) || PasswordService::validateNew($password)!==null) { $this->printMessage(AuthGate::passwordPolicy()); }
             AccountPasswordService::replace((int)$id,(int)Universe::getEmulated(),$password,$userInfo['password']);
@@ -800,8 +796,8 @@ class ShowAccountsPage extends AbstractAdminPage
 		$PersonalQuery    .= "WHERE `id` = :id AND `universe` = :universe";
 
         $params=[':Answer'=>$Answer,':TimeAns'=>$TimeAns,':id'=>$id,':universe'=>Universe::getEmulated()];
-        foreach (['username'=>$username,'email'=>$email,'email_2'=>$email_2] as $field=>$value) {
-            if (isset($after[$field])) { $params[':'.$field]=$value; }
+        if (isset($after['username'])) {
+            $params[':username'] = $username;
         }
         $db->update($PersonalQuery,$params);
 
@@ -815,6 +811,64 @@ class ShowAccountsPage extends AbstractAdminPage
 		$this->printMessage($LNG['ad_personal_succes']);
 
 	}
+
+    public function emailSend(): void
+    {
+        global $USER, $LNG;
+
+        if (!CsrfService::checkPost('admin-email-change')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
+
+        $id = (int) HTTP::_GP('id', 0);
+        $uni = (int) Universe::getEmulated();
+
+        try {
+            if (!RateLimiter::allow('admin_email_change', (string) $USER['id'], Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'));
+                return;
+            }
+            $result = EmailChangeService::adminReplace(
+                (int) $USER['id'],
+                $id,
+                $uni,
+                $_POST['adminEmailAddress'] ?? null,
+                PasswordService::readPost('adminEmailPassword'),
+                session_id()
+            );
+        } catch (Throwable $e) {
+            error_log('[Admin email change] ' . get_class($e));
+            $this->printMessage($LNG['ad_email_change_error']);
+            return;
+        }
+
+        if ($result['status'] === 'confirmed') {
+            try {
+                $log = new Log(1);
+                $log->target = $id;
+                $log->universe = $uni;
+                $log->old = ['email' => $result['old_email'], 'email_2' => $result['old_perma']];
+                $log->new = ['email' => $result['new_email'], 'email_2' => $result['new_email']];
+                $log->save();
+            } catch (Throwable $e) {
+                error_log('[Admin email audit] ' . get_class($e));
+                $this->printMessage($LNG['ad_email_change_audit_error']);
+                return;
+            }
+
+            $this->printMessage($LNG['ad_email_change_done']);
+            return;
+        }
+
+        $message = match ($result['status']) {
+            'denied' => 'ad_email_change_denied',
+            'unavailable' => 'ad_email_change_unavailable',
+            'unchanged' => 'ad_email_change_unchanged',
+            default => 'ad_email_change_error',
+        };
+        $this->printMessage($LNG[$message]);
+    }
 
 	function alliance(){
 

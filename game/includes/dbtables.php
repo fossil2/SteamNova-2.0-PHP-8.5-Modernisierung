@@ -15,7 +15,7 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
-define('DB_VERSION_REQUIRED', 16);
+define('DB_VERSION_REQUIRED', 17);
 define('DB_NAME'			, $database['databasename']);
 define('DB_PREFIX'			, $database['tableprefix']);
 
@@ -47,6 +47,7 @@ $dbTableNames	= array(
 	'RECORDS'			=> DB_PREFIX.'records',
 	'SESSION'			=> DB_PREFIX.'session',
     'AUTH_RATE_LIMIT'   => DB_PREFIX.'auth_rate_limit',
+    'EMAIL_CHANGE'      => DB_PREFIX.'email_change',
 	'SHORTCUTS'			=> DB_PREFIX.'shortcuts',
 	'SYSTEM'		    => DB_PREFIX.'system',
 	'TICKETS'			=> DB_PREFIX.'ticket',

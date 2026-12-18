@@ -268,6 +268,8 @@ final class RecoveryService
                     ]
                 );
 
+                $db->delete('DELETE FROM %%EMAIL_CHANGE%% WHERE user_id = :id', [':id' => $id]);
+
                 return ['ok' => true];
             }
         )['ok'];

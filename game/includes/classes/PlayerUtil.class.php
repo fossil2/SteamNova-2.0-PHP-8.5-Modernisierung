@@ -502,6 +502,7 @@ class PlayerUtil
         $db->delete('DELETE FROM %%SESSION%% WHERE userID=:id', [':id'=>$userId]);
         $db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id=:id', [':id'=>$userId]);
         $db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID=:id', [':id'=>$userId]);
+        $db->delete('DELETE FROM %%EMAIL_CHANGE%% WHERE user_id=:id', [':id'=>$userId]);
 
 		$sql	= 'DELETE FROM %%USER_POINTS%% WHERE id_owner = :userId;';
 		$db->delete($sql, array(

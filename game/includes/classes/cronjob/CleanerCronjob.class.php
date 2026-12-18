@@ -71,6 +71,7 @@ class CleanerCronjob implements CronjobTask
 
         Database::get()->delete('DELETE FROM %%LOSTPASSWORD%% WHERE expires_at <= :time', [':time' => TIMESTAMP]);
         Database::get()->delete('DELETE FROM %%REMEMBER_ME%% WHERE expires_at <= :time', [':time' => TIMESTAMP]);
+        Database::get()->delete('DELETE FROM %%EMAIL_CHANGE%% WHERE expires_at <= :time', [':time' => TIMESTAMP]);
 
         Database::get()->delete('DELETE FROM %%AUTH_RATE_LIMIT%% WHERE window_start < :time',
             [':time' => TIMESTAMP - 86400]);
@@ -85,14 +86,6 @@ class CleanerCronjob implements CronjobTask
 		$sql = 'DELETE FROM %%LOG_FLEETS%% WHERE `start_time` < :time;';
 		Database::get()->delete($sql, array(
 			':time' => $del_before
-		));
-
-		$sql = 'UPDATE %%USERS%%
-				SET `email_2` = `email`
-				WHERE `setmail` < :time;';
-
-		Database::get()->update($sql, array(
-			':time' => TIMESTAMP
 		));
 
 		/*
