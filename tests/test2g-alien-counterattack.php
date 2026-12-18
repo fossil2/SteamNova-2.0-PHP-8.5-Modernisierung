@@ -71,7 +71,7 @@ final class Database
         if (str_contains($sql, 'SELECT e.id, e.alien_type')) {
             return ['id' => 11, 'alien_type' => 1, 'galaxy' => 1, 'system' => 2, 'planet' => 3];
         }
-        if (str_contains($sql, 'SELECT config_json')) {
+        if (str_contains($sql, 'SELECT `reaction_config` AS config_json')) {
             $weights = [];
             $rewards = [];
             for ($i = 1; $i <= 5; $i++) {

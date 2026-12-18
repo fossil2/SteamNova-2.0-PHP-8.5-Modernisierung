@@ -17,6 +17,8 @@
 /**
  * ADDON MOD AlienPlanet
  **/
+require_once __DIR__ . '/AlienConfigStore.php';
+
 final class AlienReactionTest
 {
     // Normalbetrieb: Alle fuenf Reaktionen gemaess Admin-Wahrscheinlichkeiten auslosen.
@@ -489,14 +491,11 @@ if ($outcome === 'sabotage' && self::REAL_ENERGY_SABOTAGE_ENABLED) {
             ],
         ];
         try {
-            $row = $db->selectSingle(
-                'SELECT config_json FROM uni1_alien_reaction_settings WHERE universe = :universe',
-                [':universe' => $universe]
-            );
-            if (!is_array($row) || !isset($row['config_json'])) {
+            $json = AlienConfigStore::read($db, $universe, 'reaction');
+            if ($json === null) {
                 return $defaults;
             }
-            $data = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($data) || !isset($data['weights'], $data['rewards'])
                 || !is_array($data['weights']) || !is_array($data['rewards'])) {
                 throw new RuntimeException('Ungueltige Hauptkonfiguration');

@@ -18,6 +18,7 @@
  * ADDON MOD AlienPlanet
  **/
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/alien/AlienConfigStore.php';
 
 class ShowAlienPlanetsPage extends AbstractAdminPage
 {
@@ -896,14 +897,11 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
             'rewards' => self::REACTION_DEFAULT_REWARDS,
         ];
         try {
-            $row = Database::get()->selectSingle(
-                'SELECT config_json FROM uni1_alien_reaction_settings WHERE universe = :universe',
-                [':universe' => $universe]
-            );
-            if (!is_array($row) || !isset($row['config_json'])) {
+            $json = AlienConfigStore::read(Database::get(), $universe, 'reaction');
+            if ($json === null) {
                 return $settings;
             }
-            $decoded = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+            $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($decoded)) {
                 return $settings;
             }
@@ -936,19 +934,16 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
         }
     }
 
-    /** Eigene Tabelle; alle fuenf Varianten werden zusammen gespeichert. */
+    /** Zentrale Alien-Einstellungen; alle fuenf Varianten werden zusammen gespeichert. */
     private function loadBonusSettings(int $universe): array
     {
         $defaults = self::BONUS_DEFAULT_VARIANTS;
         try {
-            $row = Database::get()->selectSingle(
-                'SELECT config_json FROM uni1_alien_bonus_settings WHERE universe = :universe LIMIT 1',
-                [':universe' => $universe]
-            );
-            if (!is_array($row) || !isset($row['config_json'])) {
+            $json = AlienConfigStore::read(Database::get(), $universe, 'bonus');
+            if ($json === null) {
                 return $defaults;
             }
-            $variants = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+            $variants = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($variants) || count($variants) !== 5) {
                 throw new RuntimeException(self::adminText('alien_admin_php_032'));
             }
@@ -1001,22 +996,7 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
             }
             $json = json_encode($variants, JSON_THROW_ON_ERROR);
             $universe = (int)Universe::getEmulated();
-            $db = Database::get();
-            $now = time();
-            $db->insert(
-                'INSERT INTO uni1_alien_bonus_settings (universe, config_json, created_at, updated_at)
-                 VALUES (:universe, :config, :created, :updated)
-                 ON DUPLICATE KEY UPDATE config_json = VALUES(config_json), updated_at = VALUES(updated_at)',
-                [':universe' => $universe, ':config' => $json,
-                 ':created' => $now, ':updated' => $now]
-            );
-            $readback = $db->selectSingle(
-                'SELECT config_json FROM uni1_alien_bonus_settings WHERE universe = :universe LIMIT 1',
-                [':universe' => $universe]
-            );
-            if (!is_array($readback) || (string)$readback['config_json'] !== $json) {
-                throw new RuntimeException(self::adminText('alien_admin_php_030'));
-            }
+            AlienConfigStore::save(Database::get(), $universe, 'bonus', $json);
             unset($_SESSION['alien_test_csrf']);
             $this->printMessage($LNG['alien_bonus_saved'] ?? 'Alien-Bonusvarianten gespeichert.', $back);
         } catch (\Throwable $e) {
@@ -1025,19 +1005,16 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
         }
     }
 
-    /** Separates Admin-Panel: fuenf Sabotagevarianten aus einer eigenen Tabelle. */
+    /** Separates Admin-Panel: fuenf Sabotagevarianten aus den zentralen Einstellungen. */
     private function loadEnergySabotageSettings(int $universe): array
     {
         $defaults = self::ENERGY_SABOTAGE_DEFAULT_VARIANTS;
         try {
-            $row = Database::get()->selectSingle(
-                'SELECT config_json FROM uni1_alien_energy_sabotage_settings WHERE universe = :universe LIMIT 1',
-                [':universe' => $universe]
-            );
-            if (!is_array($row) || !isset($row['config_json'])) {
+            $json = AlienConfigStore::read(Database::get(), $universe, 'energy_sabotage');
+            if ($json === null) {
                 return $defaults;
             }
-            $variants = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+            $variants = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($variants) || count($variants) !== 5) {
                 throw new RuntimeException(self::adminText('alien_admin_php_031'));
             }
@@ -1091,22 +1068,7 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
             }
             $json = json_encode($variants, JSON_THROW_ON_ERROR);
             $universe = (int)Universe::getEmulated();
-            $db = Database::get();
-            $now = time();
-            $db->insert(
-                'INSERT INTO uni1_alien_energy_sabotage_settings (universe, config_json, created_at, updated_at)
-                 VALUES (:universe, :config, :created, :updated)
-                 ON DUPLICATE KEY UPDATE config_json = VALUES(config_json), updated_at = VALUES(updated_at)',
-                [':universe' => $universe, ':config' => $json,
-                 ':created' => $now, ':updated' => $now]
-            );
-            $readback = $db->selectSingle(
-                'SELECT config_json FROM uni1_alien_energy_sabotage_settings WHERE universe = :universe LIMIT 1',
-                [':universe' => $universe]
-            );
-            if (!is_array($readback) || (string)$readback['config_json'] !== $json) {
-                throw new RuntimeException(self::adminText('alien_admin_php_030'));
-            }
+            AlienConfigStore::save(Database::get(), $universe, 'energy_sabotage', $json);
             unset($_SESSION['alien_test_csrf']);
             $this->printMessage(
                 $LNG['alien_energy_sabotage_saved'] ?? 'Energiesabotage-Varianten gespeichert.',
@@ -1163,22 +1125,7 @@ class ShowAlienPlanetsPage extends AbstractAdminPage
                 'weights' => $weights,
                 'rewards' => $rewards,
             ], JSON_THROW_ON_ERROR);
-            $now = time();
-            Database::get()->insert(
-                'INSERT INTO uni1_alien_reaction_settings (universe, config_json, created_at, updated_at)
-                 VALUES (:universe, :config, :created, :updated)
-                 ON DUPLICATE KEY UPDATE config_json = VALUES(config_json), updated_at = VALUES(updated_at)',
-                [':universe' => (int)Universe::getEmulated(), ':config' => $json,
-                 ':created' => $now, ':updated' => $now]
-            );
-            // Wie bei Bonus und Energiesabotage: Speichern in der Datenbank bestaetigen.
-            $readback = Database::get()->selectSingle(
-                'SELECT config_json FROM uni1_alien_reaction_settings WHERE universe = :universe LIMIT 1',
-                [':universe' => (int)Universe::getEmulated()]
-            );
-            if (!is_array($readback) || (string)$readback['config_json'] !== $json) {
-                throw new RuntimeException(self::adminText('alien_admin_php_030'));
-            }
+            AlienConfigStore::save(Database::get(), (int)Universe::getEmulated(), 'reaction', $json);
             unset($_SESSION['alien_test_csrf']);
             $this->printMessage(self::adminText('alien_admin_php_033'), $back);
         } catch (\Throwable $e) {

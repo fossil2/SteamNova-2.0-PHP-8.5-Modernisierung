@@ -17,6 +17,8 @@
 /**
  * ADDON MOD AlienPlanet
  **/
+require_once __DIR__ . '/AlienConfigStore.php';
+
 final class AlienProductionBonus
 {
     private const DEFAULTS = [
@@ -29,14 +31,11 @@ final class AlienProductionBonus
 
     public static function chooseVariant($db, int $universe): array
     {
-        $row = $db->selectSingle(
-            'SELECT config_json FROM uni1_alien_bonus_settings WHERE universe=:universe LIMIT 1',
-            [':universe'=>$universe]
-        );
-        if (!is_array($row) || !isset($row['config_json'])) {
+        $json = AlienConfigStore::read($db, $universe, 'bonus');
+        if ($json === null) {
             throw new RuntimeException('Bonus-Konfiguration fehlt. Bitte zuerst Admin-Einstellungen speichern.');
         }
-        $config = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+        $config = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($config) || count($config) !== 5) {
             throw new RuntimeException('Unvollstaendige Bonus-Konfiguration.');
         }

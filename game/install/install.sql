@@ -270,6 +270,15 @@ CREATE TABLE `%PREFIX%alien_settings` (
   `updated_at` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `level_profiles` longtext DEFAULT NULL,
   `real_counterattacks_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `reaction_config` longtext DEFAULT NULL,
+  `reaction_config_created_at` int(10) UNSIGNED DEFAULT NULL,
+  `reaction_config_updated_at` int(10) UNSIGNED DEFAULT NULL,
+  `bonus_config` longtext DEFAULT NULL,
+  `bonus_config_created_at` int(10) UNSIGNED DEFAULT NULL,
+  `bonus_config_updated_at` int(10) UNSIGNED DEFAULT NULL,
+  `energy_sabotage_config` longtext DEFAULT NULL,
+  `energy_sabotage_config_created_at` int(10) UNSIGNED DEFAULT NULL,
+  `energy_sabotage_config_updated_at` int(10) UNSIGNED DEFAULT NULL,
   PRIMARY KEY (`universe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

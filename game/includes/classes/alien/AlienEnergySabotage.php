@@ -17,6 +17,8 @@
 /**
  * ADDON MOD AlienPlanet
  **/
+require_once __DIR__ . '/AlienConfigStore.php';
+
 final class AlienEnergySabotage
 {
     private const DEFAULTS = [
@@ -29,14 +31,11 @@ final class AlienEnergySabotage
 
     public static function chooseVariant($db, int $universe): array
     {
-        $row = $db->selectSingle(
-            'SELECT config_json FROM uni1_alien_energy_sabotage_settings WHERE universe=:universe LIMIT 1',
-            [':universe' => $universe]
-        );
-        if (!is_array($row) || !isset($row['config_json'])) {
+        $json = AlienConfigStore::read($db, $universe, 'energy_sabotage');
+        if ($json === null) {
             throw new RuntimeException('Energiesabotage-Konfiguration fehlt. Bitte zuerst im Alien-Admin speichern.');
         }
-        $config = json_decode((string)$row['config_json'], true, 512, JSON_THROW_ON_ERROR);
+        $config = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($config) || count($config) !== 5) {
             throw new RuntimeException('Unvollstaendige Energiesabotage-Konfiguration.');
         }
