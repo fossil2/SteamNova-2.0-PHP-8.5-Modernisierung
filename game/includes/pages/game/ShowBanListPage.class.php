@@ -15,6 +15,8 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
+require_once ROOT_PATH . 'includes/classes/security/BanService.class.php';
+
 class ShowBanListPage extends AbstractGamePage
 {
 	public static $requireModule = MODULE_BANLIST;
@@ -31,17 +33,20 @@ class ShowBanListPage extends AbstractGamePage
 		$page  	= HTTP::_GP('side', 1);
 		$db 	= Database::get();
 
-		$sql = "SELECT COUNT(*) as count FROM %%BANNED%% WHERE universe = :universe ORDER BY time DESC;";
+		$now = time();
+		$sql = "SELECT COUNT(*) AS count FROM %%BANNED%% b JOIN %%USERS%% u ON u.id=b.user_id AND u.universe=b.universe WHERE b.universe=:universe AND u.bana<>0 AND u.banaday>:now;";
 		$banCount = $db->selectSingle($sql, array(
-			':universe'	=> Universe::current()
+			':universe'	=> Universe::current(),
+            ':now' => $now
 		), 'count');
 
-		$maxPage	= ceil($banCount / BANNED_USERS_PER_PAGE);
+		$maxPage	= max(1, (int)ceil($banCount / BANNED_USERS_PER_PAGE));
 		$page		= max(1, min($page, $maxPage));
 
-		$sql = "SELECT * FROM %%BANNED%% WHERE universe = :universe ORDER BY time DESC LIMIT :offset, :limit;";
+		$sql = "SELECT u.username AS who,u.banaday AS longer,b.theme,b.time,b.author FROM %%BANNED%% b JOIN %%USERS%% u ON u.id=b.user_id AND u.universe=b.universe WHERE b.universe=:universe AND u.bana<>0 AND u.banaday>:now ORDER BY b.time DESC,b.id DESC LIMIT :offset,:limit;";
 		$banResult = $db->select($sql, array(
 			':universe'	=> Universe::current(),
+            ':now' => $now,
 			':offset'   => (($page - 1) * BANNED_USERS_PER_PAGE),
 			':limit'    => BANNED_USERS_PER_PAGE,
 		));
@@ -54,10 +59,8 @@ class ShowBanListPage extends AbstractGamePage
 				'player'	=> $banRow['who'],
 				'theme'		=> $banRow['theme'],
 				'from'		=> _date($LNG['php_tdformat'], $banRow['time'], $USER['timezone']),
-				'to'		=> _date($LNG['php_tdformat'], $banRow['longer'], $USER['timezone']),
+				'to'		=> (int)$banRow['longer'] >= BanService::PERMANENT ? '∞' : _date($LNG['php_tdformat'], $banRow['longer'], $USER['timezone']),
 				'admin'		=> $banRow['author'],
-				'mail'		=> $banRow['email'],
-				'info'		=> sprintf($LNG['bn_writemail'], $banRow['author']),
 			);
 		}
 

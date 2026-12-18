@@ -119,6 +119,10 @@ final class NameChangeService
                 ) || $db->rowCount() !== 1) {
                     throw new RuntimeException('Name update failed.');
                 }
+                if (!$db->update('UPDATE %%BANNED%% SET who=:name WHERE user_id=:id AND universe=:uni',
+                    [':name'=>$name, ':id'=>$targetId, ':uni'=>$uni])) {
+                    throw new RuntimeException('Suspension name snapshot update failed.');
+                }
                 if (!$db->delete('DELETE FROM %%SESSION%% WHERE userID = :id', [':id' => $targetId])
                     || !$db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id = :id', [':id' => $targetId])
                     || !$db->delete('DELETE FROM %%LOSTPASSWORD%% WHERE userID = :id', [':id' => $targetId])

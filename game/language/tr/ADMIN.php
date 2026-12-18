@@ -719,6 +719,17 @@ $LNG['bo_select_title'] = 'Isim Seciniz.... ';
 $LNG['bo_suspended_panel'] = 'Cezalilar';
 $LNG['bo_bbb_go_back'] = '[Geri]';
 $LNG['bo_bbb_go_act'] = '[Yenile]';
+$LNG['bo_secure_active'] = 'engellendi';
+$LNG['bo_secure_detail'] = 'Engellemeyi yönet';
+$LNG['bo_secure_duration'] = 'Seçilen süre şimdi başlar ve önceki bitiş tarihinin yerini alır. En fazla 3650 gün veya kalıcı.';
+$LNG['bo_secure_denied'] = 'İstek reddedildi. Yönetici parolanı, izinleri ve hedef hesabı kontrol et.';
+$LNG['bo_secure_invalid'] = '1–50 karakterlik bir neden ve geçerli pozitif süre veya kalıcı engel gir.';
+$LNG['bo_secure_error'] = 'İşlem tamamlanamadı.';
+$LNG['bo_secure_changed'] = 'Engel kaydedildi. Oturumlar ve belirteçler iptal edildi.';
+$LNG['bo_secure_removed'] = 'Engel kaldırıldı. Yeniden giriş gerekli.';
+$LNG['bo_secure_unchanged'] = 'Bu hesap engellenmemiş.';
+$LNG['bo_secure_filter'] = 'Oyuncu ara';
+
 $LNG['bo_permanent'] = 'Hesabi Kapat';
 $LNG['bo_bbb_title_1'] = 'Ceza Sistemi';
 $LNG['bo_bbb_title_2'] = 'Bitis Tarihi';

@@ -412,6 +412,17 @@ $LNG['bo_select_title'] = 'Show names get ados in';
 $LNG['bo_suspended_panel'] = 'Suspension';
 $LNG['bo_bbb_go_back'] = '[Back]';
 $LNG['bo_bbb_go_act'] = '[Reload]';
+$LNG['bo_secure_active'] = 'banned';
+$LNG['bo_secure_detail'] = 'Manage suspension';
+$LNG['bo_secure_duration'] = 'The selected duration starts now and replaces any previous deadline. Maximum 3650 days, or permanent.';
+$LNG['bo_secure_denied'] = 'Request denied. Check your admin password, permissions and target account.';
+$LNG['bo_secure_invalid'] = 'Enter a reason of 1–50 characters and a valid positive duration or permanent.';
+$LNG['bo_secure_error'] = 'The action could not be completed.';
+$LNG['bo_secure_changed'] = 'Suspension saved. Sessions and tokens revoked.';
+$LNG['bo_secure_removed'] = 'Suspension removed. A new login is required.';
+$LNG['bo_secure_unchanged'] = 'This account is not suspended.';
+$LNG['bo_secure_filter'] = 'Search players';
+
 $LNG['bo_permanent'] = 'Ban permanent';
 $LNG['bo_bbb_title_1'] = 'Suspension System';
 $LNG['bo_bbb_title_2'] = 'When it should be unlocked';

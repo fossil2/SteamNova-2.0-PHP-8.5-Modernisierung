@@ -17,15 +17,14 @@
 
 class BannedBuildCache implements BuildCache
 {
-	function buildCache()
-	{
-		$Data	= Core::getDB()->query("SELECT userID, MAX(banTime) FROM ".BANNED." WHERE banTime > ".TIMESTAMP." GROUP BY userID;");
-		$Bans	= array();
-		while($Row = $Data->fetchObject())
-		{
-			$Bans[$Row->userID]	= $Row;
-		}
-
-		return $Bans;
-	}
+    function buildCache()
+    {
+        $rows = Database::get()->select('SELECT id AS userID,banaday AS banTime FROM %%USERS%%
+            WHERE bana<>0 AND banaday>:now', [':now'=>time()]);
+        $bans = [];
+        foreach ($rows as $row) {
+            $bans[(int)$row['userID']] = (object)$row;
+        }
+        return $bans;
+    }
 }

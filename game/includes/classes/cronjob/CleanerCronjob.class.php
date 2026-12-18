@@ -17,12 +17,15 @@
 
 require_once 'includes/classes/cronjob/CronjobTask.interface.php';
 require_once __DIR__ . '/../security/AccountDeletionService.class.php';
+require_once __DIR__ . '/../security/BanService.class.php';
 
 class CleanerCronjob implements CronjobTask
 {
 	function run()
 	{
 		global $LNG;
+
+        BanService::expireDue();
 
 		$config = Config::get(ROOT_UNI);
 

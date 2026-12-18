@@ -23,7 +23,7 @@ final class AdminAccountGuard
 
         // Lock both account rows in a consistent primary-key order.
         $rows = $db->select(
-            'SELECT id,universe,authlevel,is_bot,is_alien_npc,bana,password FROM %%USERS%%
+            'SELECT id,universe,username,authlevel,is_bot,is_alien_npc,bana,banaday,password FROM %%USERS%%
              WHERE id IN (:actor,:target) ORDER BY id FOR UPDATE',
             [':actor' => $actorId, ':target' => $targetId]
         );

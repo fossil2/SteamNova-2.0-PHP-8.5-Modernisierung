@@ -24,6 +24,7 @@ final class RateLimiter
             'password_change' => [20, 5],
             'admin_name_change' => [20, 5],
             'admin_password_change' => [20, 5],
+            'admin_ban' => [30, 10],
             default => throw new InvalidArgumentException('Unknown attempt scope.'),
         };
         $keys = [hash('sha256', $scope . ':ip:' . $ip) => $ipLimit];

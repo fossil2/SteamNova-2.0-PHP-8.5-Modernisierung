@@ -498,6 +498,9 @@ class PlayerUtil
 			':userId'	=> $userId
 		));
 
+        // Remove current suspension metadata for the deleted identity.
+        $db->delete('DELETE FROM %%BANNED%% WHERE user_id=:id', [':id'=>$userId]);
+
         // Revoke authorizations for the deleted identity.
         $db->delete('DELETE FROM %%SESSION%% WHERE userID=:id', [':id'=>$userId]);
         $db->delete('DELETE FROM %%REMEMBER_ME%% WHERE user_id=:id', [':id'=>$userId]);

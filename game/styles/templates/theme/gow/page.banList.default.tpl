@@ -17,11 +17,11 @@
 	</tr>
 	{foreach $banList as $banRow}
 	<tr>
-		<td>{$banRow.from}</td>
-		<td>{$banRow.to}</td>
-		<td>{$banRow.player}</td>
-		<td><a href="mailto:{$banRow.mail}" title="{$banRow.info}">{$banRow.admin}</a></td>
-		<td>{$banRow.theme}</td>
+		<td>{$banRow.from|escape:'html'}</td>
+		<td>{$banRow.to|escape:'html'}</td>
+		<td>{$banRow.player|escape:'html'}</td>
+		<td>{$banRow.admin|escape:'html'}</td>
+		<td>{$banRow.theme|escape:'html'}</td>
 	</tr>
 	{/foreach}
 	<tr>

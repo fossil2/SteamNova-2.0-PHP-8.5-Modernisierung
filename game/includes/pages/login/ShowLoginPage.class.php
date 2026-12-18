@@ -17,6 +17,7 @@
 
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/BanService.class.php';
 
 class ShowLoginPage extends AbstractLoginPage
 {
@@ -54,9 +55,12 @@ class ShowLoginPage extends AbstractLoginPage
                 WHERE universe = :uni AND (email = :email OR username = :name) LIMIT 2',
                 [':uni' => $universe, ':email' => $identifier, ':name' => $identifier]);
             $row = count($rows) === 1 ? $rows[0] : null;
-            if (!$row || (int) $row['is_bot'] !== 0 || (int) $row['is_alien_npc'] !== 0 || (int) $row['bana'] !== 0
+            if (!$row || (int) $row['is_bot'] !== 0 || (int) $row['is_alien_npc'] !== 0
                 || !AuthGate::verifyPassword($password, $row['password'])
                 || (!$config->game_disable && (int) $row['authlevel'] === AUTH_USR)) {
+                $this->sendJSON(['status' => 'fail', AuthGate::text('credentials')]);
+            }
+            if ((int)$row['bana'] !== 0 && !BanService::expire((int)$row['id'], $universe)) {
                 $this->sendJSON(['status' => 'fail', AuthGate::text('credentials')]);
             }
             RememberService::forgetBrowser();

@@ -281,6 +281,17 @@ $LNG['bo_select_title']			= 'Wskaż literę, od której zaczyna się nazwa użyt
 $LNG['bo_suspended_panel']		= 'Zarządzanie banami';
 $LNG['bo_bbb_go_back']			= '[ Powrót ]';
 $LNG['bo_bbb_go_act']			= '[ Przeładuj ]';
+$LNG['bo_secure_active'] = 'zbanowany';
+$LNG['bo_secure_detail'] = 'Zarządzaj blokadą';
+$LNG['bo_secure_duration'] = 'Wybrany czas zaczyna się teraz i zastępuje poprzedni termin. Maksymalnie 3650 dni lub na stałe.';
+$LNG['bo_secure_denied'] = 'Żądanie odrzucone. Sprawdź hasło administratora, uprawnienia i konto docelowe.';
+$LNG['bo_secure_invalid'] = 'Podaj powód (1–50 znaków) i prawidłowy dodatni czas lub blokadę stałą.';
+$LNG['bo_secure_error'] = 'Nie udało się wykonać operacji.';
+$LNG['bo_secure_changed'] = 'Blokada zapisana. Sesje i tokeny unieważniono.';
+$LNG['bo_secure_removed'] = 'Blokada zdjęta. Wymagane ponowne logowanie.';
+$LNG['bo_secure_unchanged'] = 'To konto nie jest zablokowane.';
+$LNG['bo_secure_filter'] = 'Szukaj graczy';
+
 $LNG['bo_permanent']			= 'Ban na stałe';
 $LNG['bo_bbb_title_1']			= 'System Banowania';
 $LNG['bo_bbb_title_2']			= 'Kiedy odbanować';

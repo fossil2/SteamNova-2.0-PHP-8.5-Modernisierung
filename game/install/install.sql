@@ -282,14 +282,16 @@ INSERT INTO `%PREFIX%bonus` (`bonusID`, `time_att_bonus`, `metal_min`, `metal_ma
 
 CREATE TABLE `%PREFIX%banned` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) unsigned DEFAULT NULL,
   `who` varchar(64) NOT NULL DEFAULT '',
   `theme` varchar(500) NOT NULL,
-  `time` int(11) NOT NULL DEFAULT '0',
-  `longer` int(11) NOT NULL DEFAULT '0',
+  `time` bigint NOT NULL DEFAULT '0',
+  `longer` bigint NOT NULL DEFAULT '0',
   `author` varchar(64) NOT NULL DEFAULT '',
   `email` varchar(64) NOT NULL DEFAULT '',
   `universe` tinyint(3) unsigned NOT NULL,
   PRIMARY KEY `ID` (`id`),
+  UNIQUE KEY `banned_user` (`user_id`),
   KEY `universe` (`universe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -1148,7 +1150,7 @@ CREATE TABLE `%PREFIX%users` (
   `rpg_raideur` tinyint(2) NOT NULL DEFAULT '0',
   `rpg_empereur` tinyint(22) NOT NULL DEFAULT '0',
   `bana` tinyint(1) NOT NULL DEFAULT '0',
-  `banaday` int(11) NOT NULL DEFAULT '0',
+  `banaday` bigint NOT NULL DEFAULT '0',
   `hof` tinyint(1) NOT NULL DEFAULT '1',
   `spyMessagesMode` tinyint(1) NOT NULL DEFAULT '0',
   `wons` int(11) unsigned NOT NULL DEFAULT '0',
@@ -1205,6 +1207,7 @@ CREATE TABLE `%PREFIX%users` (
   `is_alien_npc` tinyint(1) NOT NULL DEFAULT 0,
   `alien_moon_time` int(11) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
+  KEY `ban_expiry` (`bana`,`banaday`),
   KEY `authlevel` (`authlevel`),
   KEY `ref_bonus` (`ref_bonus`),
   KEY `universe` (`universe`,`username`,`password`,`onlinetime`,`authlevel`),

@@ -268,6 +268,17 @@ $LNG['bo_select_title']					= 'Afficher les noms commençant par';
 $LNG['bo_suspended_panel']				= 'Outils de bannissement';
 $LNG['bo_bbb_go_back']					= '[ Retour ]';
 $LNG['bo_bbb_go_act']					= '[ Actualiser ]';
+$LNG['bo_secure_active'] = 'banni';
+$LNG['bo_secure_detail'] = 'Gérer le bannissement';
+$LNG['bo_secure_duration'] = 'La durée choisie commence maintenant et remplace la précédente. Maximum 3650 jours ou permanent.';
+$LNG['bo_secure_denied'] = 'Demande refusée. Vérifie ton mot de passe administrateur, tes permissions et le compte cible.';
+$LNG['bo_secure_invalid'] = 'Saisis un motif de 1–50 caractères et une durée positive valide ou permanente.';
+$LNG['bo_secure_error'] = 'L’action n’a pas pu être terminée.';
+$LNG['bo_secure_changed'] = 'Bannissement enregistré. Sessions et jetons révoqués.';
+$LNG['bo_secure_removed'] = 'Bannissement levé. Une nouvelle connexion est nécessaire.';
+$LNG['bo_secure_unchanged'] = 'Ce compte n’est pas banni.';
+$LNG['bo_secure_filter'] = 'Rechercher des joueurs';
+
 $LNG['bo_permanent'] 					= 'Ban permanent';
 $LNG['bo_bbb_title_1']					= 'Système bannissement';
 $LNG['bo_bbb_title_2']					= 'Quand le bannissement sera levé';

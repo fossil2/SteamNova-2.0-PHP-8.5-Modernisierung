@@ -16,293 +16,153 @@
  */
 
 
-// TODO: %%BANNED%% table don't have user_id column so ban system works with username instead of id,
-// add user_id for %%BANNED%% table, and rework ban system
+require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
+require_once ROOT_PATH . 'includes/classes/security/BanService.class.php';
 
-/**
- *
- */
 class ShowBannedPage extends AbstractAdminPage
 {
-
-	function __construct()
-	{
-		parent::__construct();
-	}
-
-	function show(){
-		global $LNG, $USER;
-
-		$db = Database::get();
-
-		$orderType = HTTP::_GP('order','id');
-
-		if (!in_array($orderType, array('id','username'))) {
-			$this->printMessage('Wrong order type !');
-		}
-
-		$whereType = HTTP::_GP('view','');
-
-		$whereText = "";
-		if ($whereType == "banned") {
-			$whereText = " AND `bana` = '1' ";
-		}
-
-		$sql = "SELECT `username`, `id`, `bana` FROM %%USERS%%
-		WHERE `id` != 1 AND `authlevel` <= :authlevel AND `universe` = :universe " . $whereText . " ORDER BY " . $orderType . " ASC;";
-
-		$userList = $db->select($sql,array(
-			':authlevel' => $USER['authlevel'],
-			':universe' => Universe::getEmulated(),
-		));
-
-		$userSelect	= array('List' => '', 'ListBan' => '');
-
-		foreach ($userList as $currentUser)
-		{
-			$userSelect['List']	.=	'<option value="'.$currentUser['id'].'">'.$currentUser['username'].'&nbsp;&nbsp;(ID:&nbsp;'.$currentUser['id'].')'.(($currentUser['bana']	==	'1') ? $LNG['bo_characters_suus'] : '').'</option>';
-		}
-
-
-		$ORDER2 = (HTTP::_GP('order2','') == 'id') ? "id" : "username";
-
-
-		$sql = "SELECT `username`,`id` FROM %%USERS%% WHERE `bana` = '1' AND `universe` = :universe ORDER BY " . $ORDER2 . " ASC;";
-
-
-		$UserListBan = $db->select($sql,array(
-			':universe' => Universe::getEmulated()
-		));
-
-		foreach ($UserListBan as $currentBannedUser)
-		{
-			$userSelect['ListBan']	.=	'<option value="'.$currentBannedUser['username'].'">'.$currentBannedUser['username'].'&nbsp;&nbsp;(ID:&nbsp;'.$currentBannedUser['id'].')</option>';
-		}
-
-
-		$this->tplObj->loadscript('./scripts/game/filterlist.js');
-
-
-		$Name	= HTTP::_GP('ban_name', '', true);
-
-		$sql = "SELECT b.theme, b.longer, u.id, u.banaday FROM %%USERS%% as u
-		LEFT JOIN %%BANNED%% as b ON u.`username` = b.`who` WHERE u.`username` = :Name AND u.`universe` = :universe;";
-
-
-		$BANUSER	= $db->selectSingle($sql,array(
-			':Name' => $Name,
-			':universe' => Universe::getEmulated()
-		));
-
-
-		$this->assign(array(
-			'UserSelect'		=> $userSelect,
-			'usercount'			=> count($userList),
-			'bancount'			=> count($UserListBan),
-		));
-
-		$this->display('page.banned.default.tpl');
-
-	}
-
-	function unbanUser(){
-
-		global $LNG;
-
-		$Name	= HTTP::_GP('unban_name', '', true);
-
-		$sql = "UPDATE %%USERS%% SET bana = '0', banaday = '0'
-						WHERE username = :Name AND `universe` = :universe;";
-
-		$db = Database::get();
-
-		$db->update($sql,array(
-			':Name' => $Name,
-			':universe' => Universe::getEmulated()
-		));
-
-		$sql = "DELETE FROM %%BANNED%% WHERE who = :Name AND `universe` = :universe";
-
-		$db->delete($sql,array(
-			':Name' => $Name,
-			':universe' => Universe::getEmulated()
-		));
-
-		#;
-		$this->printMessage($LNG['bo_the_player2'].$Name.$LNG['bo_unbanned']);
-
-	}
-
-	function banUser(){
-
-		global $USER, $LNG;
-
-		$Name              = HTTP::_GP('ban_name', '' ,true);
-		$reas              = HTTP::_GP('ban_reason', '' ,true);
-		$days              = HTTP::_GP('days', 0);
-		$hour              = HTTP::_GP('hour', 0);
-		$mins              = HTTP::_GP('mins', 0);
-		$secs              = HTTP::_GP('secs', 0);
-		$admin             = $USER['username'];
-		$mail              = $USER['email'];
-		$BanTime           = $days * 86400 + $hour * 3600 + $mins * 60 + $secs;
-		$banPermanently = (HTTP::_GP('ban_permanently','') == "on" ) ? 1 : 0;
-		$targetUserID = HTTP::_GP('target_id',0);
-
-		$db = Database::get();
-
-		$sql = "SELECT u.username,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
-		LEFT JOIN %%BANNED%% as b ON b.id = u.id
-		WHERE u.id = :targetUserID AND u.universe = :universe;";
-
-		$targetUserInfo = $db->selectSingle($sql,array(
-			':targetUserID' => $targetUserID,
-			':universe' => Universe::getEmulated(),
-		));
-
-		if ($targetUserInfo['longer'] > TIMESTAMP)
-			$BanTime          += ($targetUserInfo['longer'] - TIMESTAMP);
-
-		if ($banPermanently) {
-			$BannedUntil = 2147483647;
-		} else {
-			$BannedUntil = ($BanTime + TIMESTAMP) < TIMESTAMP ? TIMESTAMP : TIMESTAMP + $BanTime;
-		}
-
-		if ($targetUserInfo['banaday'] > TIMESTAMP)
-		{
-			$SQL      = "UPDATE %%BANNED%% SET ";
-			$SQL     .= "`who` = :Name, ";
-			$SQL     .= "`theme` = :reas, ";
-			$SQL     .= "`time` = :actionTime, ";
-			$SQL     .= "`longer` = :BannedUntil, ";
-			$SQL     .= "`author` = :admin, ";
-			$SQL     .= "`email` = :mail ";
-			$SQL     .= "WHERE `who` = :Name AND `universe` = :universe;";
-
-			$db->update($SQL,array(
-				':Name' => $targetUserInfo['username'],
-				':reas' => $reas,
-				':actionTime' => TIMESTAMP,
-				':BannedUntil' => $BannedUntil,
-				':admin' => $admin,
-				':mail' => $mail,
-				':universe' => Universe::getEmulated()
-			));
-
-		} else {
-			$SQL      = "INSERT INTO %%BANNED%% SET ";
-			$SQL     .= "`who` = :Name, ";
-			$SQL     .= "`theme` = :reas, ";
-			$SQL     .= "`time` = :actionTime, ";
-			$SQL     .= "`longer` = :BannedUntil, ";
-			$SQL     .= "`author` = :admin, ";
-			$SQL     .= "`universe` = :universe, ";
-			$SQL     .= "`email` = :mail;";
-
-			$db->insert($SQL,array(
-				':Name' => $targetUserInfo['username'],
-				':reas' => $reas,
-				':actionTime' => TIMESTAMP,
-				':BannedUntil' => $BannedUntil,
-				':admin' => $admin,
-				':universe' => Universe::getEmulated(),
-				':mail' => $mail
-			));
-
-		}
-
-		$SQL = "UPDATE %%USERS%% SET `bana` = '1',`banaday` = :BannedUntil
-						WHERE `username` = :Name AND `universe` = :universe;";
-
-		$db->update($SQL,array(
-			':BannedUntil' => $BannedUntil,
-			':Name' => $targetUserInfo['username'],
-			':universe' => Universe::getEmulated()
-		));
-
-		$this->printMessage($LNG['bo_the_player'].$targetUserInfo['username'].$LNG['bo_banned']);
-
-	}
-
-	function userDetail(){
-
-		global $LNG;
-
-		$targetUserID = HTTP::_GP('target_id',0);
-
-
-		$db = Database::get();
-
-		$sql = "SELECT u.username,u.banaday,u.id as user_id,b.* FROM %%USERS%% as u
-		LEFT JOIN %%BANNED%% as b ON b.id = u.id
-		WHERE u.id = :targetUserID AND u.universe = :universe;";
-
-		$targetUserInfo = $db->selectSingle($sql,array(
-			':targetUserID' => $targetUserID,
-			':universe' => Universe::getEmulated(),
-		));
-
-
-
-		if (!$targetUserInfo) {
-			$this->printMessage('user could not be found !');
-		}
-
-
-		if ($targetUserInfo['banaday'] <= TIMESTAMP)
-		{
-			$title			= $LNG['bo_bbb_title_1'];
-			$changedate		= $LNG['bo_bbb_title_2'];
-			$changedate_advert		= '';
-			$reas					= '';
-			$timesus				= '';
-		}
-		else
-		{
-			$title			= $LNG['bo_bbb_title_3'];
-			$changedate		= $LNG['bo_bbb_title_6'];
-			$changedate_advert	=	'<td class="c" width="18px"><img src="./styles/resource/images/admin/i.gif" class="tooltip" data-tooltip-content="'.$LNG['bo_bbb_title_4'].'"></td>';
-
-			$reas			= $targetUserInfo['theme'];
-			$timesus		=
-				"<tr>
-					<th>".$LNG['bo_bbb_title_5']."</th>
-					<th height=25 colspan=2>".date($LNG['php_tdformat'], $targetUserInfo['longer'])."</th>
-				</tr>";
-		}
-
-
-		$this->assign(array(
-			'target_id' => $targetUserInfo['user_id'],
-			'name'				=> $targetUserInfo['username'],
-			'bantitle'			=> $title,
-			'changedate'		=> $changedate,
-			'reas'				=> $reas,
-			'changedate_advert'	=> $changedate_advert,
-			'timesus'			=> $timesus,
-		));
-
-		$this->display('page.banned.detail.tpl');
-
-	}
-
-}
-
-
-function ShowBanPage()
-{
-
-
-
-	if(isset($_POST['panel']))
-	{
-
-	} elseif (isset($_POST['bannow']) && $BANUSER['id'] != 1) {
-
-	} elseif(isset($_POST['unban_name'])) {
-
-	}
-
-
+    public function __construct()
+    {
+        parent::__construct();
+        if (!allowedTo('ShowBannedPage')) {
+            throw new RuntimeException('Permission error!');
+        }
+    }
+
+    /** Read paths use the same target scope as mutations. */
+    private function candidates(?int $id = null): array
+    {
+        global $USER;
+        $db = Database::get();
+        $actor = (int)$USER['id'];
+        $fresh = $db->selectSingle('SELECT authlevel,bana,is_bot,is_alien_npc FROM %%USERS%% WHERE id=:id',
+            [':id'=>$actor]);
+        if (!$fresh || (int)$fresh['authlevel'] <= AUTH_USR || (int)$fresh['bana'] !== 0
+            || (int)$fresh['is_bot'] !== 0 || (int)$fresh['is_alien_npc'] !== 0) {
+            return [];
+        }
+        $sql = 'SELECT u.id,u.username,u.bana,u.banaday,b.theme
+                FROM %%USERS%% u LEFT JOIN %%BANNED%% b ON b.user_id=u.id AND b.universe=u.universe
+                WHERE u.universe=:uni AND u.id<>:root AND u.id<>:actor AND u.is_bot=0 AND u.is_alien_npc=0';
+        $params = [':uni'=>(int)Universe::getEmulated(), ':root'=>ROOT_USER, ':actor'=>$actor];
+        if ($actor !== ROOT_USER) {
+            $sql .= ' AND u.authlevel<:level';
+            $params[':level'] = (int)$fresh['authlevel'];
+        }
+        if ($id !== null) {
+            $sql .= ' AND u.id=:target';
+            $params[':target'] = $id;
+        }
+        $order = ($_GET['order'] ?? null) === 'id' ? 'u.id' : 'u.username,u.id';
+        return $db->select($sql . ' ORDER BY ' . $order, $params);
+    }
+
+    private function targetId(): ?int
+    {
+        $raw = $_POST['target_id'] ?? null;
+        if (!is_string($raw) || !ctype_digit($raw)) {
+            return null;
+        }
+        $id = filter_var($raw, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+        return $id === false ? null : $id;
+    }
+
+    public function show(): void
+    {
+        $players = $this->candidates();
+        $banned = array_values(array_filter($players, static fn(array $p): bool => (int)$p['bana'] !== 0));
+        if (($_GET['view'] ?? null) === 'banned') {
+            $players = $banned;
+        }
+        $this->assign([
+            'players'=>$players,
+            'bannedPlayers'=>$banned,
+            'usercount'=>count($players),
+            'bancount'=>count($banned),
+            'banDetailCsrf'=>CsrfService::issue('admin-ban-detail'),
+            'unbanCsrf'=>CsrfService::issue('admin-unban'),
+        ]);
+        $this->display('page.banned.default.tpl');
+    }
+
+    public function userDetail(): void
+    {
+        global $LNG, $USER;
+        $id = $this->targetId();
+        if (!CsrfService::checkPost('admin-ban-detail') || $id === null) {
+            $this->printMessage($LNG['bo_secure_denied']);
+            return;
+        }
+        $row = $this->candidates($id)[0] ?? null;
+        if (!$row) {
+            $this->printMessage($LNG['bo_secure_denied']);
+            return;
+        }
+        $until = (int)$row['banaday'];
+        $this->assign([
+            'target_id'=>$id,
+            'name'=>$row['username'],
+            'reason'=>$row['theme'] ?? '',
+            'isBanned'=>(int)$row['bana'] !== 0,
+            'banUntil'=>$until >= BanService::PERMANENT ? $LNG['bo_permanent']
+                : ($until > 0 ? _date($LNG['php_tdformat'], $until, $USER['timezone']) : '-'),
+            'banCsrf'=>CsrfService::issue('admin-ban'),
+        ]);
+        $this->display('page.banned.detail.tpl');
+    }
+
+    public function banUser(): void
+    {
+        $this->change(false);
+    }
+
+    public function unbanUser(): void
+    {
+        $this->change(true);
+    }
+
+    private function change(bool $remove): void
+    {
+        global $LNG, $USER;
+        if (!CsrfService::checkPost($remove ? 'admin-unban' : 'admin-ban')) {
+            $this->printMessage(AuthGate::text('csrf'));
+            return;
+        }
+        $id = $this->targetId();
+        if ($id === null) {
+            $this->printMessage($LNG['bo_secure_denied']);
+            return;
+        }
+        try {
+            if (!RateLimiter::allow('admin_ban', (string)$USER['id'], Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'));
+                return;
+            }
+            $actor = (int)$USER['id'];
+            $uni = (int)Universe::getEmulated();
+            $password = PasswordService::readPost('adminPassword');
+            if ($remove) {
+                $result = BanService::remove($actor, $id, $uni, $password, session_id());
+            } else {
+                $duration = BanService::duration($_POST);
+                if ($duration === false) {
+                    $this->printMessage($LNG['bo_secure_invalid']);
+                    return;
+                }
+                $result = BanService::set($actor, $id, $uni, $_POST['ban_reason'] ?? null, $duration, $password, session_id());
+            }
+        } catch (Throwable $e) {
+            error_log('[Admin suspension] ' . get_class($e));
+            $this->printMessage($LNG['bo_secure_error']);
+            return;
+        }
+        $key = match ($result) {
+            'changed'=>'bo_secure_changed',
+            'removed'=>'bo_secure_removed',
+            'unchanged'=>'bo_secure_unchanged',
+            'invalid'=>'bo_secure_invalid',
+            default=>'bo_secure_denied',
+        };
+        $this->printMessage($LNG[$key]);
+    }
 }

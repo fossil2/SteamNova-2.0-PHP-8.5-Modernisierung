@@ -19,6 +19,8 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/BanService.class.php';
+
 class ShowSearchPage extends AbstractAdminPage
 {
 
@@ -220,14 +222,14 @@ class ShowSearchPage extends AbstractAdminPage
 						4 => $LNG['se_search_banned_4'],
 						5 => $LNG['se_search_banned_5'],
 							);
-				$SpecifyItems	= "id,who,time,longer,theme,author";
+				$SpecifyItems	= "user_id,who,time,longer,theme,author";
 				$SName			= $LNG['se_input_susss'];
-				$SpecialSpecify	= " AND universe = '".Universe::getEmulated()."'";
+				$SpecialSpecify	= " AND user_id IS NOT NULL AND longer > ".time()." AND universe = '".Universe::getEmulated()."'";
 
-				(($SearchFor == "name") ? $WhereItem = "WHERE who" : $WhereItem = "WHERE id");
+				(($SearchFor == "name") ? $WhereItem = "WHERE who" : $WhereItem = "WHERE user_id");
 
 
-				$ArrayOSec		= array("id", "who", "time", "longer", "theme", "author");
+				$ArrayOSec		= array("user_id", "who", "time", "longer", "theme", "author");
 				$Array0SecCount	= count($ArrayOSec);
 
 				for ($OrderNum = 0; $OrderNum < $Array0SecCount; $OrderNum++)
@@ -435,7 +437,10 @@ class ShowSearchPage extends AbstractAdminPage
 
 				if ($Table == "banned"){
 					$WhileResult[2]	= _date($LNG['php_tdformat'], $WhileResult[2], $USER['timezone']);
-					$WhileResult[3]	= _date($LNG['php_tdformat'], $WhileResult[3], $USER['timezone']);
+					$WhileResult[3] = (int)$WhileResult[3] >= BanService::PERMANENT ? $LNG['bo_permanent'] : _date($LNG['php_tdformat'], $WhileResult[3], $USER['timezone']);
+                    foreach ([1,4,5] as $field) {
+                        $WhileResult[$field] = htmlspecialchars((string)$WhileResult[$field], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    }
 				}
 
 				if ($Table == "alliance")

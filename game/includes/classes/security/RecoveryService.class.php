@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/TokenService.class.php';
 require_once __DIR__ . '/PasswordService.class.php';
+require_once __DIR__ . '/BanService.class.php';
 
 /**
  * Password recovery for ordinary players
@@ -62,6 +63,13 @@ final class RecoveryService
                 $row = count($rows) === 1
                     ? $rows[0]
                     : null;
+
+                // A suspended account may recover only after its deadline has elapsed.
+                // This is the same locked expiry path as login and CleanerCronjob.
+                if ($row && (int)$row['bana'] !== 0
+                    && BanService::expireInTransaction($db, (int)$row['id'], $uni)) {
+                    $row['bana'] = 0;
+                }
 
                 if (!self::eligible($row)) {
                     return null;

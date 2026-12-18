@@ -18,6 +18,8 @@
 /**
  *
  */
+require_once ROOT_PATH . 'includes/classes/security/BanService.class.php';
+
 class ShowAccountDataPage extends AbstractAdminPage
 {
 
@@ -144,20 +146,22 @@ function ShowAccountDataPage()
 				$techoffi .= isset($officier[$i]) ? "<td>".$LNG['tech'][$officier[$i]].": <font color=aqua>".$UserQuery[$resource[$officier[$i]]]."</font></td></tr>" : "<td>&nbsp;</td></tr>";
 			}
 
+			$mas = $sus_longer = $sus_time = $sus_reason = $sus_author = '';
 			if ($UserQuery['bana'] != 0)
 			{
 				$mas			= '<a ref="#" onclick="$(\'#banned\').slideToggle();return false"> '.$LNG['ac_more'].'</a>';
 
-				$sql = "SELECT theme,time,longer,author FROM %%BANNED%% WHERE `who` = :username;";
+				$sql = "SELECT theme,time,longer,author FROM %%BANNED%% WHERE user_id=:id AND universe=:uni;";
 
 				$BannedQuery = Database::get()->selectSingle($sql,array(
-					':username' => $UserQuery['username']
+					':id' => (int)$UserQuery['id'],
+                    ':uni' => (int)Universe::getEmulated()
 				));
 
-				$sus_longer	= _date($LNG['php_tdformat'], $BannedQuery['longer'], $USER['timezone']);
-				$sus_time	= _date($LNG['php_tdformat'], $BannedQuery['time'], $USER['timezone']);
-				$sus_reason	= $BannedQuery['theme'];
-				$sus_author	= $BannedQuery['author'];
+				$sus_longer = (int)$UserQuery['banaday'] >= BanService::PERMANENT ? $LNG['bo_permanent'] : _date($LNG['php_tdformat'], $UserQuery['banaday'], $USER['timezone']);
+				$sus_time = $BannedQuery ? _date($LNG['php_tdformat'], $BannedQuery['time'], $USER['timezone']) : '';
+				$sus_reason = htmlspecialchars($BannedQuery['theme'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+				$sus_author = htmlspecialchars($BannedQuery['author'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 			}
 

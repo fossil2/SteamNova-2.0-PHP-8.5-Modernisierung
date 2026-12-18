@@ -294,6 +294,17 @@ $LNG['bo_select_title']			= 'Mostrar nomes começados em';
 $LNG['bo_suspended_panel']		= 'Painel de Suspensão';
 $LNG['bo_bbb_go_back']			= '[ Voltar ]';
 $LNG['bo_bbb_go_act']			= '[ Recarregar ]';
+$LNG['bo_secure_active'] = 'bloqueado';
+$LNG['bo_secure_detail'] = 'Gerir bloqueio';
+$LNG['bo_secure_duration'] = 'A duração escolhida começa agora e substitui o prazo anterior. Máximo 3650 dias ou permanente.';
+$LNG['bo_secure_denied'] = 'Pedido recusado. Verifica a palavra-passe de administrador, as permissões e a conta de destino.';
+$LNG['bo_secure_invalid'] = 'Introduz um motivo de 1–50 caracteres e uma duração positiva válida ou permanente.';
+$LNG['bo_secure_error'] = 'Não foi possível concluir a ação.';
+$LNG['bo_secure_changed'] = 'Bloqueio guardado. Sessões e tokens revogados.';
+$LNG['bo_secure_removed'] = 'Bloqueio removido. É necessário iniciar sessão novamente.';
+$LNG['bo_secure_unchanged'] = 'Esta conta não está bloqueada.';
+$LNG['bo_secure_filter'] = 'Pesquisar jogadores';
+
 $LNG['bo_permanent']			= 'Ban Permanente';
 $LNG['bo_bbb_title_1']			= 'Sistema de Suspensão';
 $LNG['bo_bbb_title_2']			= 'Quando deve ser desbloqueado';

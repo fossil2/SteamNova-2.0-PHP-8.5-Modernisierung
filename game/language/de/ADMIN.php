@@ -376,6 +376,17 @@ $LNG['bo_select_title'] = 'Zeige die Namen beginnend mit';
 $LNG['bo_suspended_panel'] = 'Suspension Panel';
 $LNG['bo_bbb_go_back'] = '[ Zurück ]';
 $LNG['bo_bbb_go_act'] = '[ Neuladen ]';
+$LNG['bo_secure_active'] = 'gesperrt';
+$LNG['bo_secure_detail'] = 'Sperre verwalten';
+$LNG['bo_secure_duration'] = 'Die gewählte Dauer beginnt jetzt und ersetzt eine bestehende Sperrfrist. Maximal 3650 Tage oder permanent.';
+$LNG['bo_secure_denied'] = 'Anfrage abgelehnt. Prüfe Adminpasswort, Berechtigung und Zielkonto.';
+$LNG['bo_secure_invalid'] = 'Gib einen Sperrgrund mit 1–50 Zeichen und eine gültige positive Dauer oder permanent an.';
+$LNG['bo_secure_error'] = 'Die Aktion konnte nicht abgeschlossen werden.';
+$LNG['bo_secure_changed'] = 'Sperre gespeichert. Sitzungen und Tokens widerrufen.';
+$LNG['bo_secure_removed'] = 'Sperre aufgehoben. Neue Anmeldung erforderlich.';
+$LNG['bo_secure_unchanged'] = 'Dieses Konto ist nicht gesperrt.';
+$LNG['bo_secure_filter'] = 'Spieler suchen';
+
 $LNG['bo_permanent'] = 'Permanente Sperre';
 $LNG['bo_bbb_title_1'] = 'Gespertes System ';
 $LNG['bo_bbb_title_2'] = 'Wann soll die Sperre aufgehoben werden';

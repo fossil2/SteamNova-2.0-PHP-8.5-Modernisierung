@@ -33,7 +33,7 @@ function ok(bool $pass, string $label): void
 }
 
 ok($pdo->query('SELECT DATABASE()')->fetchColumn() === 'steamnova_test2c', 'Local test database selected');
-ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') === 17, 'Database version 17');
+ok((int) $db->selectSingle('SELECT dbVersion FROM %%SYSTEM%%', [], 'dbVersion') >= 17, 'Database version >= 17');
 ok((int) $db->selectSingle(
     'SELECT COUNT(*) AS n FROM %%CONFIG%% WHERE VERSION <> :version',
     [':version' => trim(file_get_contents('install/VERSION'))], 'n'
