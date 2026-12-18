@@ -158,7 +158,6 @@ $LNG['tn_delete_mode']						= 'A conta às %s será automaticamente apagada!';
 
 //----------------------------------------------------------------------------//
 // Menu
-$LNG['lm_changelog']						= 'Changelog';
 $LNG['lm_overview']							= 'Vista Geral';
 $LNG['lm_galaxy']							= 'Galáxia';
 $LNG['lm_empire']							= 'Império';

@@ -184,7 +184,6 @@ $LNG['lm_queue']							= 'Kolejka';
 $LNG['lm_topkb']							= 'Hala sław';
 $LNG['lm_faq']								= 'FAQ';
 $LNG['lm_records']							= 'Rekordy';
-$LNG['lm_changelog']						= 'Lista zmian';
 $LNG['lm_support']							= 'Pomoc techniczna';
 $LNG['lm_rules']							= 'Regulamin';
 $LNG['lm_battlesim']						= 'Symulator walki';

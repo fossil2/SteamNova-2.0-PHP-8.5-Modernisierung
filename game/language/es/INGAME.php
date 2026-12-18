@@ -181,7 +181,6 @@ $LNG['lm_queue']							= 'Colas';
 $LNG['lm_topkb']							= 'Salon de la Fama';
 $LNG['lm_faq']								= 'Preg. Frecuentes';
 $LNG['lm_records']							= 'Records';
-$LNG['lm_changelog']						= 'Cambios';
 $LNG['lm_support']							= 'Soporte';
 $LNG['lm_rules']							= 'Reglamento';
 $LNG['lm_battlesim']						= "Sim. de Batallas";

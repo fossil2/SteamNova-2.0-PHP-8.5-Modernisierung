@@ -178,7 +178,6 @@ $LNG['lm_queue']                          = 'Очереди';
 $LNG['lm_topkb']                          = 'Зал славы';
 $LNG['lm_faq']                            = 'Туториал';
 $LNG['lm_records']                        = 'Рекорды';
-$LNG['lm_changelog']                      = 'История изменений';
 $LNG['lm_support']                        = 'Техническая поддержка';
 $LNG['lm_rules']                          = 'Правила';
 $LNG['lm_battlesim']                      = 'Симулятор боя';

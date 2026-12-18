@@ -158,7 +158,6 @@ $LNG['tn_delete_mode']						= 'Hesabiniz Silme Modunda Silinecegi Tarih :';
 
 //----------------------------------------------------------------------------//
 // Menu
-$LNG['lm_changelog']						= 'Yenilikler';
 $LNG['lm_overview']							= 'Genel Bakış';
 $LNG['lm_galaxy']							= 'Galaksi';
 $LNG['lm_empire']							= 'İmparatorluk';

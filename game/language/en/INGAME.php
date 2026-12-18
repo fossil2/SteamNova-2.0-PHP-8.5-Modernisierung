@@ -144,7 +144,6 @@ $LNG['tn_delete_mode']						= 'The account at %s will be deleted!';
 
 //----------------------------------------------------------------------------//
 // Menu
-$LNG['lm_changelog']						= 'Changelog';
 $LNG['lm_overview']							= 'Overview';
 $LNG['lm_galaxy']							= 'Galaxy';
 $LNG['lm_empire']							= 'Empire';
