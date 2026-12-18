@@ -17,6 +17,8 @@
 
 require_once ROOT_PATH . 'includes/classes/security/AuthGate.class.php';
 require_once ROOT_PATH . 'includes/classes/security/AccountPasswordService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/AccountDeletionService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
 
 class ShowSettingsPage extends AbstractGamePage
 {
@@ -30,12 +32,26 @@ class ShowSettingsPage extends AbstractGamePage
 	public function show()
 	{
 		global $USER, $LNG, $config;
+
+        $deletionAllowed = AccountDeletionService::canRequest((int) $USER['id'], $USER);
+        $deletionStamp = (int) $USER['db_deaktjava'];
+        $deletionDays = max(0, (int) Config::get(ROOT_UNI)->del_user_manually);
+        $this->assign([
+            'accountDeletionAllowed' => $deletionAllowed,
+            'accountDeletionCsrf' => $deletionAllowed ? CsrfService::issue('account-delete') : '',
+            'accountDeletionPending' => $deletionStamp !== 0,
+            'accountDeletionInfo' => $deletionStamp !== 0
+                ? sprintf($LNG['op_account_delete_pending'], _date(
+                    $LNG['php_tdformat'], $deletionStamp + $deletionDays * 86400, $USER['timezone']
+                ))
+                : sprintf($LNG['op_account_delete_delay'], $deletionDays),
+        ]);
+
 		if($USER['urlaubs_modus'] == 1)
 		{
 			$this->assign(array(
 				'settingsCsrf' => CsrfService::issue('settings'),
                 'vacationUntil'			=> _date($LNG['php_tdformat'], $USER['urlaubs_until'], $USER['timezone']),
-				'delete'				=> $USER['db_deaktjava'],
 				'canVacationDisbaled'	=> $USER['urlaubs_until'] < TIMESTAMP,
 			));
 
@@ -70,7 +86,6 @@ class ShowSettingsPage extends AbstractGamePage
 				'spycount'			=> $USER['spio_anz'],
 				'fleetActions'		=> $USER['settings_fleetactions'],
 				'timezone'			=> $USER['timezone'],
-				'delete'			=> $USER['db_deaktjava'],
 				'queueMessages'		=> $USER['hof'],
 				'spyMessagesMode'	=> $USER['spyMessagesMode'],
 				'galaxySpy' 		=> $USER['settings_esp'],
@@ -135,11 +150,74 @@ class ShowSettingsPage extends AbstractGamePage
 		}
 	}
 
+    public function accountDeletion(): void
+    {
+        global $USER, $LNG;
+
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        if (!CsrfService::checkPost('account-delete')) {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
+
+        $action = $_POST['deleteAction'] ?? null;
+        if ($action !== 'request' && $action !== 'cancel') {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
+
+        try {
+            if (!RateLimiter::allow('account_delete', $USER['universe'] . ':' . $USER['id'], Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'), $back);
+                return;
+            }
+
+            $result = AccountDeletionService::setPending(
+                (int) $USER['id'],
+                (int) $USER['universe'],
+                $action === 'request',
+                PasswordService::readPost('deletePassword'),
+                session_id()
+            );
+        } catch (Throwable $e) {
+            error_log('[Account deletion request] ' . get_class($e));
+            $this->printMessage($LNG['op_account_delete_error'], $back);
+            return;
+        }
+
+        if ($result === 'denied') {
+            $this->printMessage($LNG['op_account_delete_denied'], $back);
+            return;
+        }
+
+        if ($result === 'unchanged') {
+            $this->printMessage($LNG['op_account_delete_unchanged'], $back);
+            return;
+        }
+
+        // DB authorizations are already revoked. Clear the browser cookies as well.
+        try {
+            RememberService::forgetBrowser();
+        } catch (Throwable $e) {
+            error_log('[Account deletion remember cleanup] ' . get_class($e));
+        }
+
+        try {
+            Session::load()->delete();
+        } catch (Throwable $e) {
+            error_log('[Account deletion session cleanup] ' . get_class($e));
+        }
+
+        $message = $result === 'scheduled'
+            ? $LNG['op_account_delete_requested']
+            : $LNG['op_account_delete_cancelled'];
+
+        $this->printMessage($message, [['label' => $LNG['sys_forward'], 'url' => 'index.php']]);
+    }
+
 	private function sendVacation()
 	{
 		global $USER, $LNG, $PLANET;
-
-		$delete		= HTTP::_GP('delete', 0);
 		$vacation	= HTTP::_GP('vacation', 0);
 
 		$db = Database::get();
@@ -170,19 +248,6 @@ class ShowSettingsPage extends AbstractGamePage
 			));
 
 			$PLANET['last_update'] = TIMESTAMP;
-		}
-
-		if($delete == 1) {
-			$sql	= "UPDATE %%USERS%% SET db_deaktjava = :timestamp WHERE id = :userID;";
-			$db->update($sql, array(
-				':userID'		=> $USER['id'],
-				':timestamp'	=> TIMESTAMP
-			));
-		} else {
-			$sql	= "UPDATE %%USERS%% SET db_deaktjava = 0 WHERE id = :userID;";
-			$db->update($sql, array(
-				':userID'	=> $USER['id'],
-			));
 		}
 
 		$this->printMessage($LNG['op_options_changed'], array(array(
@@ -243,7 +308,6 @@ class ShowSettingsPage extends AbstractGamePage
 		$blockPM			= HTTP::_GP('blockPM', 0);
 
 		$vacation			= HTTP::_GP('vacation', 0);
-		$delete				= HTTP::_GP('delete', 0);
 
 		// Vertify
 
@@ -386,19 +450,6 @@ class ShowSettingsPage extends AbstractGamePage
 					':userID'	=> $USER['id'],
 				));
 			}
-		}
-
-		if($delete == 1) {
-			$sql	= "UPDATE %%USERS%% SET db_deaktjava = :timestamp WHERE id = :userID;";
-			$db->update($sql, array(
-				':userID'	=> $USER['id'],
-				':timestamp'	=> TIMESTAMP
-			));
-		} else {
-			$sql	= "UPDATE %%USERS%% SET db_deaktjava = 0 WHERE id = :userID;";
-			$db->update($sql, array(
-				':userID'	=> $USER['id'],
-			));
 		}
 
 		$sql =  "UPDATE %%USERS%% SET

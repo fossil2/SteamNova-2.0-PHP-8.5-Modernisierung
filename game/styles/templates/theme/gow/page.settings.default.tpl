@@ -130,15 +130,11 @@
 			<td class="text-center"><input name="galaxyMissle" type="checkbox" value="1" {if $galaxyMissle == 1}checked="checked"{/if}></td>
 		</tr>
 		<tr>
-			<th class="text-center" colspan="2">{$LNG.op_vacation_delete_mode}</th>
+			<th class="text-center" colspan="2">{$LNG.op_account_vacation}</th>
 		</tr>
 		<tr>
 			<td><a title="{$LNG.op_activate_vacation_mode_descrip}">{$LNG.op_activate_vacation_mode}</a></td>
 			<td class="text-center"><input name="vacation" type="checkbox" value="1"></td>
-		</tr>
-		<tr>
-			<td><a title="{$LNG.op_dlte_account_descrip}">{$LNG.op_dlte_account}</a></td>
-			<td class="text-center"><input name="delete" type="checkbox" value="1" {if $delete > 0}checked="checked"{/if}></td>
 		</tr>
 		{if isModuleAvailable($smarty.const.MODULE_BANNER)}
 		<tr>
@@ -166,5 +162,6 @@
 		</tbody>
 	</table>
 	</form>
+{include file="partial.settings.accountDeletion.tpl"}
 <script src="scripts/base/password-feedback.js?v=2d1" defer></script>
 {/block}

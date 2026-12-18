@@ -16,6 +16,7 @@
  */
 
 require_once 'includes/classes/cronjob/CronjobTask.interface.php';
+require_once __DIR__ . '/../security/AccountDeletionService.class.php';
 
 class CleanerCronjob implements CronjobTask
 {
@@ -244,10 +245,16 @@ class CleanerCronjob implements CronjobTask
 						 * Ein Fehler beim E-Mail-Versand darf die
 						 * vorgesehene Account-Löschung nicht verhindern.
 						 */
+                        error_log('[Cleaner inactivity mail] ' . get_class($e));
 					}
 				}
 
-				PlayerUtil::deletePlayer($dataRow['id']);
+                // The selected row may be stale (cancellation, new activity or a promotion).
+                AccountDeletionService::deleteIfDue(
+                    (int) $dataRow['id'],
+                    $del_deleted,
+                    $del_inactive > 0 ? $del_inactive : null
+                );
 			}
 		}
 
