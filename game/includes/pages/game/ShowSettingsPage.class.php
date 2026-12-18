@@ -21,6 +21,7 @@ require_once ROOT_PATH . 'includes/classes/security/AccountDeletionService.class
 require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/NameChangeService.class.php';
+require_once ROOT_PATH . 'includes/classes/security/SettingsInput.class.php';
 
 class ShowSettingsPage extends AbstractGamePage
 {
@@ -93,12 +94,14 @@ class ShowSettingsPage extends AbstractGamePage
 						0 => $LNG['op_sort_up'],
 						1 => $LNG['op_sort_down']
 					),
-					'lang' => $LNG->getAllowedLangs(false)
+					'lang' => $LNG->getAllowedLangs(false),
+                    'themes' => $config->let_users_change_theme ? Theme::getAvalibleSkins() : []
 					),
 				'adminProtection'	=> $USER['authattack'],
 				'userAuthlevel'		=> $USER['authlevel'],
 				'nameChangeAllowed' => (int) $USER['uctime'] + USERNAME_CHANGETIME <= TIMESTAMP,
                 'nameChangeCsrf' => CsrfService::issue('name-change'),
+                'passwordChangeCsrf' => CsrfService::issue('password-change'),
 				'username'			=> $USER['username'],
 				'userLang'			=> $USER['lang'],
 				'theme'				=> $USER['dpath'],
@@ -173,6 +176,62 @@ class ShowSettingsPage extends AbstractGamePage
 			$this->sendDefault();
 		}
 	}
+
+    public function passwordChange(): void
+    {
+        global $USER, $LNG;
+
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        if (!CsrfService::checkPost('password-change')) {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
+
+        $id = (int) $USER['id'];
+        $uni = (int) $USER['universe'];
+        $current = PasswordService::readPost('password');
+        $new = PasswordService::readPost('newpassword');
+        $repeat = PasswordService::readPost('newpassword2');
+
+        try {
+            if (!RateLimiter::allow('password_change', $uni . ':' . $id, Session::getClientIp())) {
+                $this->printMessage(AuthGate::text('limit'), $back);
+                return;
+            }
+            if (PasswordService::validateNew($new) !== null) {
+                $this->printMessage($LNG['op_password_change_policy'], $back);
+                return;
+            }
+            if ($new !== $repeat) {
+                $this->printMessage($LNG['op_password_change_mismatch'], $back);
+                return;
+            }
+            $result = AccountPasswordService::changeCurrent($id, $uni, $current, $new, session_id());
+        } catch (Throwable $e) {
+            error_log('[Password change] ' . get_class($e));
+            $this->printMessage($LNG['op_password_change_error'], $back);
+            return;
+        }
+
+        if ($result !== 'changed') {
+            $this->printMessage($LNG['op_password_change_denied'], $back);
+            return;
+        }
+
+        // Database authorizations are already revoked; discard both browser cookies.
+        try {
+            RememberService::forgetBrowser();
+        } catch (Throwable $e) {
+            error_log('[Password change remember cleanup] ' . get_class($e));
+        }
+        try {
+            Session::load()->delete();
+        } catch (Throwable $e) {
+            error_log('[Password change session cleanup] ' . get_class($e));
+        }
+
+        $this->printMessage($LNG['op_password_change_done'], [['label' => $LNG['sys_forward'], 'url' => 'index.php']]);
+    }
 
     public function nameChange(): void
     {
@@ -411,7 +470,11 @@ class ShowSettingsPage extends AbstractGamePage
 	private function sendVacation()
 	{
 		global $USER, $LNG, $PLANET;
-		$vacation	= HTTP::_GP('vacation', 0);
+		$vacation = SettingsInput::checkbox($_POST, 'vacation');
+        if ($vacation === null) {
+            $this->printMessage($LNG['op_settings_input_invalid'], [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']]);
+            return;
+        }
 
 		$db = Database::get();
 
@@ -449,89 +512,36 @@ class ShowSettingsPage extends AbstractGamePage
 		)));
 	}
 
-	private function sendDefault()
-	{
-		global $USER, $LNG, $THEME, $config;
+    private function sendDefault()
+    {
+        global $USER, $LNG, $config;
 
-		$adminprotection	= HTTP::_GP('adminprotection', 0);
-
-        // A stale settings form must not silently change the account name.
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        // Cached forms must not change identity fields through the preferences action.
         if (array_key_exists('username', $_POST) && $_POST['username'] !== $USER['username']) {
-            $this->printMessage($LNG['op_name_change_separate'], [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']]);
+            $this->printMessage($LNG['op_name_change_separate'], $back);
             return;
         }
-		$password			= PasswordService::readPost('password');
-
-		$newpassword		= PasswordService::readPost('newpassword');
-		$newpassword2		= PasswordService::readPost('newpassword2');
-        // Password changes are a separate operation: never report success for a failed change.
         if (($_POST['newpassword'] ?? '') !== '' || ($_POST['newpassword2'] ?? '') !== '') {
-            $back=[['label'=>$LNG['sys_back'],'url'=>'game.php?page=settings']];
-            if (!PasswordService::verify($password,$USER['password'])) { $this->printMessage($LNG->getLanguage()==='de'?'Aktuelles Passwort ist falsch.':'Current password is incorrect.',$back); }
-            if (PasswordService::validateNew($newpassword)!==null) { $this->printMessage(AuthGate::passwordPolicy(),$back); }
-            if ($newpassword!==$newpassword2) { $this->printMessage($LNG->getLanguage()==='de'?'Die neuen Passwörter stimmen nicht überein.':'New passwords do not match.',$back); }
-            try {
-                AccountPasswordService::replace((int)$USER['id'],(int)$USER['universe'],$newpassword,$USER['password']);
-                Session::load()->delete();
-            } catch (Throwable $e) {
-                error_log('[Password change] '.get_class($e));
-                $this->printMessage(AuthGate::text('server'),$back);
-            }
-            $this->printMessage($LNG->getLanguage()==='de'?'Passwort geändert. Bitte neu anmelden. Andere Einstellungen wurden nicht geändert.':'Password changed. Sign in again. Other settings were not changed.',[['label'=>$LNG['sys_forward'],'url'=>'index.php']]);
+            $this->printMessage($LNG['op_password_change_separate'], $back);
+            return;
         }
 
+        $settings = SettingsInput::read(
+            $_POST,
+            $LNG->getAllowedLangs(false),
+            $config->let_users_change_theme ? Theme::getAvalibleSkins() : [],
+            $LNG->getLanguage(),
+            (string) $USER['dpath'],
+            (bool) $config->let_users_change_theme
+        );
+        if ($settings === null) {
+            $this->printMessage($LNG['op_settings_input_invalid'], $back);
+            return;
+        }
 
-		$timezone           = normalizeGameTimezone(
-		                    HTTP::_GP('timezone', ''),
-		                    $USER['timezone'] ?? null
-		);
-		$language			= HTTP::_GP('language', '');
-
-		$planetSort			= HTTP::_GP('planetSort', 0);
-		$planetOrder		= HTTP::_GP('planetOrder', 0);
-
-		$queueMessages		= HTTP::_GP('queueMessages', 0);
-		$spyMessagesMode	= HTTP::_GP('spyMessagesMode', 0);
-
-		$spycount			= HTTP::_GP('spycount', 1.0);
-		$fleetactions		= HTTP::_GP('fleetactions', 5);
-
-		$galaxySpy			= HTTP::_GP('galaxySpy', 0);
-		$galaxyMessage		= HTTP::_GP('galaxyMessage', 0);
-		$galaxyBuddyList	= HTTP::_GP('galaxyBuddyList', 0);
-		$galaxyMissle		= HTTP::_GP('galaxyMissle', 0);
-		$blockPM			= HTTP::_GP('blockPM', 0);
-
-		$vacation			= HTTP::_GP('vacation', 0);
-
-		// Vertify
-
-		$adminprotection	= ($adminprotection == 1 && $USER['authlevel'] != AUTH_USR) ? $USER['authlevel'] : 0;
-
-		$spycount			= min(max(round($spycount), 1), 4294967295);
-		$fleetactions		= min(max($fleetactions, 1), 99);
-
-		$language			= array_key_exists($language, $LNG->getAllowedLangs(false)) ? $language : $LNG->getLanguage();
-		$theme = HTTP::_GP('user_theme','');
-
-
-		$availableThemes = array_keys(Theme::getAvalibleSkins());
-
-		if (!in_array($theme,$availableThemes)) {
-			$theme = "gow";
-		}
-
-		if ($config->let_users_change_theme) {
-
-			$themeName = $theme;
-
-		}else {
-
-			$themeName = $USER['dpath'];
-
-		}
-
-		$db = Database::get();
+        $db = Database::get();
+        $vacation = $settings['vacation'];
 
 		if ($vacation == 1)
 		{
@@ -557,42 +567,51 @@ class ShowSettingsPage extends AbstractGamePage
 			}
 		}
 
-		$sql =  "UPDATE %%USERS%% SET
-		dpath = :dpath,
-		timezone				= :timezone,
-		planet_sort				= :planetSort,
-		planet_sort_order		= :planetOrder,
-		spio_anz				= :spyCount,
-		settings_fleetactions	= :fleetActions,
-		settings_esp			= :galaxySpy,
-		settings_wri			= :galaxyMessage,
-		settings_bud			= :galaxyBuddyList,
-		settings_mis			= :galaxyMissle,
-		settings_blockPM		= :blockPM,
-		authattack				= :adminProtection,
-		lang					= :language,
-		hof						= :queueMessages,
-		spyMessagesMode			= :spyMessagesMode
-		WHERE id = :userID;";
+        $sql = "UPDATE %%USERS%% SET
+            dpath = :dpath,
+            timezone = :timezone,
+            planet_sort = :planetSort,
+            planet_sort_order = :planetOrder,
+            spio_anz = :spyCount,
+            settings_fleetactions = :fleetActions,
+            settings_esp = :galaxySpy,
+            settings_wri = :galaxyMessage,
+            settings_bud = :galaxyBuddyList,
+            settings_mis = :galaxyMissle,
+            settings_blockPM = :blockPM,
+            authattack = CASE WHEN :adminProtection = 1 AND authlevel > 0 THEN authlevel ELSE 0 END,
+            lang = :language,
+            hof = :queueMessages,
+            spyMessagesMode = :spyMessagesMode
+            WHERE id = :userID AND universe = :universe";
 
-		$db->update($sql, array(
-			':dpath' => $themeName,
-			':timezone'			=> $timezone,
-			':planetSort'		=> $planetSort,
-			':planetOrder'		=> $planetOrder,
-			':spyCount'			=> $spycount,
-			':fleetActions'		=> $fleetactions,
-			':galaxySpy'		=> $galaxySpy,
-			':galaxyMessage'	=> $galaxyMessage,
-			':galaxyBuddyList'	=> $galaxyBuddyList,
-			':galaxyMissle'		=> $galaxyMissle,
-			':blockPM'			=> $blockPM,
-			':adminProtection'	=> $adminprotection,
-			':language'			=> $language,
-			':queueMessages'	=> $queueMessages,
-			':spyMessagesMode'	=> $spyMessagesMode,
-			':userID'			=> $USER['id'],
-		));
+        try {
+            if (!$db->update($sql, [
+                ':dpath' => $settings['theme'],
+                ':timezone' => $settings['timezone'],
+                ':planetSort' => $settings['planetSort'],
+                ':planetOrder' => $settings['planetOrder'],
+                ':spyCount' => $settings['spycount'],
+                ':fleetActions' => $settings['fleetactions'],
+                ':galaxySpy' => $settings['galaxySpy'],
+                ':galaxyMessage' => $settings['galaxyMessage'],
+                ':galaxyBuddyList' => $settings['galaxyBuddyList'],
+                ':galaxyMissle' => $settings['galaxyMissle'],
+                ':blockPM' => $settings['blockPM'],
+                ':adminProtection' => $settings['adminprotection'],
+                ':language' => $settings['language'],
+                ':queueMessages' => $settings['queueMessages'],
+                ':spyMessagesMode' => $settings['spyMessagesMode'],
+                ':userID' => $USER['id'],
+                ':universe' => $USER['universe'],
+            ])) {
+                throw new RuntimeException('Settings update failed.');
+            }
+        } catch (Throwable $e) {
+            error_log('[Settings update] ' . get_class($e));
+            $this->printMessage($LNG['op_settings_update_error'], $back);
+            return;
+        }
 
 		$this->printMessage($LNG['op_options_changed'], array(array(
 			'label'	=> $LNG['sys_forward'],

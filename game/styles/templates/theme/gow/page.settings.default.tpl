@@ -17,24 +17,6 @@
 		</tr>
 		{/if}
 		<tr>
-			<th class="text-center" colspan="2">{$LNG.op_user_data}</th>
-		</tr>
-
-	<tr>
-	    <td>{$LNG.op_old_pass}</td>
-	    <td>
-				<input class="form-control bg-dark text-white py-0 my-0 text-center" name="password" size="20" type="password" autocomplete="current-password" data-password-reveal>
-			</td>
-	</tr>
-	<tr>
-	    <td>{$LNG.op_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" id="settings-new-password" name="newpassword" size="20" type="password" autocomplete="new-password" data-password-reveal></td>
-	</tr>
-	<tr>
-	    <td>{$LNG.op_repeat_new_pass}</td>
-	    <td><input class="form-control bg-dark text-white py-0 my-0 text-center" id="settings-new-password-repeat" name="newpassword2" size="20" type="password" autocomplete="new-password" data-password-confirm="settings-new-password" data-password-optional data-password-reveal></td>
-	</tr>
-		<tr>
 			<th class="text-center" colspan="2">{$LNG.op_general_settings}</th>
 		</tr>
 		<tr>
@@ -61,11 +43,7 @@
 		<tr>
 			<td>{$LNG.op_skin_example}</td>
 			<td>
-				<select class="form-select bg-dark text-white py-0 my-0" name="user_theme">
-					<option {if $theme == 'nova'}selected{/if} value="nova">Nova</option>
-					<option {if $theme == 'gow'}selected{/if} value="gow">Galaxy of Wars</option>
-					<option {if $theme == 'EpicBlueXIII'}selected{/if} value="EpicBlueXIII">Epic Blue</option>
-				</select>
+                {html_options class="form-select bg-dark text-white py-0 my-0" name=user_theme options=$Selectors.themes selected=$theme}
 			</td>
 		</tr>
 		{/if}
@@ -86,11 +64,11 @@
 		</tr>
 		<tr>
 			<td><a title="{$LNG.op_spy_probes_number_descrip}">{$LNG.op_spy_probes_number}</a></td>
-			<td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="spycount" size="{$spycount|count_characters + 3}" value="{$spycount}" type="int"></td>
+			<td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="spycount" value="{$spycount}" type="number" min="1" max="4294967295" step="1" required></td>
 		</tr>
 		<tr>
 			<td>{$LNG.op_max_fleets_messages}</td>
-			<td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="fleetactions" maxlength="2" size="{$fleetActions|count_characters + 2}" value="{$fleetActions}" type="int"></td>
+			<td><input class="form-control bg-dark text-white py-0 my-0 text-center" name="fleetactions" value="{$fleetActions}" type="number" min="1" max="99" step="1" required></td>
 		</tr>
 		<tr>
 			<th class="text-center">{$LNG.op_shortcut}</th>
@@ -145,6 +123,7 @@
 		</tbody>
 	</table>
 	</form>
+{include file="partial.settings.passwordChange.tpl"}
 {include file="partial.settings.nameChange.tpl"}
 {include file="partial.settings.emailChange.tpl"}
 {include file="partial.settings.accountDeletion.tpl"}
