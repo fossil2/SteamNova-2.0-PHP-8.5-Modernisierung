@@ -125,14 +125,6 @@ CREATE TABLE `%PREFIX%alien_attack_launches` (
   KEY `ix_event_phase` (`universe`,`event_id`,`phase`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `%PREFIX%alien_bonus_settings` (
-  `universe` int(10) UNSIGNED NOT NULL,
-  `config_json` longtext NOT NULL,
-  `created_at` int(10) UNSIGNED NOT NULL,
-  `updated_at` int(10) UNSIGNED NOT NULL,
-  PRIMARY KEY (`universe`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 CREATE TABLE `%PREFIX%alien_counterattacks` (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `universe` int(11) NOT NULL,
@@ -152,14 +144,6 @@ CREATE TABLE `%PREFIX%alien_counterattacks` (
   UNIQUE KEY `uq_report_attacker` (`universe`,`report_id`,`attacker_id`),
   KEY `ix_due` (`status`,`scheduled_at`),
   KEY `ix_event_status` (`universe`,`event_id`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-CREATE TABLE `%PREFIX%alien_energy_sabotage_settings` (
-  `universe` int(10) UNSIGNED NOT NULL,
-  `config_json` text NOT NULL,
-  `created_at` int(10) UNSIGNED NOT NULL,
-  `updated_at` int(10) UNSIGNED NOT NULL,
-  PRIMARY KEY (`universe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%alien_energy_sabotages` (
@@ -216,14 +200,6 @@ CREATE TABLE `%PREFIX%alien_production_bonuses` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `one_bonus_per_battle` (`universe`,`report_id`,`attacker_id`),
   KEY `by_planet_time` (`universe`,`planet_id`,`starts_at`,`ends_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-CREATE TABLE `%PREFIX%alien_reaction_settings` (
-  `universe` int(11) NOT NULL,
-  `config_json` longtext NOT NULL,
-  `created_at` int(10) UNSIGNED NOT NULL,
-  `updated_at` int(10) UNSIGNED NOT NULL,
-  PRIMARY KEY (`universe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `%PREFIX%alien_reaction_test` (
