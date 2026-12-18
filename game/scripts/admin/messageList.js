@@ -5,9 +5,6 @@ function gotoPage(page) {
 }
 
 $(function() {
-	$('#sender, #receiver').autocomplete({
-		'source': 'admin.php?page=autocomplete',
-	});
 	
 	$('.toggle').on('click', function(e) {
 		e.preventDefault();

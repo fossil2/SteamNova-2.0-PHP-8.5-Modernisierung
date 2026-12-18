@@ -59,7 +59,6 @@ class ShowMessageListPage extends AbstractAdminPage
 		// Nachrichtenkategorien laden
         $categories = $LNG['mg_type'];
         $categories[16] = 'Alien-Invasion';
-        $LNG['mg_type'][16] = 'Alien-Invasion';
         unset($categories[999]);
 
 		$dateStart	= array_filter($dateStart, 'is_numeric');
