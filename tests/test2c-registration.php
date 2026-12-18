@@ -7,13 +7,14 @@ set_error_handler(static function($n,$m,$f,$l){throw new ErrorException($m,0,$n,
 define('TIMESTAMP',time());
 final class Database {
     private static ?self $db=null;
-    public array $users=[], $pending=[], $sessions=[], $remember=[], $reset=[];
+    public array $users=[], $pending=[], $sessions=[], $remember=[], $reset=[], $emailChange=[];
+    private int $affectedRows=0;
     public int $seq=0;
     public static function get():self {return self::$db ??=new self();}
     public function transaction(callable $fn):mixed {
-        $old=[$this->users,$this->pending,$this->sessions,$this->remember,$this->reset,$this->seq];
+        $old=[$this->users,$this->pending,$this->sessions,$this->remember,$this->reset,$this->emailChange,$this->seq];
         try { $res=$fn($this); if($res===false){throw new RuntimeException('false result');} return $res; }
-        catch(Throwable $e){[$this->users,$this->pending,$this->sessions,$this->remember,$this->reset,$this->seq]=$old;throw $e;}
+        catch(Throwable $e){[$this->users,$this->pending,$this->sessions,$this->remember,$this->reset,$this->emailChange,$this->seq]=$old;throw $e;}
     }
     public function selectSingle(string $sql,array $p):mixed {
         if(str_contains($sql,'%%CONFIG%%')){return ['uni'=>$p[':uni']];}
@@ -51,14 +52,25 @@ final class Database {
         } elseif(str_contains($sql,'%%SESSION%%')){unset($this->sessions[$p[':id']]);}
         elseif(str_contains($sql,'%%REMEMBER_ME%%')){unset($this->remember[$p[':id']]);}
         elseif(str_contains($sql,'%%LOSTPASSWORD%%')){unset($this->reset[$p[':id']]);}
+        elseif(str_contains($sql,'%%EMAIL_CHANGE%%')){unset($this->emailChange[$p[':id']]);}
         else{throw new RuntimeException('Unexpected delete');}
         return true;
     }
     public function update(string $sql,array $p):bool {
-        if(isset($p[':hash'])){$this->users[$p[':id']]['password']=$p[':hash'];return true;}
+        $this->affectedRows=0;
+        if(isset($p[':hash'])){
+            $id=$p[':id'];
+            $row=$this->users[$id]??null;
+            if($row && $row['universe']===$p[':uni'] && $row['password']!==$p[':hash']){
+                $this->users[$id]['password']=$p[':hash'];
+                $this->affectedRows=1;
+            }
+            return true;
+        }
         if(isset($p[':ref'])){return true;}
         throw new RuntimeException('Unexpected update');
     }
+    public function rowCount():int{return $this->affectedRows;}
 }
 final class Session {public static function getClientIp():string{return '127.0.0.1';}}
 final class Config {public static function get(int $uni):object{return (object)['game_name'=>'Test'];}}
@@ -97,10 +109,10 @@ $retry=RegistrationService::register(1,'Retry','retry@example.invalid',$pw,'de',
 try {RegistrationService::activate(1,$retry['code']);throw new LogicException('Expected activation failure');}catch(RuntimeException $e){ok($e->getMessage()==='Simulated home planet failure' && count($db->users)===2 && isset($db->pending[$retry['id']]),'Activation failure rolls back account and retains pending code');}
 PlayerUtil::$fail=false;
 ok(RegistrationService::activate(1,$retry['code']),'Activation succeeds after rollback');
-$db->sessions[$id]=true;$db->remember[$id]=true;$db->reset[$id]=true;$old=$db->users[$id]['password'];$new='A different test password!';
+$db->sessions[$id]=true;$db->remember[$id]=true;$db->reset[$id]=true;$db->emailChange[$id]=true;$old=$db->users[$id]['password'];$new='A different test password!';
 AccountPasswordService::replace($id,1,$new,$old);
 ok(PasswordService::verify($new,$db->users[$id]['password']) && !PasswordService::verify($pw,$db->users[$id]['password']),'Password change uses Argon2id and invalidates previous password');
-ok(!isset($db->sessions[$id],$db->remember[$id],$db->reset[$id]) && $db->sessions===[] && $db->remember===[] && $db->reset===[],'Password change revokes sessions and tokens');
+ok($db->sessions===[] && $db->remember===[] && $db->reset===[] && $db->emailChange===[],'Password change revokes sessions, remember tokens, recovery and pending email change');
 try {AccountPasswordService::replace($id,1,$pw,$old);throw new LogicException('Expected concurrent hash rejection');}catch(RuntimeException $e){ok(PasswordService::verify($new,$db->users[$id]['password']),'Stale password change rejected');}
 $db->users[$id]['is_bot']=1;
 try {AccountPasswordService::replace($id,1,$pw);throw new LogicException('Expected bot rejection');}catch(RuntimeException $e){ok(PasswordService::verify($new,$db->users[$id]['password']),'System account cannot receive a password');}
