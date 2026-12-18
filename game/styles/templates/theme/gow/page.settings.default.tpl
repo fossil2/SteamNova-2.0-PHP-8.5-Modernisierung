@@ -90,13 +90,6 @@
 			<td><img src="{$dpath}img/r.gif" alt="">{$LNG.op_missile_attack}</td>
 			<td class="text-center"><input name="galaxyMissle" type="checkbox" value="1" {if $galaxyMissle == 1}checked="checked"{/if}></td>
 		</tr>
-		<tr>
-			<th class="text-center" colspan="2">{$LNG.op_account_vacation}</th>
-		</tr>
-		<tr>
-			<td><a title="{$LNG.op_activate_vacation_mode_descrip}">{$LNG.op_activate_vacation_mode}</a></td>
-			<td class="text-center"><input name="vacation" type="checkbox" value="1"></td>
-		</tr>
 		{if isModuleAvailable($smarty.const.MODULE_BANNER)}
 		<tr>
 			<th class="text-center" colspan="3">{$LNG.ov_userbanner}</th>
@@ -123,6 +116,7 @@
 		</tbody>
 	</table>
 	</form>
+{include file="partial.settings.vacationStart.tpl"}
 {include file="partial.settings.passwordChange.tpl"}
 {include file="partial.settings.nameChange.tpl"}
 {include file="partial.settings.emailChange.tpl"}

@@ -22,6 +22,7 @@ require_once ROOT_PATH . 'includes/classes/security/RememberService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/EmailChangeService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/NameChangeService.class.php';
 require_once ROOT_PATH . 'includes/classes/security/SettingsInput.class.php';
+require_once ROOT_PATH . 'includes/classes/security/VacationService.class.php';
 
 class ShowSettingsPage extends AbstractGamePage
 {
@@ -35,6 +36,8 @@ class ShowSettingsPage extends AbstractGamePage
 	public function show()
 	{
 		global $USER, $LNG, $config;
+
+        $this->assign(['vacationChangeCsrf' => CsrfService::issue('vacation-change')]);
 
         $deletionAllowed = AccountDeletionService::canRequest((int) $USER['id'], $USER);
         $deletionStamp = (int) $USER['db_deaktjava'];
@@ -73,9 +76,8 @@ class ShowSettingsPage extends AbstractGamePage
 		if($USER['urlaubs_modus'] == 1)
 		{
 			$this->assign(array(
-				'settingsCsrf' => CsrfService::issue('settings'),
-                'vacationUntil'			=> _date($LNG['php_tdformat'], $USER['urlaubs_until'], $USER['timezone']),
-				'canVacationDisbaled'	=> $USER['urlaubs_until'] < TIMESTAMP,
+				'vacationUntil'			=> _date($LNG['php_tdformat'], $USER['urlaubs_until'], $USER['timezone']),
+				'canEndVacation' => (int) $USER['urlaubs_until'] <= TIMESTAMP,
 			));
 
 			$this->display('page.settings.vacation.tpl');
@@ -127,55 +129,102 @@ class ShowSettingsPage extends AbstractGamePage
 		}
 	}
 
-	private function CheckVMode()
-	{
-		global $USER, $PLANET;
+    /** Finish completed production and queue updates before the locked status check. */
+    private function prepareVacationActivation(): bool
+    {
+        global $USER, $PLANET;
 
-		if(!empty($USER['b_tech']) || !empty($PLANET['b_building']) || !empty($PLANET['b_hangar']))
-			return false;
+        if (!isset($this->ecoObj)) {
+            return false;
+        }
 
-		$db = Database::get();
+        // Save the active planet's current resource calculation BEFORE changing its production.
+        $this->save();
+        // display()/redirectTo() must never save that stale snapshot after a vacation transition.
+        $this->ecoObj = null;
 
-		$sql = "SELECT COUNT(*) as state FROM %%FLEETS%% WHERE `fleet_owner` = :userID;";
-		$fleets = $db->selectSingle($sql, array(
-			':userID'	=> $USER['id']
-		), 'state');
+        if (!empty($USER['b_tech']) || !empty($PLANET['b_building']) || !empty($PLANET['b_hangar'])) {
+            return false;
+        }
 
-		if($fleets != 0)
-			return false;
+        $db = Database::get();
+        if ($db->selectSingle(
+            'SELECT fleet_id FROM %%FLEETS%% WHERE fleet_owner=:id LIMIT 1',
+            [':id' => $USER['id']]
+        )) {
+            return false;
+        }
 
-		$sql = "SELECT * FROM %%PLANETS%% WHERE id_owner = :userID AND id != :planetID AND destruyed = 0;";
-		$query = $db->select($sql, array(
-			':userID'	=> $USER['id'],
-			':planetID'	=> $PLANET['id']
-		));
+        $planets = $db->select(
+            'SELECT * FROM %%PLANETS%% WHERE id_owner=:id AND universe=:uni AND id<>:planet AND destruyed=0',
+            [':id' => $USER['id'], ':uni' => $USER['universe'], ':planet' => $PLANET['id']]
+        );
+        foreach ($planets as $otherPlanet) {
+            // Independent calculation avoids reusing the active planet's resource/queue snapshot.
+            $resourceUpdate = new ResourceUpdate();
+            [$USER, $otherPlanet] = $resourceUpdate->CalcResource($USER, $otherPlanet, true);
+            if (!empty($USER['b_tech']) || !empty($otherPlanet['b_building']) || !empty($otherPlanet['b_hangar'])) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-		foreach($query as $CPLANET)
-		{
-			list($USER, $CPLANET)	= $this->ecoObj->CalcResource($USER, $CPLANET, true);
+    public function vacationChange(): void
+    {
+        global $USER, $LNG;
 
-			if(!empty($CPLANET['b_building']) || !empty($CPLANET['b_hangar']))
-				return false;
+        $back = [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']];
+        $action = $_POST['vacationAction'] ?? null;
+        if (!CsrfService::checkPost('vacation-change') || !in_array($action, ['start', 'end'], true)) {
+            $this->printMessage(AuthGate::text('csrf'), $back);
+            return;
+        }
 
-			unset($CPLANET);
-		}
+        try {
+            if ($action === 'start' && (int) $USER['urlaubs_modus'] === 0 && !$this->prepareVacationActivation()) {
+                $this->printMessage($LNG['op_cant_activate_vacation_mode'], $back);
+                return;
+            }
 
-		return true;
-	}
+            // Do not write a pre-transition active planet snapshot during response rendering.
+            $this->ecoObj = null;
+            $result = VacationService::change(
+                (int) $USER['id'], (int) $USER['universe'], $action === 'start', session_id()
+            );
+        } catch (Throwable $e) {
+            $this->ecoObj = null;
+            error_log('[Vacation change] ' . get_class($e));
+            $this->printMessage($LNG['op_vacation_change_error'], $back);
+            return;
+        }
 
-	public function send()
-	{
-		global $USER;
+        if (in_array($result, ['activated', 'ended', 'unchanged'], true)) {
+            // Reload both the account and planet from the committed state.
+            HTTP::redirectTo('game.php?page=settings');
+            return;
+        }
+        $message = match ($result) {
+            'busy' => 'op_cant_activate_vacation_mode',
+            'too_early' => 'op_vacation_change_early',
+            default => 'op_vacation_change_denied',
+        };
+        $this->printMessage($LNG[$message], $back);
+    }
+
+    public function send()
+    {
+        global $USER, $LNG;
         if (!CsrfService::checkPost('settings')) {
             $this->printMessage(AuthGate::text('csrf'));
             return;
         }
-		if($USER['urlaubs_modus'] == 1) {
-			$this->sendVacation();
-		} else {
-			$this->sendDefault();
-		}
-	}
+        if ((int) $USER['urlaubs_modus'] === 1) {
+            $this->printMessage($LNG['op_vacation_change_separate'], [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']]);
+            return;
+        }
+        $this->sendDefault();
+    }
 
     public function passwordChange(): void
     {
@@ -467,51 +516,6 @@ class ShowSettingsPage extends AbstractGamePage
         $this->printMessage($LNG[$message], $back);
     }
 
-	private function sendVacation()
-	{
-		global $USER, $LNG, $PLANET;
-		$vacation = SettingsInput::checkbox($_POST, 'vacation');
-        if ($vacation === null) {
-            $this->printMessage($LNG['op_settings_input_invalid'], [['label' => $LNG['sys_back'], 'url' => 'game.php?page=settings']]);
-            return;
-        }
-
-		$db = Database::get();
-
-		if($vacation == 1 && $USER['urlaubs_until'] <= TIMESTAMP) {
-			$sql = "UPDATE %%USERS%% SET
-						urlaubs_modus = '0',
-						urlaubs_until = '0'
-						WHERE id = :userID;";
-			$db->update($sql, array(
-				':userID'	=> $USER['id']
-			));
-
-			$sql = "UPDATE %%PLANETS%% SET
-						last_update = :timestamp,
-						energy_used = '10',
-						energy = '10',
-						metal_mine_porcent = '10',
-						crystal_mine_porcent = '10',
-						deuterium_sintetizer_porcent = '10',
-						solar_plant_porcent = '10',
-						fusion_plant_porcent = '10',
-						solar_satelit_porcent = '10'
-						WHERE id_owner = :userID;";
-			$db->update($sql, array(
-				':userID'		=> $USER['id'],
-				':timestamp'	=> TIMESTAMP
-			));
-
-			$PLANET['last_update'] = TIMESTAMP;
-		}
-
-		$this->printMessage($LNG['op_options_changed'], array(array(
-			'label'	=> $LNG['sys_forward'],
-			'url'	=> 'game.php?page=settings'
-		)));
-	}
-
     private function sendDefault()
     {
         global $USER, $LNG, $config;
@@ -540,32 +544,11 @@ class ShowSettingsPage extends AbstractGamePage
             return;
         }
 
+        if ($settings['vacation'] !== 0) {
+            $this->printMessage($LNG['op_vacation_change_separate'], $back);
+            return;
+        }
         $db = Database::get();
-        $vacation = $settings['vacation'];
-
-		if ($vacation == 1)
-		{
-			if(!$this->CheckVMode())
-			{
-				$this->printMessage($LNG['op_cant_activate_vacation_mode'], array(array(
-					'label'	=> $LNG['sys_back'],
-					'url'	=> 'game.php?page=settings'
-				)));
-			}
-			else
-			{
-				$sql = "UPDATE %%USERS%% SET urlaubs_modus = '1', urlaubs_until = :time WHERE id = :userID";
-				$db->update($sql, array(
-					':userID'	=> $USER['id'],
-					':time'		=> (TIMESTAMP + Config::get()->vmode_min_time),
-				));
-
-				$sql = "UPDATE %%PLANETS%% SET energy_used = '0', energy = '0', metal_mine_porcent = '0', crystal_mine_porcent = '0', deuterium_sintetizer_porcent = '0', solar_plant_porcent = '0', fusion_plant_porcent = '0', solar_satelit_porcent = '0', metal_perhour = '0', crystal_perhour = '0', deuterium_perhour = '0' WHERE id_owner = :userID;";
-				$db->update($sql, array(
-					':userID'	=> $USER['id'],
-				));
-			}
-		}
 
         $sql = "UPDATE %%USERS%% SET
             dpath = :dpath,
