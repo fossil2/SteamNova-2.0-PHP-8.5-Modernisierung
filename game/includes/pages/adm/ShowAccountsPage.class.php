@@ -15,7 +15,7 @@
  * @link https://github.com/jkroepke/2Moons
  */
 
-# Actions not logged: Planet-Edit, Alliance-Edit
+# Actions not logged: Alliance-Edit
 
 
 /**
@@ -1171,238 +1171,223 @@ function officersSend(){
 
 	}
 
-	function planets(){
+    public function planets(): void
+    {
+        $this->assign([
+            'planetCsrf' => CsrfService::issue('admin-accounts-planet'),
+        ]);
 
-		$this->display('page.accounts.planets.tpl');
+        $this->display('page.accounts.planets.tpl');
+    }
 
-	}
+    public function planetsSend(): void
+    {
+        global $reslist, $resource, $LNG;
 
-	function planetsSend(){
+        if (!CsrfService::checkPost('admin-accounts-planet')) {
+            $this->printMessage(AuthGate::text('csrf'));
+        }
 
-		global $reslist,$resource,$LNG;
+        // Relocation requires a separate planet/moon consistency review.
+        if (isset($_POST['change_position'])) {
+            $this->printMessage(
+                $LNG->getLanguage() === 'de'
+                    ? 'Koordinatenverschiebung wird derzeit separat überarbeitet. Keine Änderungen gespeichert.'
+                    : 'Relocation is currently being reviewed. No changes were saved.'
+            );
+        }
 
-		$id				= HTTP::_GP('id', 0);
-		$name			= HTTP::_GP('name', '', UTF8_SUPPORT);
-		$diameter		= HTTP::_GP('diameter', 0);
-		$fields			= HTTP::_GP('fields', 0);
-		$buildings		= HTTP::_GP('0_buildings', '');
-		$ships			= HTTP::_GP('0_ships', '');
-		$defenses		= HTTP::_GP('0_defenses', '');
-		$c_hangar		= HTTP::_GP('0_c_hangar', '');
-		$c_buildings	= HTTP::_GP('0_c_buildings', '');
-		$change_pos		= HTTP::_GP('change_position', '');
-		$galaxy			= HTTP::_GP('g', 0);
-		$system			= HTTP::_GP('s', 0);
-		$planet			= HTTP::_GP('p', 0);
+        $id = filter_var(
+            $_POST['id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
 
-		if ($id == 0) {
-			$this->printMessage('Wrong planet ID');
-		}
+        if ($id === false) {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
 
-		$db = Database::get();
+        $db = Database::get();
+        $universe = (int) Universe::getEmulated();
 
-		if (!empty($name)){
-			$sql = "UPDATE %%PLANETS%% SET `name` = :name WHERE `id` = :id AND `universe` = :universe;";
+        $name = $_POST['name'] ?? '';
+        $diameter = $_POST['diameter'] ?? '';
+        $fields = $_POST['fields'] ?? '';
 
-			$db->update($sql,array(
-				':name' => $name,
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+        if (!is_string($name)
+            || !is_string($diameter)
+            || !is_string($fields)
+        ) {
+            $this->printMessage(AuthGate::text('csrf'));
+        }
 
-		}
+        $name = HTTP::_GP('name', '', UTF8_SUPPORT);
 
-		if ($buildings == 'on')
-		{
-			foreach($reslist['build'] as $ID) {
-				$BUILD[]	= "`".$resource[$ID]."` = '0'";
-			}
+        if (($name !== '' && mb_strlen($name, 'UTF-8') > 20)
+            || ($diameter !== '' && filter_var(
+                $diameter,
+                FILTER_VALIDATE_INT,
+                ['options' => [
+                    'min_range' => 1,
+                    'max_range' => 4294967295,
+                ]]
+            ) === false)
+            || ($fields !== '' && filter_var(
+                $fields,
+                FILTER_VALIDATE_INT,
+                ['options' => [
+                    'min_range' => 1,
+                    'max_range' => 65535,
+                ]]
+            ) === false)
+        ) {
+            $this->printMessage(
+                $LNG->getLanguage() === 'de'
+                    ? 'Ungültige Eingabewerte. Bitte Eingaben prüfen.'
+                    : 'Invalid input. Please check the entered values.'
+            );
+        }
 
-			$sql = "UPDATE %%PLANETS%% SET " . implode(', ',$BUILD) . " WHERE `id` = :id AND `universe` = :universe;";
+        $result = $db->transaction(
+            function (Database $db) use (
+                $id, $universe, $name, $diameter,
+                $fields, $reslist, $resource
+            ): string {
+                $planet = $db->selectSingle(
+                    "SELECT * FROM %%PLANETS%%
+                     WHERE id = :id AND universe = :universe
+                     FOR UPDATE",
+                    [
+                        ':id' => $id,
+                        ':universe' => $universe,
+                    ]
+                );
 
-			$db->update($sql,array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
-		}
+                if (!$planet) {
+                    return 'missing';
+                }
 
-		if ($ships == 'on')
-		{
-			foreach($reslist['fleet'] as $ID) {
-				$SHIPS[]	= "`".$resource[$ID]."` = '0'";
-			}
+                $changes = [];
+                $old = [];
+                $new = [];
 
-			$sql = "UPDATE %%PLANETS%% SET ".implode(', ',$SHIPS)." WHERE `id` = :id AND `universe` = :universe;";
+                $set = function (
+                    string $column,
+                    mixed $value,
+                    int|string|null $key = null
+                ) use ($planet, &$changes, &$old, &$new): void {
+                    if (!preg_match('/^[a-zA-Z0-9_]+$/D', $column)
+                        || !array_key_exists($column, $planet)) {
+                        throw new RuntimeException('Invalid planet column.');
+                    }
 
-			$db->update($sql,array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+                    if ((string) $planet[$column] === (string) $value) {
+                        return;
+                    }
 
-		}
+                    $key ??= $column;
 
-		if ($defenses == 'on')
-		{
-			foreach($reslist['defense'] as $ID) {
-				$DEFS[]	= "`".$resource[$ID]."` = '0'";
-			}
+                    $changes[$column] = $value;
+                    $old[$key] = $planet[$column];
+                    $new[$key] = $value;
+                };
 
-			$sql = "UPDATE %%PLANETS%% SET ".implode(', ',$DEFS)." WHERE `id` = :id AND `universe` = :universe;";
+                if ($name !== '') {
+                    $set('name', $name);
+                }
 
+                if ($diameter !== '') {
+                    $set('diameter', (int) $diameter);
+                }
 
-			$db->update($sql, array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+                if ($fields !== '') {
+                    $set('field_max', (int) $fields);
+                }
 
-		}
+                if (($_POST['0_buildings'] ?? '') === 'on') {
+                    foreach ($reslist['build'] as $elementID) {
+                        $set($resource[$elementID], 0, $elementID);
+                    }
 
-		if ($c_hangar == 'on'){
+                    $set('field_current', 0);
+                    $set('eco_hash', '');
+                }
 
-			$sql = "UPDATE %%PLANETS%% SET `b_hangar` = '0', `b_hangar_plus` = '0', `b_hangar_id` = '' WHERE `id` = :id AND `universe` = :universe;";
+                if (($_POST['0_ships'] ?? '') === 'on') {
+                    foreach ($reslist['fleet'] as $elementID) {
+                        $set($resource[$elementID], 0, $elementID);
+                    }
+                }
 
-			$db->update($sql,array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+                if (($_POST['0_defenses'] ?? '') === 'on') {
+                    foreach ($reslist['defense'] as $elementID) {
+                        $set($resource[$elementID], 0, $elementID);
+                    }
+                }
 
-		}
+                if (($_POST['0_c_hangar'] ?? '') === 'on') {
+                    $set('b_hangar', 0);
+                    $set('b_hangar_plus', 0);
+                    $set('b_hangar_id', '');
+                }
 
-		if ($c_buildings == 'on'){
+                if (($_POST['0_c_buildings'] ?? '') === 'on') {
+                    $set('b_building', 0);
+                    $set('b_building_id', '');
+                }
 
-			$sql = "UPDATE %%PLANETS%% SET `b_building` = '0', `b_building_id` = '' WHERE `id` = :id AND `universe` = :universe;";
+                if (!$changes) {
+                    return 'unchanged';
+                }
 
-			$db->update($sql,array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
-		}
+                $updates = [];
+                $params = [
+                    ':id' => $id,
+                    ':universe' => $universe,
+                ];
 
-		if (!empty($diameter)){
+                $index = 0;
 
-			$sql = "UPDATE %%PLANETS%% SET `diameter` = :diameter WHERE `id` = :id AND `universe` = :universe;";
+                foreach ($changes as $column => $value) {
+                    $parameter = ':value_' . $index++;
 
-			$db->update($sql,array(
-				':diameter' => $diameter,
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+                    $updates[] = '`' . $column . '` = ' . $parameter;
+                    $params[$parameter] = $value;
+                }
 
-		}
+                $sql = "UPDATE %%PLANETS%% SET "
+                    . implode(', ', $updates)
+                    . " WHERE id = :id AND universe = :universe";
 
-		if (!empty($fields)){
+                if (!$db->update($sql, $params)) {
+                    throw new RuntimeException('Planet update failed.');
+                }
 
-			$sql = "UPDATE %%PLANETS%% SET `field_max` = :fields WHERE `id` = :id AND `universe` = :universe;";
+                $log = new Log(2);
+                $log->target = $id;
+                $log->universe = $universe;
+                $log->old = $old;
+                $log->new = $new;
+                $log->save();
 
-			$db->update($sql,array(
-				':fields' => $fields,
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
+                return 'saved';
+            }
+        );
 
-		}
+        if ($result === 'missing') {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
 
-		if ($change_pos == 'on' && $galaxy > 0 && $system > 0 && $planet > 0 && $galaxy <= Config::get(Universe::getEmulated())->max_galaxy && $system <= Config::get(Universe::getEmulated())->max_system && $planet <= Config::get(Universe::getEmulated())->max_planets)
-		{
-			$sql = "SELECT galaxy,system,planet,planet_type FROM %%PLANETS%% WHERE `id` = :id AND `universe` = :universe;";
+        if ($result === 'unchanged') {
+            $this->printMessage(
+                $LNG->getLanguage() === 'de'
+                    ? 'Keine Änderungen vorgenommen.'
+                    : 'No changes were made.'
+            );
+        }
 
-			$P =	$db->selectSingle($sql,array(
-				':id' => $id,
-				':universe' => Universe::getEmulated()
-			));
-
-			if ($P['planet_type'] == '1')
-			{
-				if (PlayerUtil::checkPosition(Universe::getEmulated(), $galaxy, $system, $planet,$P['planet_type']))
-				{
-					$template->message($LNG['ad_pla_error_planets3'], '?page=accounteditor&edit=planets');
-					exit;
-				}
-
-				$sql = "UPDATE %%PLANETS%% SET `galaxy` = :galaxy, `system` = :system, `planet` = :planet WHERE `id` = :id AND `universe` = :universe;";
-
-				$db->update($sql,array(
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet,
-					':id' => $id,
-					':universe' => Universe::getEmulated()
-				));
-
-			} else {
-				if(PlayerUtil::checkPosition(Universe::getEmulated(), $galaxy, $system, $planet, $P['planet_type']))
-				{
-					$template->message($LNG['ad_pla_error_planets5'], '?page=accounteditor&edit=planets');
-					exit;
-				}
-
-				$sql = "SELECT id_luna FROM %%PLANETS%% WHERE `galaxy` = :galaxy AND `system` = :system AND `planet` = :planet AND `planet_type` = '1';";
-
-				$Target	= $db->selectSingle($sql, array(
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet,
-				));
-
-				if ($Target['id_luna'] != '0')
-				{
-					$template->message($LNG['ad_pla_error_planets4'], '?page=accounteditor&edit=planets');
-					exit;
-				}
-
-				$sql = "UPDATE %%PLANETS%% SET `id_luna` = '0' WHERE `galaxy` = :galaxy AND `system` = :system AND `planet` = :planet AND `planet_type` = '1';";
-
-				$db->update($sql,array(
-					':galaxy' => $P['galaxy'],
-					':system' => $P['system'],
-					':planet' => $P['planet'],
-				));
-
-				$sql = "UPDATE %%PLANETS%% SET `id_luna` = :id  WHERE `galaxy` = :galaxy AND `system` = :system AND `planet` = :planet AND planet_type = '1';";
-
-				$db->update($sql,array(
-					':id' => $id,
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet
-				));
-
-				$sql = "UPDATE %%PLANETS%% SET `galaxy` = :galaxy, `system` = :system, `planet` = :planet WHERE `id` = :id AND `universe` = :universe;";
-
-				$db->update($sql,array(
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet,
-					':id' => $id,
-					':universe' => Universe::getEmulated()
-				));
-
-
-				$sql = "SELECT id_owner FROM %%PLANETS%% WHERE `galaxy` = :galaxy AND `system` = :system AND `planet` = :planet;";
-
-				$QMOON2	=	$db->selectSingle($sql,array(
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet,
-				));
-
-				$sql = "UPDATE %%PLANETS%% SET `galaxy` = :galaxy, `system` = :system, `planet` = :planet, `id_owner` = :id_owner WHERE `id` = :id AND `universe` = :universe AND `planet_type` = '3';";
-
-				$db->update($sql,array(
-					':galaxy' => $galaxy,
-					':system' => $system,
-					':planet' => $planet,
-					':id_owner' => $QMOON2['id_owner'],
-					':id' => $id,
-					':universe' => Universe::getEmulated()
-				));
-			}
-		}
-
-		$this->printMessage($LNG['ad_pla_succes']);
-
-
-	}
+        $this->printMessage($LNG['ad_pla_succes']);
+    }
 
 }
 
