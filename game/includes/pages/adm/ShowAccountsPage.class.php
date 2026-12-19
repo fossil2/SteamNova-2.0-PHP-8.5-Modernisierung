@@ -1188,12 +1188,12 @@ function officersSend(){
             $this->printMessage(AuthGate::text('csrf'));
         }
 
-        // Relocation requires a separate planet/moon consistency review.
+        // Reject obsolete administrative relocation requests.
         if (isset($_POST['change_position'])) {
             $this->printMessage(
                 $LNG->getLanguage() === 'de'
-                    ? 'Koordinatenverschiebung wird derzeit separat überarbeitet. Keine Änderungen gespeichert.'
-                    : 'Relocation is currently being reviewed. No changes were saved.'
+                    ? 'Administrative Koordinatenverschiebung wird nicht unterstützt.'
+                    : 'Administrative relocation is not supported.'
             );
         }
 

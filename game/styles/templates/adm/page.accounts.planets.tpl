@@ -36,10 +36,6 @@
 	<td>{$LNG.ad_pla_delete_cb}</td>
 	<td><input name="0_c_buildings" type="checkbox"></td>
 </tr><tr>
-	<td><a href="#" class="tooltip" data-tooltip-content="{$LNG.ad_pla_title_l}">{$LNG.ad_pla_change_p}</a></td>
-	<td><input name="change_position" type="checkbox" title="{$LNG.ad_pla_change_pp}">
-	<input name="g" type="text" size="1" maxlength="1"> : <input name="s" type="text" size="3" maxlength="3"> : <input name="p" type="text" size="2" maxlength="2"></td>
-</tr><tr>
 	<td colspan="3"><input type="submit" value="{$LNG.button_submit}">&nbsp;
 	<input type="reset" value="{$LNG.button_reset}"></td>
 </tr>
