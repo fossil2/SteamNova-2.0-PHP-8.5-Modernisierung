@@ -57,10 +57,31 @@ class Log
 	));
     }
 
-	function save() {
-		$data = serialize(array($this->data['old'], $this->data['new']));
-		$uni = (empty($this->data['universe']) ? $this->data['uni'] : $this->data['universe']);
-		$GLOBALS['DATABASE']->query("INSERT INTO ".LOG." (`id`,`mode`,`admin`,`target`,`time`,`data`,`universe`) VALUES
-		(NULL , ".$GLOBALS['DATABASE']->sql_escape($this->data['mode']).", ".$GLOBALS['DATABASE']->sql_escape($this->data['admin']).", '".$GLOBALS['DATABASE']->sql_escape($this->data['target'])."', ".TIMESTAMP." , '".$GLOBALS['DATABASE']->sql_escape($data)."', '".$uni."');");
-	}
+    public function save(): void
+    {
+        $db = Database::get();
+
+        $data = serialize([
+            $this->data['old'],
+            $this->data['new'],
+        ]);
+
+        $uni = empty($this->data['universe'])
+            ? $this->data['uni']
+            : $this->data['universe'];
+
+        $sql = "INSERT INTO %%LOG%%
+            (`mode`, `admin`, `target`, `time`, `data`, `universe`)
+            VALUES
+            (:mode, :admin, :target, :time, :data, :universe)";
+
+        $db->insert($sql, [
+            ':mode'     => $this->data['mode'],
+            ':admin'    => $this->data['admin'],
+            ':target'   => $this->data['target'],
+            ':time'     => TIMESTAMP,
+            ':data'     => $data,
+            ':universe' => $uni,
+        ]);
+    }
 }
