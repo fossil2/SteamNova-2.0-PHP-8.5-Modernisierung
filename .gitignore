@@ -40,3 +40,9 @@
 *.tgz
 *.7z
 *.rar
+
+# Lokale Startskripte und historische Testanleitungen
+/start.sh
+/stop.sh
+/README-TEST1.txt
+/README-TEST2A.txt
