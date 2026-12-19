@@ -50,12 +50,17 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			$SpecifyItemsPQ	.= "`".$resource[$ID]."`,";
 		}
 
-		$sql = "SELECT ".$SpecifyItemsPQ." `username`, `authlevel`, `galaxy`, `system`, `planet`, `id_planet`, `darkmatter`, `authattack`, `authlevel` FROM %%USERS%% WHERE `id` = :targetID;";
+		$sql = "SELECT ".$SpecifyItemsPQ." `username`, `authlevel`, `galaxy`, `system`, `planet`, `id_planet`, `darkmatter`, `authattack`, `authlevel` FROM %%USERS%% WHERE `id` = :targetID AND `universe` = :universe;";
 
 		$UserData	= $db->selectSingle($sql,array(
-			':targetID' => $targetID
+			':targetID' => $targetID,
+			':universe' => Universe::getEmulated(),
 		));
 
+
+        if (!$UserData) {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
 
 		$ChangePW	= $USER['id'] == ROOT_USER || ($targetID != ROOT_USER && $USER['authlevel'] > $UserData['authlevel']);
 
@@ -93,14 +98,18 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			'officier'		=> $officier,
 			'targetID'			=> $targetID,
 			'planetid'		=> $UserData['id_planet'],
-			'planetname'	=> $PlanetInfo['name'],
+			'planetname'	=> ($PlanetInfo['name'] ?? ''),
 			'name'			=> $UserData['username'],
 			'galaxy'		=> $UserData['galaxy'],
 			'system'		=> $UserData['system'],
 			'planet'		=> $UserData['planet'],
 			'authlevel'		=> $UserData['authlevel'],
 			'authattack'	=> $UserData['authattack'],
-			'multi'			=> $GLOBALS['DATABASE']->getFirstCell("SELECT COUNT(*) FROM ".MULTI." WHERE userID = ".$targetID.";"),
+			'multi'			=> ((int) $db->selectSingle(
+                "SELECT COUNT(*) AS amount FROM %%MULTI%% WHERE userID = :id",
+                [':id' => $targetID],
+                'amount'
+            ) > 0 ? 1 : 0),
 			'ChangePW'		=> $ChangePW,
 			'yesorno'		=> array(1 => $LNG['one_is_yes_1'], 0 => $LNG['one_is_yes_0']),
 			'darkmatter'	=> floatToString($UserData['darkmatter']),
@@ -112,168 +121,388 @@ class ShowQuickEditorPage extends AbstractAdminPage
 
 	}
 
-	function playerSend(){
-        if (!CsrfService::checkPost('admin-quick-user')) { $this->printMessage(AuthGate::text('csrf')); }
+    public function playerSend(): void
+    {
+        global $USER, $LNG, $reslist, $resource;
 
-		global $USER, $LNG, $reslist, $resource;
-		$targetID 	= HTTP::_GP('id', 0);
-		$db = Database::get();
-
-		$DataIDs	= array_merge($reslist['tech'], $reslist['officier']);
-
-		$SpecifyItemsPQ	= "";
-		foreach($DataIDs as $ID)
-		{
-			$SpecifyItemsPQ	.= "`" . $resource[$ID] . "`,";
-		}
-
-		$sql = "SELECT " . $SpecifyItemsPQ . " `username`, `authlevel`, `galaxy`, `system`, `planet`, `id_planet`, `darkmatter`, `authattack`, `authlevel` FROM %%USERS%% WHERE `id` = :userId;";
-
-		$UserData = $db->selectSingle($sql,array(
-			':userId' => $targetID
-		));
-
-		$ChangePW	= $USER['id'] == ROOT_USER || ($targetID != ROOT_USER && $USER['authlevel'] > $UserData['authlevel']);
-
-
-        if (($_POST['password'] ?? '') !== '' && (!$ChangePW || PasswordService::validateNew(PasswordService::readPost('password')) !== null)) { $this->printMessage(AuthGate::passwordPolicy()); }
-		$sql	= "UPDATE %%USERS%% SET ";
-
-
-		foreach($DataIDs as $ID)
-		{
-			$sql	.= "`".$resource[$ID]."` = ".min(abs(HTTP::_GP($resource[$ID], 0)), 255).", ";
-		}
-
-		$sql	.= "`darkmatter` = :darkmatter, ";
-		$sql	.= "`username` = :username, ";
-		$sql	.= "`authattack` = :authattack ";
-		$sql	.= "WHERE `id` = :userId AND `universe` = :universe;";
-
-		$db->update($sql,array(
-			':darkmatter' => max(HTTP::_GP('darkmatter', 0), 0),
-			':username' => HTTP::_GP('name', '', UTF8_SUPPORT),
-			':authattack' => ($UserData['authlevel'] != AUTH_USR && HTTP::_GP('authattack', '') == 'on' ? $UserData['authlevel'] : 0),
-			':userId' => $targetID,
-			':universe' => Universe::getEmulated(),
-		));
-
-        if (($_POST['password'] ?? '') !== '' && $ChangePW) {
-            $newPassword = PasswordService::readPost('password');
-            if (PasswordService::validateNew($newPassword) !== null) { $this->printMessage(AuthGate::passwordPolicy()); }
-            AccountPasswordService::replace((int)$targetID,(int)Universe::getEmulated(),$newPassword);
+        if (!CsrfService::checkPost('admin-quick-user')) {
+            $this->printMessage(AuthGate::text('csrf'));
         }
 
+        $db = Database::get();
+        $targetID = HTTP::_GP('id', 0);
+        $universe = (int) Universe::getEmulated();
 
+        $dataIDs = array_merge($reslist['tech'], $reslist['officier']);
+        $columns = [];
 
+        foreach ($dataIDs as $id) {
+            $column = $resource[$id];
 
-		$old = array();
-		$new = array();
-		$multi	=  HTTP::_GP('multi', 0);
-		foreach($DataIDs as $IDs)
-						{
-								$old[$IDs]    = $UserData[$resource[$IDs]];
-								$new[$IDs]    = abs(HTTP::_GP($resource[$IDs], 0));
-						}
-		$old[921]			= $UserData[$resource[921]];
-		$new[921]			= abs(HTTP::_GP($resource[921], 0));
-		$old['username']	= $UserData['username'];
-		$new['username']	= $GLOBALS['DATABASE']->sql_escape(HTTP::_GP('name', '', UTF8_SUPPORT));
-		$old['authattack']	= $UserData['authattack'];
-		$new['authattack']	= ($UserData['authlevel'] != AUTH_USR && HTTP::_GP('authattack', '') == 'on' ? $UserData['authlevel'] : 0);
-		$old['multi']		= $GLOBALS['DATABASE']->getFirstCell("SELECT COUNT(*) FROM ".MULTI." WHERE userID = ".$targetID.";");
-		$new['authattack']	= $multi;
+            if (!preg_match('/^[a-zA-Z0-9_]+$/D', $column)) {
+                throw new RuntimeException('Invalid resource column.');
+            }
 
-		if($old['multi'] != $multi)
-		{
-			if($multi == 0)
-			{
-				$GLOBALS['DATABASE']->query("DELETE FROM ".MULTI." WHERE userID = ".((int) $targetID).";");
-			}
-			elseif($multi == 1)
-			{
-				$GLOBALS['DATABASE']->query("INSERT INTO ".MULTI." SET userID = ".((int) $targetID).";");
-			}
-		}
+            $columns[] = '`' . $column . '`';
+        }
 
-		$LOG = new Log(1);
-		$LOG->target = $targetID;
-		$LOG->old = $old;
-		$LOG->new = $new;
-		$LOG->save();
+        $sql = "SELECT " . implode(', ', $columns) . ",
+                username, authlevel, darkmatter, authattack
+                FROM %%USERS%%
+                WHERE id = :id AND universe = :universe";
 
-		$this->printMessage(sprintf($LNG['qe_edit_player_sucess'], $UserData['username'], $targetID));
+        $userData = $db->selectSingle($sql, [
+            ':id' => $targetID,
+            ':universe' => $universe,
+        ]);
 
-	}
+        if (!$userData) {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
 
-	function planetSend(){
-		global $reslist,$resource, $LNG;
+        $changePW = $USER['id'] == ROOT_USER
+            || ($targetID != ROOT_USER
+                && $USER['authlevel'] > $userData['authlevel']);
 
-		$db = Database::get();
+        $passwordRequested = ($_POST['password'] ?? '') !== '';
+        $newPassword = null;
 
-		$id = HTTP::_GP('id', 0);
+        if ($passwordRequested) {
+            $newPassword = PasswordService::readPost('password');
 
-		$SpecifyItemsPQ	= "";
-		$DataIDs	= array_merge($reslist['fleet'], $reslist['build'], $reslist['defense']);
+            if (!$changePW
+                || PasswordService::validateNew($newPassword) !== null) {
+                $this->printMessage(AuthGate::passwordPolicy());
+            }
+        }
 
-		foreach($DataIDs as $ID)
-		{
-			$SpecifyItemsPQ	.= "`".$resource[$ID]."`,";
-		}
+        $old = [];
+        $new = [];
+        $params = [];
+        $updates = [];
 
-		$sql = "SELECT ".$SpecifyItemsPQ." `name`, `id_owner`, `planet_type`, `galaxy`, `system`, `planet`, `destruyed`, `diameter`, `field_current`, `field_max`, `temp_min`, `temp_max`, `metal`, `crystal`, `deuterium` FROM %%PLANETS%% WHERE `id` = '".$id."';";
+        foreach ($dataIDs as $id) {
+            $column = $resource[$id];
+            $level = (int) min(abs(HTTP::_GP($column, 0)), 255);
+            $parameter = ':level_' . $id;
 
-		$PlanetData	= $db->selectSingle($sql);
+            $updates[] = '`' . $column . '` = ' . $parameter;
+            $params[$parameter] = $level;
 
-		if (!$PlanetData) {
-			return;
-		}
+            $old[$id] = $userData[$column];
+            $new[$id] = $level;
+        }
 
-		$SQL	= "UPDATE ".PLANETS." SET ";
-		$Fields	= $PlanetData['field_current'];
-		foreach($DataIDs as $ID)
-		{
-			$level	= min(max(0, round(HTTP::_GP($resource[$ID], 0.0))), (in_array($ID, $reslist['build']) ? 255: 18446744073709551615));
+        $darkmatter = max(HTTP::_GP('darkmatter', 0), 0);
+        $username = HTTP::_GP('name', '', UTF8_SUPPORT);
 
-			if(in_array($ID, $reslist['allow'][$PlanetData['planet_type']]))
-			{
-				$Fields	+= $level - $PlanetData[$resource[$ID]];
-			}
+        $authattack = (
+            $userData['authlevel'] != AUTH_USR
+            && HTTP::_GP('authattack', '') == 'on'
+        ) ? $userData['authlevel'] : 0;
 
-			$SQL	.= "`".$resource[$ID]."` = ".$level.", ";
-		}
+        $updates[] = '`darkmatter` = :darkmatter';
+        $updates[] = '`username` = :username';
+        $updates[] = '`authattack` = :authattack';
 
-		$SQL	.= "`metal` = ".max(0, round(HTTP::_GP('metal', 0.0))).", ";
-		$SQL	.= "`crystal` = ".max(0, round(HTTP::_GP('crystal', 0.0))).", ";
-		$SQL	.= "`deuterium` = ".max(0, round(HTTP::_GP('deuterium', 0.0))).", ";
-		$SQL	.= "`field_current` = '".$Fields."', ";
-		$SQL	.= "`field_max` = '".HTTP::_GP('field_max', 0)."', ";
-		$SQL	.= "`name` = '".$GLOBALS['DATABASE']->sql_escape(HTTP::_GP('name', '', UTF8_SUPPORT))."', ";
-		$SQL	.= "`eco_hash` = '' ";
-		$SQL	.= "WHERE `id` = '".$id."' AND `universe` = '".Universe::getEmulated()."';";
+        $params[':darkmatter'] = $darkmatter;
+        $params[':username'] = $username;
+        $params[':authattack'] = $authattack;
+        $params[':id'] = $targetID;
+        $params[':universe'] = $universe;
 
-		$GLOBALS['DATABASE']->query($SQL);
+        $old[921] = $userData['darkmatter'];
+        $new[921] = $darkmatter;
+        $old['username'] = $userData['username'];
+        $new['username'] = $username;
+        $old['authattack'] = $userData['authattack'];
+        $new['authattack'] = $authattack;
 
-		$old = array();
-		$new = array();
-						foreach(array_merge($DataIDs,$reslist['resstype'][1]) as $IDs)
-						{
-								$old[$IDs]    = $PlanetData[$resource[$IDs]];
-			$new[$IDs]    = max(0, round(HTTP::_GP($resource[$IDs], 0.0)));
-						}
-		$old['field_max'] = $PlanetData['field_max'];
-		$new['field_max'] = HTTP::_GP('field_max', 0);
+        $oldMulti = (int) $db->selectSingle(
+            "SELECT COUNT(*) AS amount
+             FROM %%MULTI%% WHERE userID = :id",
+            [':id' => $targetID],
+            'amount'
+        ) > 0 ? 1 : 0;
 
-		$LOG = new Log(2);
-		$LOG->target = $id;
-		$LOG->old = $old;
-		$LOG->new = $new;
-		$LOG->save();
+        $multi = $oldMulti;
 
-		$this->printMessage(sprintf($LNG['qe_edit_planet_sucess'], $PlanetData['name'], $PlanetData['galaxy'],$PlanetData['system'],$PlanetData['planet']));
+        if ($changePW && isset($_POST['multi'])) {
+            if (!in_array($_POST['multi'], ['0', '1', 0, 1], true)) {
+                $this->printMessage(AuthGate::text('csrf'));
+            }
 
+            $multi = (int) $_POST['multi'];
+        }
 
-	}
+        $old['multi'] = $oldMulti;
+        $new['multi'] = $multi;
+
+        $sql = "UPDATE %%USERS%% SET "
+            . implode(', ', $updates)
+            . " WHERE id = :id AND universe = :universe";
+
+        $db->update($sql, $params);
+
+        if ($passwordRequested) {
+            AccountPasswordService::replace(
+                (int) $targetID,
+                $universe,
+                $newPassword
+            );
+        }
+
+        if ($oldMulti !== $multi) {
+            if ($multi === 0) {
+                $db->delete(
+                    "DELETE FROM %%MULTI%% WHERE userID = :id",
+                    [':id' => $targetID]
+                );
+            } else {
+                $db->insert(
+                    "INSERT INTO %%MULTI%% SET userID = :id",
+                    [':id' => $targetID]
+                );
+            }
+        }
+
+        $log = new Log(1);
+        $log->target = $targetID;
+        $log->old = $old;
+        $log->new = $new;
+        $log->save();
+
+        $this->printMessage(sprintf(
+            $LNG['qe_edit_player_sucess'],
+            $userData['username'],
+            $targetID
+        ));
+    }
+
+    /**
+     * Normalize numeric planet editor inputs.
+     * Preserve exact large integer values.
+     */
+    private function planetAmount(string $field, ?string $maximum = null): string
+    {
+        $raw = $_POST[$field] ?? null;
+
+        if (!is_string($raw) || !is_numeric(trim($raw))) {
+            throw new InvalidArgumentException('Invalid numeric input.');
+        }
+
+        $raw = trim($raw);
+
+        if (preg_match('/^\+?\d+$/D', $raw)) {
+            $value = ltrim($raw, '+0');
+            $value = $value === '' ? '0' : $value;
+        } else {
+            $number = (float) $raw;
+
+            if (!is_finite($number)) {
+                throw new InvalidArgumentException('Invalid numeric input.');
+            }
+
+            $value = sprintf('%.0F', max(0, round($number)));
+        }
+
+        if ($maximum !== null
+            && (
+                strlen($value) > strlen($maximum)
+                || (
+                    strlen($value) === strlen($maximum)
+                    && strcmp($value, $maximum) > 0
+                )
+            )
+        ) {
+            $value = $maximum;
+        }
+
+        return $value;
+    }
+
+    public function planetSend(): void
+    {
+        global $reslist, $resource, $LNG;
+
+        if (!CsrfService::checkPost('admin-quick-planet')) {
+            $this->printMessage(AuthGate::text('csrf'));
+        }
+
+        $db = Database::get();
+        $id = HTTP::_GP('id', 0);
+        $universe = (int) Universe::getEmulated();
+
+        $dataIDs = array_merge(
+            $reslist['fleet'],
+            $reslist['build'],
+            $reslist['defense']
+        );
+
+        $columns = [];
+
+        foreach ($dataIDs as $elementID) {
+            $column = $resource[$elementID];
+
+            if (!preg_match('/^[a-zA-Z0-9_]+$/D', $column)) {
+                throw new RuntimeException('Invalid resource column.');
+            }
+
+            $columns[] = '`' . $column . '`';
+        }
+
+        try {
+            $planetData = $db->transaction(
+                function (Database $db) use (
+                    $id, $universe, $columns, $reslist, $resource
+                ): ?array {
+                    $sql = "SELECT " . implode(', ', $columns) . ",
+                            name, id_owner, planet_type,
+                            galaxy, system, planet,
+                            field_current, field_max,
+                            metal, crystal, deuterium
+                            FROM %%PLANETS%%
+                            WHERE id = :id AND universe = :universe
+                            FOR UPDATE";
+
+                    $planet = $db->selectSingle($sql, [
+                        ':id' => $id,
+                        ':universe' => $universe,
+                    ]);
+
+                    if (!$planet) {
+                        return null;
+                    }
+
+                    $allowed = $reslist['allow'][$planet['planet_type']];
+
+                    $editable = array_unique(array_merge(
+                        $allowed,
+                        $reslist['fleet'],
+                        $reslist['defense']
+                    ));
+
+                    $updates = [];
+                    $params = [];
+                    $old = [];
+                    $new = [];
+
+                    $fields = (int) $planet['field_current'];
+
+                    foreach ($editable as $elementID) {
+                        $column = $resource[$elementID];
+
+                        if (!preg_match('/^[a-zA-Z0-9_]+$/D', $column)) {
+                            throw new RuntimeException('Invalid resource column.');
+                        }
+
+                        $maximum = '18446744073709551615';
+
+                        if (in_array($elementID, $reslist['build'])
+                            || in_array($column, [
+                                'small_protection_shield',
+                                'big_protection_shield',
+                                'planet_protector',
+                            ], true)) {
+                            $maximum = '255';
+                        } elseif ($column === 'dm_ship') {
+                            $maximum = '9223372036854775807';
+                        }
+
+                        $amount = $this->planetAmount($column, $maximum);
+
+                        if (in_array($elementID, $allowed)) {
+                            $fields += (int) $amount
+                                - (int) $planet[$column];
+                        }
+
+                        $parameter = ':element_' . $elementID;
+
+                        $updates[] = '`' . $column . '` = ' . $parameter;
+                        $params[$parameter] = $amount;
+
+                        $old[$elementID] = $planet[$column];
+                        $new[$elementID] = $amount;
+                    }
+
+                    if ($fields < 0 || $fields > 65535) {
+                        throw new InvalidArgumentException('Invalid field count.');
+                    }
+
+                    foreach ([901 => 'metal', 902 => 'crystal', 903 => 'deuterium']
+                             as $elementID => $column) {
+                        $amount = $this->planetAmount($column);
+
+                        $updates[] = '`' . $column . '` = :' . $column;
+                        $params[':' . $column] = $amount;
+
+                        $old[$elementID] = $planet[$column];
+                        $new[$elementID] = $amount;
+                    }
+
+                    if (!is_string($_POST['name'] ?? null)) {
+                        throw new InvalidArgumentException('Invalid planet name.');
+                    }
+
+                    $name = HTTP::_GP('name', '', UTF8_SUPPORT);
+                    $fieldMax = (int) $this->planetAmount('field_max', '65535');
+
+                    $updates[] = '`field_current` = :field_current';
+                    $updates[] = '`field_max` = :field_max';
+                    $updates[] = '`name` = :name';
+                    $updates[] = "`eco_hash` = ''";
+
+                    $params[':field_current'] = $fields;
+                    $params[':field_max'] = $fieldMax;
+                    $params[':name'] = $name;
+                    $params[':id'] = $id;
+                    $params[':universe'] = $universe;
+
+                    $old['field_max'] = $planet['field_max'];
+                    $new['field_max'] = $fieldMax;
+                    $old['field_current'] = $planet['field_current'];
+                    $new['field_current'] = $fields;
+                    $old['name'] = $planet['name'];
+                    $new['name'] = $name;
+
+                    $sql = "UPDATE %%PLANETS%% SET "
+                        . implode(', ', $updates)
+                        . " WHERE id = :id AND universe = :universe";
+
+                    if (!$db->update($sql, $params)) {
+                        throw new RuntimeException('Planet update failed.');
+                    }
+
+                    $log = new Log(2);
+                    $log->target = $id;
+                    $log->old = $old;
+                    $log->new = $new;
+                    $log->save();
+
+                    return $planet;
+                }
+            );
+        } catch (InvalidArgumentException $e) {
+            $this->printMessage(
+                $LNG->getLanguage() === 'de'
+                    ? 'Ungültige Eingabewerte. Bitte Eingaben prüfen.'
+                    : 'Invalid input. Please check the entered values.'
+            );
+            return;
+        }
+
+        if (!$planetData) {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
+
+        $this->printMessage(sprintf(
+            $LNG['qe_edit_planet_sucess'],
+            $planetData['name'],
+            $planetData['galaxy'],
+            $planetData['system'],
+            $planetData['planet']
+        ));
+    }
 
 	function planet(){
 
@@ -288,11 +517,35 @@ class ShowQuickEditorPage extends AbstractAdminPage
 		{
 			$SpecifyItemsPQ	.= "`".$resource[$ID]."`,";
 		}
-		$PlanetData	= $GLOBALS['DATABASE']->getFirstRow("SELECT ".$SpecifyItemsPQ." `name`, `id_owner`, `planet_type`, `galaxy`, `system`, `planet`, `destruyed`, `diameter`, `field_current`, `field_max`, `temp_min`, `temp_max`, `metal`, `crystal`, `deuterium` FROM ".PLANETS." WHERE `id` = '".$id."';");
+		$db = Database::get();
+
+        $PlanetData = $db->selectSingle(
+            "SELECT " . $SpecifyItemsPQ . "
+            name, id_owner, planet_type, galaxy, system,
+            planet, destruyed, diameter, field_current,
+            field_max, temp_min, temp_max, metal, crystal, deuterium
+            FROM %%PLANETS%%
+            WHERE id = :id AND universe = :universe",
+            [
+                ':id' => $id,
+                ':universe' => Universe::getEmulated(),
+            ]
+        );
+
+        if (!$PlanetData) {
+            $this->printMessage($LNG['ad_add_not_exist']);
+        }
 
 
 
-		$UserInfo				= $GLOBALS['DATABASE']->getFirstRow("SELECT `username` FROM ".USERS." WHERE `id` = '".$PlanetData['id_owner']."' AND `universe` = '".Universe::getEmulated()."';");
+		$UserInfo = $db->selectSingle(
+            "SELECT username FROM %%USERS%%
+             WHERE id = :id AND universe = :universe",
+            [
+                ':id' => $PlanetData['id_owner'],
+                ':universe' => Universe::getEmulated(),
+            ]
+        );
 
 		$build = $defense = $fleet	= array();
 
@@ -332,7 +585,7 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			'defense'		=> $defense,
 			'planetId'			=> $id,
 			'ownerid'		=> $PlanetData['id_owner'],
-			'ownername'		=> $UserInfo['username'],
+			'ownername'		=> ($UserInfo['username'] ?? ''),
 			'name'			=> $PlanetData['name'],
 			'galaxy'		=> $PlanetData['galaxy'],
 			'system'		=> $PlanetData['system'],
@@ -348,7 +601,8 @@ class ShowQuickEditorPage extends AbstractAdminPage
 			'crystal_c'		=> pretty_number($PlanetData['crystal']),
 			'deuterium_c'	=> pretty_number($PlanetData['deuterium']),
 		));
-		$this->display('page.quickeditor.planet.tpl');
+		$this->assign(['planetCsrf' => CsrfService::issue('admin-quick-planet')]);
+        $this->display('page.quickeditor.planet.tpl');
 
 	}
 
